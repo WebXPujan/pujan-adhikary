@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { ArrowDownIcon } from 'lucide-react';
@@ -10,6 +10,45 @@ import { GlareCard } from './ui/glare-card';
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
+  const [displayText, setDisplayText] = useState('');
+  const [isTyping, setIsTyping] = useState(true);
+  
+  const phrases = [
+    'design architect',
+    'UX innovator',
+    'AI experience engineer'
+  ];
+
+  // Typewriter effect
+  useEffect(() => {
+    const phrase = phrases[currentPhraseIndex];
+    let timer: NodeJS.Timeout;
+    
+    if (isTyping) {
+      if (displayText.length < phrase.length) {
+        timer = setTimeout(() => {
+          setDisplayText(phrase.substring(0, displayText.length + 1));
+        }, 100);
+      } else {
+        setIsTyping(false);
+        timer = setTimeout(() => {
+          setIsTyping(false);
+        }, 2000); // Pause at the end of typing
+      }
+    } else {
+      if (displayText.length > 0) {
+        timer = setTimeout(() => {
+          setDisplayText(displayText.substring(0, displayText.length - 1));
+        }, 50); // Faster when erasing
+      } else {
+        setIsTyping(true);
+        setCurrentPhraseIndex((currentPhraseIndex + 1) % phrases.length);
+      }
+    }
+    
+    return () => clearTimeout(timer);
+  }, [currentPhraseIndex, displayText, isTyping, phrases]);
 
   // Subtle parallax effect on scroll
   useEffect(() => {
@@ -52,14 +91,15 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform"
         >
-          {/* Updated hero text with border-wrapped phrases and shorter content */}
+          {/* Updated hero text with typewriter effect in a single pill */}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
             I'm Pujan,{' '}
-            <span className="inline-flex flex-wrap gap-3 my-3">
-              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">design architect</span>
-              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">UX innovator</span>
-              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">AI experience engineer</span>
-            </span>{' '}
+            <span className="block my-3">
+              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl inline-flex min-w-40 h-12 items-center justify-center">
+                {displayText}
+                <span className="ml-0.5 h-6 w-0.5 bg-foreground/70 animate-pulse" />
+              </span>
+            </span>
             Transforming complex technologies into intuitive digital solutions at Qeleo Inc.
           </h1>
           
