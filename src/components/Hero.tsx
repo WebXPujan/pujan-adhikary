@@ -41,39 +41,41 @@ const Hero = () => {
         {/* Small chip label */}
         <div className="inline-block animate-fade-in opacity-0">
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-            Echo
+            UX Designer
           </span>
         </div>
         
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
-          <span className="block">Designing the future</span>
-          <span className="block mt-1">with simplicity and precision</span>
+          <span className="block">Senior UX Designer</span>
+          <span className="block mt-1 text-2xl md:text-3xl lg:text-4xl text-muted-foreground">
+            specializing in AI Product Design and Digital Experiences
+          </span>
         </h1>
         
         <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto mb-10 opacity-0 animate-slide-up delay-200">
-          Crafting elegant interfaces where user experience and aesthetic beauty unite in perfect harmony.
+          Expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-slide-up delay-300">
           <a
-            href="#work"
+            href="#portfolio"
             className={cn(
               "inline-flex items-center justify-center py-3 px-6 rounded-full",
               "bg-foreground text-background hover:bg-foreground/90",
               "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
             )}
           >
-            View work
+            View portfolio
           </a>
           <a
-            href="#about"
+            href="#contact"
             className={cn(
               "inline-flex items-center justify-center py-3 px-6 rounded-full",
               "bg-secondary text-secondary-foreground hover:bg-secondary/80",
               "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
             )}
           >
-            Learn more
+            Get in touch
           </a>
         </div>
       </div>
