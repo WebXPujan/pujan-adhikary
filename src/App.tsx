@@ -16,23 +16,26 @@ import NotFound from "./pages/NotFound";
 // Create the query client
 const queryClient = new QueryClient();
 
-// Page transition variants
+// Page transition variants - updated for slide up effect
 const pageVariants = {
   initial: {
     opacity: 0,
+    y: 20, // Start slightly below
   },
   in: {
     opacity: 1,
+    y: 0,
     transition: {
-      duration: 0.3,
-      ease: "easeInOut",
+      duration: 0.4,
+      ease: "easeOut",
     },
   },
   out: {
     opacity: 0,
+    y: -10, // Slight upward exit for smoothness
     transition: {
       duration: 0.3,
-      ease: "easeInOut",
+      ease: "easeIn",
     },
   },
 };
