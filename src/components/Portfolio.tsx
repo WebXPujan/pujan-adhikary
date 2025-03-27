@@ -2,8 +2,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { ArrowRightIcon } from 'lucide-react';
+import { Separator } from "@/components/ui/separator";
 
 interface PortfolioItem {
   title: string;
@@ -72,7 +72,7 @@ const PortfolioSection = () => {
         </div>
 
         <div className="space-y-20">
-          <div className="w-full h-px bg-border mb-20"></div>
+          <Separator className="mb-20" />
           
           {portfolioItems.map((item, index) => (
             <div key={index} className="group">
@@ -101,45 +101,30 @@ const PortfolioSection = () => {
                 
                 {/* Image - Will be on right for even indexes, left for odd */}
                 <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'}`}>
-                  <HoverCard openDelay={200} closeDelay={100}>
-                    <HoverCardTrigger asChild>
-                      <Link 
-                        to={item.link || "#"} 
-                        className="block relative overflow-hidden rounded-xl"
-                      >
-                        <div className="relative aspect-video overflow-hidden rounded-xl">
-                          <motion.img 
-                            initial={{ scale: 1.1, opacity: 0.8 }}
-                            whileInView={{ scale: 1, opacity: 1 }}
-                            transition={{ duration: 0.7 }}
-                            src={item.image} 
-                            alt={item.title} 
-                            className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent 
-                            opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                          </div>
-                        </div>
-                      </Link>
-                    </HoverCardTrigger>
-                    <HoverCardContent 
-                      side="top" 
-                      align="center" 
-                      className="w-80 bg-background/95 backdrop-blur-sm border-border p-5"
-                    >
-                      <div className="space-y-2">
-                        <h4 className="text-lg font-medium font-playfair">{item.title}</h4>
-                        <p className="text-xs text-muted-foreground">{item.category} · {item.subtitle}</p>
-                        <p className="text-sm text-foreground/90">{item.description}</p>
+                  <Link 
+                    to={item.link || "#"} 
+                    className="block relative overflow-hidden rounded-xl"
+                  >
+                    <div className="relative aspect-video overflow-hidden rounded-xl">
+                      <motion.img 
+                        initial={{ scale: 1.1, opacity: 0.8 }}
+                        whileInView={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.7 }}
+                        src={item.image} 
+                        alt={item.title} 
+                        className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent 
+                        opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                       </div>
-                    </HoverCardContent>
-                  </HoverCard>
+                    </div>
+                  </Link>
                 </div>
               </div>
               
               {/* Horizontal divider after each item except the last one */}
               {index < portfolioItems.length - 1 && (
-                <div className="w-full h-px bg-border my-20"></div>
+                <Separator className="my-20" />
               )}
             </div>
           ))}

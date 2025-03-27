@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Separator } from "@/components/ui/separator";
+import { ArrowRightIcon } from 'lucide-react';
 
 interface Project {
   id: string;
@@ -109,52 +110,61 @@ const Projects = () => {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Separator className="mb-20" />
+          
+          <div className="space-y-20">
             {projects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-              >
-                <HoverCard openDelay={200} closeDelay={100}>
-                  <HoverCardTrigger asChild>
+              <div key={project.id}>
+                <div className={`grid md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
+                  {/* Text Content */}
+                  <div className={`space-y-6 ${index % 2 === 1 ? 'md:order-2' : 'md:order-1'}`}>
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 }}
+                      className="space-y-4"
+                    >
+                      <span className="text-sm text-muted-foreground">{project.category}</span>
+                      <h2 className="text-3xl md:text-4xl font-light font-playfair">{project.title}</h2>
+                      <p className="text-muted-foreground">{project.subtitle}</p>
+                      <p className="text-foreground/80 max-w-md">{project.description}</p>
+                      <Link 
+                        to={project.link} 
+                        className="inline-flex items-center text-foreground hover:text-primary transition-colors mt-4 group"
+                      >
+                        View project
+                        <ArrowRightIcon className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </motion.div>
+                  </div>
+                  
+                  {/* Image */}
+                  <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'}`}>
                     <Link 
                       to={project.link} 
-                      className="group block relative overflow-hidden rounded-xl"
+                      className="block relative overflow-hidden rounded-xl"
                     >
-                      <div className="relative aspect-video overflow-hidden rounded-xl">
+                      <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: index * 0.1 }}
+                        className="relative aspect-video overflow-hidden rounded-xl"
+                      >
                         <img 
                           src={project.image} 
                           alt={project.title} 
                           className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
-                          opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
-                          <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
-                            <h3 className="text-3xl font-light mb-1 font-playfair">{project.title}</h3>
-                            <p className="text-gray-300 text-sm mb-2">{project.subtitle}</p>
-                            <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
-                              View project →
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                      </motion.div>
                     </Link>
-                  </HoverCardTrigger>
-                  <HoverCardContent 
-                    side="right" 
-                    align="start" 
-                    className="w-80 bg-background/95 backdrop-blur-sm border-border p-5"
-                  >
-                    <div className="space-y-2">
-                      <h4 className="text-lg font-medium font-playfair">{project.title}</h4>
-                      <p className="text-xs text-muted-foreground">{project.category} · {project.subtitle}</p>
-                      <p className="text-sm text-foreground/90">{project.description}</p>
-                    </div>
-                  </HoverCardContent>
-                </HoverCard>
-              </motion.div>
+                  </div>
+                </div>
+                
+                {/* Horizontal divider after each item except the last one */}
+                {index < projects.length - 1 && (
+                  <Separator className="my-20" />
+                )}
+              </div>
             ))}
           </div>
         </div>
