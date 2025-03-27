@@ -72,8 +72,8 @@ const Hero = () => {
               { label: "Specialized in AI & Enterprise UX" },
               { label: "Design Systems Innovator" }
             ].map((highlight, i) => (
-              <div key={i} className="px-4 py-2 bg-secondary/20 rounded-full">
-                <span className="text-sm font-medium">{highlight.label}</span>
+              <div key={i} className="px-4 py-2 bg-secondary/20 rounded-full border border-brand-accent/20">
+                <span className="text-sm font-medium text-foreground"><span className="text-brand-accent">•</span> {highlight.label}</span>
               </div>
             ))}
           </div>
