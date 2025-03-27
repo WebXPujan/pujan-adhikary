@@ -52,9 +52,15 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform"
         >
-          {/* Updated hero text as requested */}
+          {/* Updated hero text with border-wrapped phrases and shorter content */}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
-            I'm Pujan, a design architect, UX innovator, and AI experience engineer. Transforming complex technological landscapes into intuitive digital solutions. Currently Senior UX Designer at Qeleo Inc., leading design efforts for enterprise AI platforms and pioneering LLM user experiences.
+            I'm Pujan,{' '}
+            <span className="inline-flex flex-wrap gap-3 my-3">
+              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">design architect</span>
+              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">UX innovator</span>
+              <span className="border border-foreground/30 px-3 py-1 rounded-full text-xl md:text-2xl lg:text-3xl">AI experience engineer</span>
+            </span>{' '}
+            Transforming complex technologies into intuitive digital solutions at Qeleo Inc.
           </h1>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
