@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { ArrowDownIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Logo from './Logo';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -37,6 +38,11 @@ const Hero = () => {
       {/* Decorative elements inspired by moodboards */}
       <div className="absolute top-[20%] right-[10%] w-32 h-32 rounded-full bg-primary/5 blur-3xl"></div>
       <div className="absolute bottom-[20%] left-[10%] w-40 h-40 rounded-full bg-primary/5 blur-3xl"></div>
+      
+      {/* Logo watermark */}
+      <div className="absolute top-[15%] left-[15%] opacity-5 rotate-12">
+        <Logo size="lg" />
+      </div>
       
       {/* Hero content with two-column layout on larger screens */}
       <div className="max-w-screen-xl w-full mx-auto grid md:grid-cols-5 gap-12 items-center z-10">

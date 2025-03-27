@@ -1,8 +1,9 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLinkIcon, ChevronDownIcon } from 'lucide-react';
+import { ExternalLinkIcon, ChevronRightIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Logo from './Logo';
 
 interface PortfolioItem {
   title: string;
@@ -75,9 +76,12 @@ const PortfolioSection = () => {
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
             Portfolio
           </span>
-          <h2 className="text-4xl md:text-6xl font-light tracking-tight mb-6 font-playfair">
-            Design portfolio
-          </h2>
+          <div className="flex justify-center items-center mb-6">
+            <Logo size="sm" className="mr-3 opacity-25" />
+            <h2 className="text-4xl md:text-6xl font-light tracking-tight font-playfair">
+              Design portfolio
+            </h2>
+          </div>
           <p className="text-muted-foreground max-w-xl mx-auto text-lg">
             A collection of work showcasing my approach to solving complex design challenges across various platforms.
           </p>
@@ -86,7 +90,8 @@ const PortfolioSection = () => {
         <div className="space-y-24">
           {categories.map((category, categoryIndex) => (
             <div key={categoryIndex} className="space-y-12">
-              <h3 className="text-3xl font-light tracking-tight mb-8 font-playfair border-b border-border pb-4">
+              <h3 className="text-3xl font-light tracking-tight mb-8 font-playfair border-b border-border pb-4 flex items-center">
+                <div className="w-1.5 h-6 bg-brand-accent rounded-full mr-3"></div>
                 {category}
               </h3>
               
@@ -115,7 +120,7 @@ const PortfolioSection = () => {
                             className="inline-flex items-center text-white text-sm font-medium border-b border-white/0 hover:border-white/100 w-fit transition-all duration-300"
                           >
                             View case study
-                            <ExternalLinkIcon className="h-4 w-4 ml-2" />
+                            <ChevronRightIcon className="h-4 w-4 ml-2" />
                           </Link>
                         ) : item.link && (
                           <a 

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Twitter, Mail } from 'lucide-react';
+import Logo from './Logo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -13,9 +14,9 @@ const Footer = () => {
           {/* Brand column */}
           <div className="md:col-span-2">
             <Link to="/" className="text-foreground font-medium text-lg inline-block mb-4">
-              PUJAN ADHIKARY
+              <Logo size="md" />
             </Link>
-            <p className="text-muted-foreground max-w-xs">
+            <p className="text-muted-foreground max-w-xs mt-4">
               Crafting digital experiences that blend aesthetics with functionality, elevating user interactions.
             </p>
             
@@ -45,8 +46,8 @@ const Footer = () => {
               title: "Navigation",
               links: [
                 { name: "Home", href: "/" },
-                { name: "Work", href: "/work" },
-                { name: "About", href: "/about" },
+                { name: "Work", href: "/projects" },
+                { name: "About", href: "/#experience" },
                 { name: "Contact", href: "/contact" }
               ]
             },

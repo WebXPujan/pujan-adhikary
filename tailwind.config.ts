@@ -53,6 +53,12 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        brand: {
+          dark: "#1A1F2C",
+          light: "#F6F6F7",
+          accent: "#9b87f5",
+          muted: "#8E9196"
+        },
       },
       fontFamily: {
         'playfair': ['Playfair Display', 'serif'],
@@ -125,6 +131,7 @@ export default {
         'gradient-warm': 'linear-gradient(90deg, hsla(39, 100%, 77%, 1) 0%, hsla(22, 90%, 57%, 1) 100%)',
         'gradient-cool': 'linear-gradient(90deg, hsla(246, 73%, 75%, 1) 0%, hsla(176, 73%, 88%, 1) 100%)',
         'gradient-fresh': 'linear-gradient(90deg, hsla(139, 70%, 75%, 1) 0%, hsla(63, 90%, 76%, 1) 100%)',
+        'gradient-brand': 'linear-gradient(90deg, #9b87f5 0%, #7E69AB 100%)',
       },
     },
   },

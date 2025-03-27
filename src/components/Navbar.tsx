@@ -1,12 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Menu, X } from 'lucide-react';
+import Logo from './Logo';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
 
   // Handle scroll effect
   useEffect(() => {
@@ -18,6 +20,11 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
@@ -25,9 +32,9 @@ const Navbar = () => {
   const navItems = [
     { name: 'Home', href: '/' },
     { name: 'Experience', href: '/#experience' },
-    { name: 'Portfolio', href: '/#portfolio' },
+    { name: 'Portfolio', href: '/projects' },
     { name: 'Skills', href: '/#skills' },
-    { name: 'Contact', href: '/#contact' }
+    { name: 'Contact', href: '/contact' }
   ];
 
   return (
@@ -43,7 +50,7 @@ const Navbar = () => {
           to="/" 
           className="text-foreground font-medium text-lg flex items-center"
         >
-          <span className="tracking-tight">PUJAN ADHIKARY</span>
+          <Logo size="sm" variant={isScrolled ? 'default' : 'dark'} />
         </NavLink>
         
         {/* Desktop Navigation */}
@@ -54,7 +61,7 @@ const Navbar = () => {
               href={item.href}
               className={cn(
                 'text-sm tracking-wide py-2 relative transition-colors duration-300',
-                'text-muted-foreground hover:text-foreground'
+                'text-muted-foreground hover:text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary/70 after:scale-x-0 after:origin-right after:transition-transform hover:after:scale-x-100 hover:after:origin-left'
               )}
             >
               {item.name}

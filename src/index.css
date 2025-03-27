@@ -14,8 +14,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
     
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 242 59% 75%;
+    --primary-foreground: 0 0% 100%;
     
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
@@ -23,15 +23,15 @@
     --muted: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 46.1%;
     
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --accent: 242 59% 75%;
+    --accent-foreground: 0 0% 98%;
     
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --ring: 242 59% 75%;
     
     --radius: 0.5rem;
 
@@ -55,7 +55,7 @@
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
     
-    --primary: 0 0% 98%;
+    --primary: 242 59% 75%;
     --primary-foreground: 240 5.9% 10%;
     
     --secondary: 240 3.7% 15.9%;
@@ -64,7 +64,7 @@
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
     
-    --accent: 240 3.7% 15.9%;
+    --accent: 242 59% 75%;
     --accent-foreground: 0 0% 98%;
     
     --destructive: 0 62.8% 30.6%;
@@ -158,6 +158,39 @@
   .stagger-children > *:nth-child(4) { animation-delay: 400ms; }
   .stagger-children > *:nth-child(5) { animation-delay: 500ms; }
   .stagger-children > *:nth-child(6) { animation-delay: 600ms; }
+  
+  /* Brand-specific styles */
+  .brand-underline {
+    @apply relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-brand-accent after:rounded-full;
+  }
+  
+  .brand-accent-border {
+    @apply border-l-4 border-brand-accent pl-4;
+  }
+  
+  .brand-card {
+    @apply bg-white border border-border rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300;
+  }
+  
+  .brand-gradient-text {
+    @apply bg-gradient-to-r from-brand-accent to-primary bg-clip-text text-transparent;
+  }
+  
+  /* Logo animation */
+  .logo-pulse {
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+  
+  @keyframes logoPulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+  }
 }
 
 /* Premium horizontal scroll for images */
