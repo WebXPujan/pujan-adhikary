@@ -107,13 +107,15 @@ const Hero = () => {
         <div className="md:col-span-2 relative hidden md:block">
           <div className="rounded-2xl overflow-hidden relative animate-fade-in opacity-0">
             <div className="absolute -inset-0.5 bg-gradient-to-tr from-secondary/40 to-secondary/20 rounded-2xl blur z-0"></div>
-            <GlareCard className="rounded-2xl">
-              <img 
-                src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
-                alt="Pujan Adhikary" 
-                className="w-full h-full object-cover aspect-[3/4] relative z-10"
-              />
-            </GlareCard>
+            <div className="relative z-10 w-full aspect-[3/4]">
+              <GlareCard className="rounded-2xl w-full h-full">
+                <img 
+                  src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
+                  alt="Pujan Adhikary" 
+                  className="w-full h-full object-cover"
+                />
+              </GlareCard>
+            </div>
           </div>
         </div>
       </div>
