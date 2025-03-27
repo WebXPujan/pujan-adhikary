@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 export function NavBarDemo() {
   const [isVisible, setIsVisible] = useState(true)
-  const [showTopLogo, setShowTopLogo] = useState(false)
   const [lastScrollY, setLastScrollY] = useState(0)
 
   const navItems = [
@@ -30,13 +29,6 @@ export function NavBarDemo() {
         setIsVisible(false)
       }
       
-      // Show top logo when scrolled past 200px
-      if (currentScrollY > 200) {
-        setShowTopLogo(true)
-      } else {
-        setShowTopLogo(false)
-      }
-      
       setLastScrollY(currentScrollY)
     }
 
@@ -46,23 +38,6 @@ export function NavBarDemo() {
 
   return (
     <>
-      {/* Top logo that appears when scrolling */}
-      <AnimatePresence>
-        {showTopLogo && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
-          >
-            <div className="bg-background/90 border border-border backdrop-blur-lg py-2 px-4 rounded-full shadow-lg">
-              <Logo size="sm" variant="default" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Bottom navigation bar */}
       <AnimatePresence>
         {isVisible && (
