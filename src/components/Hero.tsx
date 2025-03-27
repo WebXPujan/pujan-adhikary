@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { ArrowDownIcon } from 'lucide-react';
+import { ArrowDownIcon, Code } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import { GlareCard } from './ui/glare-card';
@@ -16,9 +16,9 @@ const Hero = () => {
   const [isPaused, setIsPaused] = useState(false);
   
   const phrases = [
-    'Design architect',
-    'UX innovator',
-    'AI experience engineer'
+    'Design architect.',
+    'UX innovator.',
+    'AI experience engineer.'
   ];
 
   // Typewriter effect
@@ -131,6 +131,12 @@ const Hero = () => {
             >
               Get in touch
             </Link>
+          </div>
+          
+          {/* P.S. note with cheeky message */}
+          <div className="mt-8 text-sm text-muted-foreground italic flex items-center gap-2 opacity-0 animate-slide-up delay-400">
+            <span className="font-medium">P.S.</span> I secretly enjoy coding too <Code className="h-4 w-4 inline ml-1 animate-pulse text-primary" /> 
+            <span className="text-xs">(don't tell the designers! 🤫)</span>
           </div>
         </div>
         
