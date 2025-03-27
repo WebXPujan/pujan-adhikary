@@ -1,6 +1,4 @@
-
 import React, { useEffect } from 'react';
-import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Experience from '@/components/Experience';
 import Portfolio from '@/components/Portfolio';
@@ -47,7 +45,8 @@ const Index = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      {/* NavBarDemo component at the top for navigation */}
+      <NavBarDemo />
       
       {/* Hero Section */}
       <Hero />
@@ -217,9 +216,6 @@ const Index = () => {
       </section>
       
       <Footer />
-      
-      {/* New Tubelight Navbar Demo */}
-      <NavBarDemo />
     </div>
   );
 };
