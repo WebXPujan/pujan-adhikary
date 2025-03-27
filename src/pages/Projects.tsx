@@ -6,6 +6,7 @@ import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { Separator } from "@/components/ui/separator";
 import { ArrowRightIcon } from 'lucide-react';
+import { GlareCard } from '@/components/ui/glare-card';
 
 interface Project {
   id: string;
@@ -138,23 +139,25 @@ const Projects = () => {
                     </motion.div>
                   </div>
                   
-                  {/* Image */}
-                  <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'}`}>
+                  {/* Image with GlareCard */}
+                  <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'} h-full aspect-video`}>
                     <Link 
                       to={project.link} 
-                      className="block relative overflow-hidden rounded-xl"
+                      className="block h-full"
                     >
                       <motion.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.5, delay: index * 0.1 }}
-                        className="relative aspect-video overflow-hidden rounded-xl"
+                        className="h-full"
                       >
-                        <img 
-                          src={project.image} 
-                          alt={project.title} 
-                          className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                        />
+                        <GlareCard className="rounded-xl">
+                          <img 
+                            src={project.image} 
+                            alt={project.title} 
+                            className="w-full h-full object-cover absolute inset-0"
+                          />
+                        </GlareCard>
                       </motion.div>
                     </Link>
                   </div>
