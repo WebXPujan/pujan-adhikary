@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { ArrowRightIcon } from 'lucide-react';
 
 interface PortfolioItem {
   title: string;
@@ -58,7 +59,7 @@ const PortfolioSection = () => {
   return (
     <section id="portfolio" className="py-24 px-6 bg-background text-foreground">
       <div className="max-w-screen-xl mx-auto">
-        <div className="text-center mb-20">
+        <div className="text-center mb-16">
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
             Portfolio
           </span>
@@ -70,60 +71,87 @@ const PortfolioSection = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="space-y-20">
+          <div className="w-full h-px bg-border mb-20"></div>
+          
           {portfolioItems.map((item, index) => (
-            <HoverCard key={index} openDelay={200} closeDelay={100}>
-              <HoverCardTrigger asChild>
-                <Link 
-                  to={item.link || "#"} 
-                  className="group block relative overflow-hidden rounded-xl"
-                >
-                  <div className="relative aspect-video overflow-hidden rounded-xl">
-                    <img 
-                      src={item.image} 
-                      alt={item.title} 
-                      className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
-                      opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
-                      <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, delay: index * 0.1 }}
-                        >
-                          <h3 className="text-3xl font-light mb-1 font-playfair">{item.title}</h3>
-                          <p className="text-gray-300 text-sm mb-2">{item.subtitle}</p>
-                          <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
-                            View project →
-                          </span>
-                        </motion.div>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </HoverCardTrigger>
-              <HoverCardContent 
-                side="right" 
-                align="start" 
-                className="w-80 bg-background/95 backdrop-blur-sm border-border p-5"
-              >
-                <div className="space-y-2">
-                  <h4 className="text-lg font-medium font-playfair">{item.title}</h4>
-                  <p className="text-xs text-muted-foreground">{item.category} · {item.subtitle}</p>
-                  <p className="text-sm text-foreground/90">{item.description}</p>
+            <div key={index} className="group">
+              <div className={`grid md:grid-cols-2 gap-10 items-center ${index % 2 === 1 ? 'md:flex-row-reverse' : ''}`}>
+                {/* Text Content - Will be on left for even indexes, right for odd */}
+                <div className={`space-y-6 ${index % 2 === 1 ? 'md:order-2' : 'md:order-1'}`}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="space-y-4"
+                  >
+                    <span className="text-sm text-muted-foreground">{item.category}</span>
+                    <h3 className="text-3xl md:text-4xl font-light font-playfair">{item.title}</h3>
+                    <p className="text-muted-foreground">{item.subtitle}</p>
+                    <p className="text-foreground/80 max-w-md">{item.description}</p>
+                    <Link 
+                      to={item.link || "#"} 
+                      className="inline-flex items-center text-foreground hover:text-primary transition-colors mt-4 group"
+                    >
+                      View project
+                      <ArrowRightIcon className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </motion.div>
                 </div>
-              </HoverCardContent>
-            </HoverCard>
+                
+                {/* Image - Will be on right for even indexes, left for odd */}
+                <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'}`}>
+                  <HoverCard openDelay={200} closeDelay={100}>
+                    <HoverCardTrigger asChild>
+                      <Link 
+                        to={item.link || "#"} 
+                        className="block relative overflow-hidden rounded-xl"
+                      >
+                        <div className="relative aspect-video overflow-hidden rounded-xl">
+                          <motion.img 
+                            initial={{ scale: 1.1, opacity: 0.8 }}
+                            whileInView={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.7 }}
+                            src={item.image} 
+                            alt={item.title} 
+                            className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent 
+                            opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                          </div>
+                        </div>
+                      </Link>
+                    </HoverCardTrigger>
+                    <HoverCardContent 
+                      side="top" 
+                      align="center" 
+                      className="w-80 bg-background/95 backdrop-blur-sm border-border p-5"
+                    >
+                      <div className="space-y-2">
+                        <h4 className="text-lg font-medium font-playfair">{item.title}</h4>
+                        <p className="text-xs text-muted-foreground">{item.category} · {item.subtitle}</p>
+                        <p className="text-sm text-foreground/90">{item.description}</p>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                </div>
+              </div>
+              
+              {/* Horizontal divider after each item except the last one */}
+              {index < portfolioItems.length - 1 && (
+                <div className="w-full h-px bg-border my-20"></div>
+              )}
+            </div>
           ))}
         </div>
 
-        <div className="text-center mt-12">
+        <div className="text-center mt-20">
           <Link 
             to="/projects" 
             className="inline-flex items-center justify-center py-4 px-8 rounded-full bg-foreground text-background hover:bg-foreground/90 text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
           >
             View all projects
+            <ArrowRightIcon className="h-4 w-4 ml-2" />
           </Link>
         </div>
       </div>
