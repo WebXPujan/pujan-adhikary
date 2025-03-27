@@ -139,7 +139,7 @@ const Projects = () => {
                     </motion.div>
                   </div>
                   
-                  {/* Image with GlareCard */}
+                  {/* Image with GlareCard - updated to use the modified GlareCard */}
                   <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'} h-full aspect-video`}>
                     <Link 
                       to={project.link} 
