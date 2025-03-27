@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { ExternalLinkIcon, ArrowRightIcon, Calendar, Users, BarChart3, FileText } from 'lucide-react';
@@ -30,12 +31,14 @@ interface CaseStudy {
   tools: Tool[];
   skills: string[];
   image: string;
+  id: string;
   link?: string;
 }
 
 const Projects = () => {
   const caseStudies: CaseStudy[] = [
     {
+      id: "qeleo",
       title: "Qeleo Prompt IDE & AI Platforms",
       company: "Qeleo Inc",
       location: "USA",
@@ -86,9 +89,10 @@ const Projects = () => {
         "User Research"
       ],
       image: "https://images.unsplash.com/photo-1607798748738-b15c40d33d57?q=80&w=1000&auto=format&fit=crop",
-      link: "#"
+      link: "/project/qeleo"
     },
     {
+      id: "digital-gurkha",
       title: "Digital Gurkha Learning Platform",
       company: "Digital Gurkha",
       location: "NEPAL",
@@ -142,6 +146,7 @@ const Projects = () => {
       link: "#"
     },
     {
+      id: "designpac",
       title: "Designpac Vetting Portal",
       company: "Designpac LLC",
       location: "USA",
@@ -275,6 +280,16 @@ const Projects = () => {
                         <h3 className="text-lg font-medium mb-2">The Challenge</h3>
                         <p className="text-muted-foreground">{study.challenge}</p>
                       </div>
+
+                      {study.link && study.link.startsWith("/") ? (
+                        <Link 
+                          to={study.link} 
+                          className="inline-flex items-center mt-4 py-2 px-5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300"
+                        >
+                          View detailed case study
+                          <ArrowRightIcon className="h-4 w-4 ml-2" />
+                        </Link>
+                      ) : null}
                     </div>
                   </div>
                   
@@ -358,7 +373,15 @@ const Projects = () => {
                         </div>
                       </div>
                       
-                      {study.link && (
+                      {study.link && study.link.startsWith("/") ? (
+                        <Link 
+                          to={study.link} 
+                          className="inline-flex items-center text-primary hover:underline mt-4"
+                        >
+                          View detailed case study
+                          <ExternalLinkIcon className="h-4 w-4 ml-1" />
+                        </Link>
+                      ) : study.link && (
                         <a 
                           href={study.link} 
                           className="inline-flex items-center text-primary hover:underline mt-4"
@@ -382,8 +405,8 @@ const Projects = () => {
               <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                 I'm currently available for select UX design and consultation projects.
               </p>
-              <a
-                href="/contact"
+              <Link
+                to="/contact"
                 className={cn(
                   "inline-flex items-center justify-center py-3 px-6 rounded-full",
                   "bg-foreground text-background hover:bg-foreground/90",
@@ -391,7 +414,7 @@ const Projects = () => {
                 )}
               >
                 Get in touch
-              </a>
+              </Link>
             </div>
           </div>
         </section>

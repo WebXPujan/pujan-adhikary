@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLinkIcon, ChevronDownIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -8,19 +9,22 @@ interface PortfolioItem {
   category: string;
   description: string;
   image: string;
+  id: string;
   link?: string;
 }
 
 const PortfolioSection = () => {
   const portfolioItems: PortfolioItem[] = [
     {
+      id: "qeleo",
       title: "Qeleo Prompt IDE",
       category: "AI Product Design",
       description: "A comprehensive IDE for AI prompt engineering, featuring syntax highlighting, version control, and testing tools.",
       image: "https://images.unsplash.com/photo-1607798748738-b15c40d33d57?q=80&w=1000&auto=format&fit=crop",
-      link: "#"
+      link: "/project/qeleo"
     },
     {
+      id: "developer-hub",
       title: "Developer Hub",
       category: "Design System",
       description: "A cohesive design system for developer tools, ensuring consistency and accessibility across platforms.",
@@ -28,6 +32,7 @@ const PortfolioSection = () => {
       link: "#"
     },
     {
+      id: "ai-assistant",
       title: "AI Assistant Interface",
       category: "Interaction Design",
       description: "Natural language interface design for enterprise AI assistants, with a focus on conversational UX.",
@@ -35,6 +40,7 @@ const PortfolioSection = () => {
       link: "#"
     },
     {
+      id: "ecommerce",
       title: "E-commerce Redesign",
       category: "Web Design",
       description: "Complete redesign of an e-commerce platform, resulting in improved user engagement and increased sales.",
@@ -42,6 +48,7 @@ const PortfolioSection = () => {
       link: "#"
     },
     {
+      id: "health-app",
       title: "Health Tracking App",
       category: "Mobile App Design",
       description: "User-centered design for a health tracking application, with a focus on simplicity and engagement.",
@@ -49,6 +56,7 @@ const PortfolioSection = () => {
       link: "#"
     },
     {
+      id: "finance-dashboard",
       title: "Financial Dashboard",
       category: "Enterprise UX",
       description: "Complex data visualization and management interface for financial analysts and decision-makers.",
@@ -101,7 +109,15 @@ const PortfolioSection = () => {
                         <span className="text-white/70 text-sm mb-2 uppercase tracking-wider">{item.category}</span>
                         <h4 className="text-white text-2xl font-medium mb-3">{item.title}</h4>
                         <p className="text-white/80 mb-6 text-sm">{item.description}</p>
-                        {item.link && (
+                        {item.link && item.link.startsWith("/") ? (
+                          <Link 
+                            to={item.link} 
+                            className="inline-flex items-center text-white text-sm font-medium border-b border-white/0 hover:border-white/100 w-fit transition-all duration-300"
+                          >
+                            View case study
+                            <ExternalLinkIcon className="h-4 w-4 ml-2" />
+                          </Link>
+                        ) : item.link && (
                           <a 
                             href={item.link} 
                             className="inline-flex items-center text-white text-sm font-medium border-b border-white/0 hover:border-white/100 w-fit transition-all duration-300"
