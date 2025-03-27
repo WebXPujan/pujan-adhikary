@@ -2,18 +2,33 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { ExternalLinkIcon, ArrowRightIcon } from 'lucide-react';
+import { ExternalLinkIcon, ArrowRightIcon, Calendar, Users, BarChart3, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from "@/components/ui/separator";
+
+interface Tool {
+  name: string;
+  category: 'design' | 'development' | 'research' | 'collaboration';
+}
 
 interface CaseStudy {
   title: string;
   company: string;
+  location: string;
   period: string;
   role: string;
   description: string;
+  context: string;
   challenge: string;
-  process: string[];
+  contributions: string[];
+  process: {
+    title: string;
+    steps: string[];
+  }[];
   outcomes: string[];
+  tools: Tool[];
+  skills: string[];
   image: string;
   link?: string;
 }
@@ -21,93 +36,180 @@ interface CaseStudy {
 const Projects = () => {
   const caseStudies: CaseStudy[] = [
     {
-      title: "Qeleo Prompt IDE",
+      title: "Qeleo Prompt IDE & AI Platforms",
       company: "Qeleo Inc",
-      period: "2022 - 2023",
-      role: "Lead UX Designer",
-      description: "A comprehensive IDE for AI prompt engineering, featuring syntax highlighting, version control, and testing tools.",
-      challenge: "Engineers needed specialized tools to develop, test, and manage AI prompts efficiently. Existing text editors lacked features specific to prompt engineering workflows.",
+      location: "USA",
+      period: "Apr 2022 - Oct 2024",
+      role: "Senior UX Designer, Product Experience Lead",
+      description: "A comprehensive suite of AI platforms designed to elevate user experience for LLM users while improving discoverability and interaction efficiency.",
+      context: "Qeleo builds enterprise AI solutions focused on quick-to-market, cost-effective AI tools that solve unique business challenges.",
+      challenge: "Design comprehensive AI platforms that elevate the user experience for LLM (Large Language Model) users while improving discoverability and interaction efficiency.",
+      contributions: [
+        "Designed and launched three key platforms: Qeleo Prompt IDE, Developer Hub, and Qeleo Chat",
+        "Redesigned navigation experience for website and mobile app",
+        "Contributed to the QELEO design system",
+        "Focused on improving LLM User Experience"
+      ],
       process: [
-        "Conducted interviews with 15 prompt engineers to understand their workflows and pain points",
-        "Created information architecture and user flows for the IDE interface",
-        "Developed wireframes and interactive prototypes, iterating based on user testing",
-        "Collaborated with developers to implement the design system and ensure consistency"
+        {
+          title: "Research Phase",
+          steps: [
+            "Conducted in-depth analysis of LLM user interactions",
+            "Identified pain points in existing AI interaction interfaces",
+            "Developed user personas for AI developers and researchers"
+          ]
+        },
+        {
+          title: "Design Implementation",
+          steps: [
+            "Created intuitive navigation structures",
+            "Developed consistent design language across platforms",
+            "Implemented micro-interactions to enhance user engagement"
+          ]
+        }
       ],
       outcomes: [
-        "Improved developer productivity by 35% through specialized prompt engineering tools",
-        "Reduced prompt debugging time by 40% with integrated testing capabilities",
-        "Increased prompt version management efficiency by 25%"
+        "Significantly improved platform discoverability",
+        "Streamlined user interactions in AI development environments",
+        "Established a robust design system for future product iterations"
+      ],
+      tools: [
+        { name: "Figma", category: "design" },
+        { name: "React JS", category: "development" },
+        { name: "Adobe Creative Suite", category: "design" },
+        { name: "Miro", category: "collaboration" }
+      ],
+      skills: [
+        "AI Product Experience",
+        "Design Systems Development",
+        "Interaction Design",
+        "User Research"
       ],
       image: "https://images.unsplash.com/photo-1607798748738-b15c40d33d57?q=80&w=1000&auto=format&fit=crop",
       link: "#"
     },
     {
-      title: "Developer Hub",
-      company: "Qeleo Inc",
-      period: "2021 - 2022",
-      role: "UX/UI Design Lead",
-      description: "A cohesive design system for developer tools, ensuring consistency and accessibility across platforms.",
-      challenge: "Inconsistent UI across developer tools caused confusion and reduced productivity. Teams needed a unified design language to create cohesive experiences.",
-      process: [
-        "Audited existing developer tools to identify inconsistencies and patterns",
-        "Created component library and design tokens for the unified system",
-        "Developed comprehensive documentation and usage guidelines",
-        "Conducted workshops to train teams on implementing the design system"
-      ],
-      outcomes: [
-        "Established consistent UI across 8 developer products",
-        "Reduced design decision time by 50% with standardized components",
-        "Improved accessibility compliance to WCAG AA standards",
-        "Decreased development time for new features by 30%"
-      ],
-      image: "https://images.unsplash.com/photo-1581472723648-909f4851d4ae?q=80&w=1000&auto=format&fit=crop",
-      link: "#"
-    },
-    {
-      title: "DG Learning Platform",
+      title: "Digital Gurkha Learning Platform",
       company: "Digital Gurkha",
-      period: "2019 - 2020",
-      role: "UX/UI Design Lead",
-      description: "E-learning platform redesign with improved user engagement and navigation, resulting in significantly increased sales.",
-      challenge: "The existing platform had a high abandonment rate and poor course discovery. Users struggled to find relevant content and complete courses.",
+      location: "NEPAL",
+      period: "May 2020 - Jan 2022",
+      role: "Experience Designer",
+      description: "An engaging online learning platform connecting students with their ideal mentors, designed to maximize platform sales and user engagement.",
+      context: "Digital Gurkha built a learning platform connecting students with their ideal mentors, focusing on maximizing platform sales and user engagement.",
+      challenge: "Create an engaging online learning platform that attracts students and facilitates meaningful mentor connections.",
+      contributions: [
+        "Designed and launched the DG Learning platform experience",
+        "Created intuitive course browsing interfaces",
+        "Conducted UX research and surveys to identify student pain points",
+        "Utilized Figma for wireframing and prototyping to reduce development costs"
+      ],
       process: [
-        "Conducted comprehensive user research through surveys and user interviews",
-        "Created user personas and journey maps to identify pain points",
-        "Redesigned the information architecture and navigation system",
-        "Developed high-fidelity prototypes and conducted usability testing"
+        {
+          title: "User Research",
+          steps: [
+            "Conducted comprehensive surveys",
+            "Analyzed student interaction patterns",
+            "Identified barriers to platform adoption"
+          ]
+        },
+        {
+          title: "Design Strategy",
+          steps: [
+            "Developed user-centric interface design",
+            "Created wireframes and interactive prototypes",
+            "Implemented iterative design improvements"
+          ]
+        }
       ],
       outcomes: [
-        "Increased platform sales by 20% after redesign implementation",
-        "Improved course completion rates by 35%",
-        "Reduced navigation time to find relevant courses by 40%",
-        "Enhanced user satisfaction scores from 6.2 to 8.7/10"
+        "20% increase in platform sales",
+        "Improved student sign-up process",
+        "Enhanced user experience for course discovery"
+      ],
+      tools: [
+        { name: "Figma", category: "design" },
+        { name: "HTML/CSS", category: "development" },
+        { name: "Google Analytics", category: "research" },
+        { name: "Hotjar", category: "research" }
+      ],
+      skills: [
+        "UX Research",
+        "User-Centric Design",
+        "Wireframing",
+        "Prototyping"
       ],
       image: "https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?q=80&w=1000&auto=format&fit=crop",
       link: "#"
     },
     {
-      title: "Vetting Portal System",
+      title: "Designpac Vetting Portal",
       company: "Designpac LLC",
-      period: "2017 - 2018",
-      role: "Interaction Designer",
-      description: "Interactive portal for candidate screening and evaluation, with enhanced data visualization and decision support.",
-      challenge: "HR teams struggled with a complex vetting process that lacked standardization and clear information hierarchy. Decision-making was slow and inconsistent.",
+      location: "USA",
+      period: "Jan 2018 - Mar 2020",
+      role: "UI/UX Consultant",
+      description: "A comprehensive vetting portal enabling agencies and business owners to hire vetted remote experts directly.",
+      context: "Designpac introduced xpertspool, a platform enabling agencies and business owners to hire vetted remote experts directly.",
+      challenge: "Create a comprehensive vetting portal with seamless user experience for both service providers and clients.",
+      contributions: [
+        "Designed a responsive site powered by CMS",
+        "Improved user experience for the vetting process",
+        "Created multiple components and micro-interactions using React framework",
+        "Organized cross-functional meetings between visual designers and developers"
+      ],
       process: [
-        "Shadowed HR teams to understand their evaluation workflows",
-        "Analyzed pain points in existing systems through heuristic evaluation",
-        "Created interactive prototypes focusing on information display and scoring mechanisms",
-        "Implemented progressive disclosure principles to manage complexity"
+        {
+          title: "Platform Design",
+          steps: [
+            "Developed responsive interface",
+            "Created component library",
+            "Implemented React-based interactions"
+          ]
+        },
+        {
+          title: "Collaboration Strategy",
+          steps: [
+            "Facilitated communication between design and development teams",
+            "Prepared Figma prototypes for interaction presentations",
+            "Designed microsites and web apps for clients"
+          ]
+        }
       ],
       outcomes: [
-        "Reduced candidate evaluation time by 45%",
-        "Improved decision consistency by 30% across evaluation teams",
-        "Enhanced data visualization led to 25% faster insights generation",
-        "Received industry recognition for innovative HR interface design"
+        "Streamlined expert vetting process",
+        "Improved communication between design and development teams",
+        "Created scalable design components"
+      ],
+      tools: [
+        { name: "Figma", category: "design" },
+        { name: "React JS", category: "development" },
+        { name: "Adobe Creative Suite", category: "design" },
+        { name: "Miro", category: "collaboration" }
+      ],
+      skills: [
+        "Component Design",
+        "Cross-functional Collaboration",
+        "Responsive Web Design",
+        "Interaction Design"
       ],
       image: "https://images.unsplash.com/photo-1616763355548-1b606f439f86?q=80&w=1000&auto=format&fit=crop",
       link: "#"
     }
   ];
+
+  const getToolCategoryColor = (category: string) => {
+    switch (category) {
+      case 'design':
+        return 'bg-blue-100 text-blue-800';
+      case 'development':
+        return 'bg-green-100 text-green-800';
+      case 'research':
+        return 'bg-purple-100 text-purple-800';
+      case 'collaboration':
+        return 'bg-orange-100 text-orange-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -128,73 +230,149 @@ const Projects = () => {
               </p>
             </div>
             
-            <div className="space-y-24">
+            <div className="space-y-32">
               {caseStudies.map((study, index) => (
-                <div key={index} className="grid md:grid-cols-2 gap-12 items-start">
-                  <div className={cn(
-                    "rounded-xl overflow-hidden order-2",
-                    index % 2 === 0 ? "md:order-1" : "md:order-2"
-                  )}>
-                    <img 
-                      src={study.image} 
-                      alt={study.title} 
-                      className="w-full h-auto object-cover aspect-video"
-                    />
+                <div key={index} className="space-y-12">
+                  {/* Project Header */}
+                  <div className="grid md:grid-cols-2 gap-12 items-start">
+                    <div className={cn(
+                      "rounded-xl overflow-hidden order-2",
+                      index % 2 === 0 ? "md:order-1" : "md:order-2"
+                    )}>
+                      <img 
+                        src={study.image} 
+                        alt={study.title} 
+                        className="w-full h-auto object-cover aspect-video"
+                      />
+                    </div>
+                    
+                    <div className={cn(
+                      "space-y-6 order-1",
+                      index % 2 === 0 ? "md:order-2" : "md:order-1"
+                    )}>
+                      <div>
+                        <div className="flex flex-col gap-1 mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-primary font-medium">{study.company}</span>
+                            <span className="text-muted-foreground text-sm">• {study.location}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                            <Calendar className="h-4 w-4" />
+                            <span>{study.period}</span>
+                          </div>
+                        </div>
+                        <h2 className="text-2xl md:text-3xl font-light mb-2">{study.title}</h2>
+                        <p className="text-lg text-muted-foreground mb-4">{study.role}</p>
+                        <p className="mb-6 text-muted-foreground">{study.description}</p>
+                      </div>
+                      
+                      <div>
+                        <h3 className="text-lg font-medium mb-2">Project Context</h3>
+                        <p className="text-muted-foreground">{study.context}</p>
+                      </div>
+                      
+                      <div>
+                        <h3 className="text-lg font-medium mb-2">The Challenge</h3>
+                        <p className="text-muted-foreground">{study.challenge}</p>
+                      </div>
+                    </div>
                   </div>
                   
-                  <div className={cn(
-                    "space-y-6 order-1",
-                    index % 2 === 0 ? "md:order-2" : "md:order-1"
-                  )}>
-                    <div>
-                      <div className="flex flex-col mb-2">
-                        <span className="text-primary font-medium">{study.company}</span>
-                        <span className="text-muted-foreground text-sm">{study.period}</span>
+                  {/* Project Details */}
+                  <div className="grid md:grid-cols-3 gap-8">
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
+                          <FileText className="h-5 w-5 text-primary" />
+                          Specific Contributions
+                        </h3>
+                        <ul className="space-y-3">
+                          {study.contributions.map((contribution, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <ArrowRightIcon className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                              <span className="text-muted-foreground">{contribution}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <h2 className="text-2xl md:text-3xl font-light mb-2">{study.title}</h2>
-                      <p className="text-lg text-muted-foreground mb-2">{study.role}</p>
-                      <p className="mb-6">{study.description}</p>
                     </div>
                     
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">The Challenge</h3>
-                      <p className="text-muted-foreground">{study.challenge}</p>
-                    </div>
-                    
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">Process</h3>
-                      <ul className="space-y-2">
-                        {study.process.map((step, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <ArrowRightIcon className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                            <span className="text-muted-foreground">{step}</span>
-                          </li>
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
+                          <Users className="h-5 w-5 text-primary" />
+                          Design Process
+                        </h3>
+                        {study.process.map((processPhase, i) => (
+                          <div key={i} className="mb-4">
+                            <h4 className="font-medium mb-2">{processPhase.title}</h4>
+                            <ul className="space-y-2">
+                              {processPhase.steps.map((step, j) => (
+                                <li key={j} className="flex items-start gap-2">
+                                  <ArrowRightIcon className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                                  <span className="text-muted-foreground">{step}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     </div>
                     
-                    <div>
-                      <h3 className="text-lg font-medium mb-2">Outcomes</h3>
-                      <ul className="space-y-2">
-                        {study.outcomes.map((outcome, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <ArrowRightIcon className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
-                            <span className="text-muted-foreground">{outcome}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="space-y-6">
+                      <div>
+                        <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
+                          <BarChart3 className="h-5 w-5 text-primary" />
+                          Outcomes
+                        </h3>
+                        <ul className="space-y-3">
+                          {study.outcomes.map((outcome, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <ArrowRightIcon className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                              <span className="text-muted-foreground">{outcome}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <Separator className="my-6" />
+                      
+                      <div>
+                        <h4 className="font-medium mb-3">Skills & Tools</h4>
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {study.skills.map((skill, i) => (
+                            <Badge key={i} variant="outline" className="bg-secondary/50">
+                              {skill}
+                            </Badge>
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {study.tools.map((tool, i) => (
+                            <Badge 
+                              key={i} 
+                              className={cn("text-xs", getToolCategoryColor(tool.category))}
+                            >
+                              {tool.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {study.link && (
+                        <a 
+                          href={study.link} 
+                          className="inline-flex items-center text-primary hover:underline mt-4"
+                        >
+                          View detailed case study
+                          <ExternalLinkIcon className="h-4 w-4 ml-1" />
+                        </a>
+                      )}
                     </div>
-                    
-                    {study.link && (
-                      <a 
-                        href={study.link} 
-                        className="inline-flex items-center text-primary hover:underline mt-4"
-                      >
-                        View detailed case study
-                        <ExternalLinkIcon className="h-4 w-4 ml-1" />
-                      </a>
-                    )}
                   </div>
+                  
+                  {index < caseStudies.length - 1 && (
+                    <Separator className="my-8" />
+                  )}
                 </div>
               ))}
             </div>
