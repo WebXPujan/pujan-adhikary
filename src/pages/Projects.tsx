@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -7,6 +6,7 @@ import { ExternalLinkIcon, ArrowRightIcon, Calendar, Users, BarChart3, FileText 
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from "@/components/ui/separator";
+import PixelDecoration from '@/components/PixelDecoration';
 
 interface Tool {
   name: string;
@@ -217,13 +217,16 @@ const Projects = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen relative">
       <Navbar />
+      
+      <PixelDecoration pattern="corners" color="accent" className="fixed" />
       
       <main className="flex-grow">
         <section className="py-20 px-6">
           <div className="max-w-screen-xl mx-auto">
-            <div className="text-center mb-16">
+            <div className="text-center mb-16 relative">
+              <PixelDecoration pattern="scattered" size="sm" density="low" />
               <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
                 Case Studies
               </span>
@@ -237,11 +240,17 @@ const Projects = () => {
             
             <div className="space-y-32">
               {caseStudies.map((study, index) => (
-                <div key={index} className="space-y-12">
-                  {/* Project Header */}
+                <div key={index} className="space-y-12 relative">
+                  <PixelDecoration 
+                    pattern="random" 
+                    size="sm" 
+                    color={index % 2 === 0 ? "primary" : "secondary"} 
+                    density="low"
+                  />
+                  
                   <div className="grid md:grid-cols-2 gap-12 items-start">
                     <div className={cn(
-                      "rounded-xl overflow-hidden order-2",
+                      "rounded-xl overflow-hidden order-2 relative",
                       index % 2 === 0 ? "md:order-1" : "md:order-2"
                     )}>
                       <img 
@@ -249,6 +258,11 @@ const Projects = () => {
                         alt={study.title} 
                         className="w-full h-auto object-cover aspect-video"
                       />
+                      
+                      <div className="absolute top-0 left-0 w-3 h-3 bg-foreground"></div>
+                      <div className="absolute top-0 right-0 w-3 h-3 bg-foreground"></div>
+                      <div className="absolute bottom-0 left-0 w-3 h-3 bg-foreground"></div>
+                      <div className="absolute bottom-0 right-0 w-3 h-3 bg-foreground"></div>
                     </div>
                     
                     <div className={cn(
@@ -293,7 +307,6 @@ const Projects = () => {
                     </div>
                   </div>
                   
-                  {/* Project Details */}
                   <div className="grid md:grid-cols-3 gap-8">
                     <div className="space-y-6">
                       <div>
@@ -400,7 +413,8 @@ const Projects = () => {
               ))}
             </div>
             
-            <div className="mt-24 text-center">
+            <div className="mt-24 text-center relative">
+              <PixelDecoration pattern="random" color="accent" density="medium" />
               <h3 className="text-2xl font-light mb-4">Interested in collaborating?</h3>
               <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                 I'm currently available for select UX design and consultation projects.

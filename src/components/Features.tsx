@@ -2,6 +2,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Layers, Wand2, Eye, Lightbulb, Sparkles, LayoutGrid } from 'lucide-react';
+import PixelDecoration from './PixelDecoration';
 
 interface FeatureProps {
   icon: React.ReactNode;
@@ -14,7 +15,7 @@ const Feature: React.FC<FeatureProps> = ({ icon, title, description, index }) =>
   return (
     <div 
       className={cn(
-        "p-6 rounded-2xl neomorphic group",
+        "p-6 rounded-2xl neomorphic group relative",
         "opacity-0 animate-scale-in",
         `delay-${(index + 1) * 100}`
       )}
@@ -24,6 +25,12 @@ const Feature: React.FC<FeatureProps> = ({ icon, title, description, index }) =>
       </div>
       <h3 className="text-lg font-medium mb-2">{title}</h3>
       <p className="text-muted-foreground">{description}</p>
+      
+      {/* Pixel corner decorations that appear on hover */}
+      <div className="absolute top-0 left-0 w-2 h-2 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <div className="absolute top-0 right-0 w-2 h-2 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <div className="absolute bottom-0 left-0 w-2 h-2 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <div className="absolute bottom-0 right-0 w-2 h-2 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
     </div>
   );
 };
@@ -63,8 +70,13 @@ const Features = () => {
   ];
 
   return (
-    <section id="features" className="py-24 px-6">
-      <div className="max-w-screen-xl mx-auto">
+    <section id="features" className="py-24 px-6 relative">
+      {/* Add pixel decorations to the background */}
+      <div className="absolute inset-0">
+        <PixelDecoration pattern="scattered" color="primary" density="low" />
+      </div>
+      
+      <div className="max-w-screen-xl mx-auto relative">
         <div className="text-center mb-16">
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full opacity-0 animate-fade-in">
             Features
@@ -87,6 +99,22 @@ const Features = () => {
               index={index}
             />
           ))}
+        </div>
+        
+        {/* Add pixel art border decoration at the bottom */}
+        <div className="flex justify-center mt-16">
+          <div className="inline-flex">
+            {[...Array(20)].map((_, i) => (
+              <div 
+                key={i} 
+                className={cn(
+                  "w-2 h-2 bg-foreground/20",
+                  i % 3 === 0 ? "bg-primary/40" : "",
+                  i % 5 === 0 ? "bg-secondary/40" : ""
+                )}
+              ></div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLinkIcon, ChevronRightIcon } from 'lucide-react';
+import { ExternalLinkIcon, ChevronRightIcon, Code, PaintBucket, Smartphone, LayoutGrid, Building2, Gauge } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Logo from './Logo';
 
@@ -66,6 +66,26 @@ const PortfolioSection = () => {
     }
   ];
 
+  // Get category icon based on category name
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "AI Product Design":
+        return <Code className="h-5 w-5" />;
+      case "Design System":
+        return <LayoutGrid className="h-5 w-5" />;
+      case "Interaction Design":
+        return <Gauge className="h-5 w-5" />;
+      case "Web Design":
+        return <PaintBucket className="h-5 w-5" />;
+      case "Mobile App Design":
+        return <Smartphone className="h-5 w-5" />;
+      case "Enterprise UX":
+        return <Building2 className="h-5 w-5" />;
+      default:
+        return <Code className="h-5 w-5" />;
+    }
+  };
+
   // Group portfolio items by category
   const categories = Array.from(new Set(portfolioItems.map(item => item.category)));
 
@@ -92,6 +112,9 @@ const PortfolioSection = () => {
             <div key={categoryIndex} className="space-y-12">
               <h3 className="text-3xl font-light tracking-tight mb-8 font-playfair border-b border-border pb-4 flex items-center">
                 <div className="w-1.5 h-6 bg-brand-accent rounded-full mr-3"></div>
+                <div className="bg-secondary/50 p-2 rounded-full mr-3">
+                  {getCategoryIcon(category)}
+                </div>
                 {category}
               </h3>
               
@@ -101,8 +124,11 @@ const PortfolioSection = () => {
                   .map((item, index) => (
                     <div 
                       key={index} 
-                      className="group relative rounded-xl overflow-hidden"
+                      className="group relative rounded-xl overflow-hidden border-4 border-foreground/10 hover:border-foreground/20 transition-all duration-300"
                     >
+                      <div className="absolute top-4 right-4 z-20 bg-foreground text-background rounded-full p-2 rotate-12 group-hover:rotate-0 transition-all duration-300">
+                        {getCategoryIcon(item.category)}
+                      </div>
                       <div className="aspect-[16/9]">
                         <img 
                           src={item.image} 
