@@ -17,6 +17,7 @@ import AchievementsMetrics from '@/components/AchievementsMetrics';
 import Testimonials from '@/components/Testimonials';
 import JourneyTimeline from '@/components/JourneyTimeline';
 import LanguageSkills from '@/components/LanguageSkills';
+import { NavBarDemo } from '@/components/NavBarDemo';
 
 const Index = () => {
   // Lazy loading images effect
@@ -216,6 +217,9 @@ const Index = () => {
       </section>
       
       <Footer />
+      
+      {/* New Tubelight Navbar Demo */}
+      <NavBarDemo />
     </div>
   );
 };
