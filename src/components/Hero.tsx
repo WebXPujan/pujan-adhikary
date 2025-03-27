@@ -60,12 +60,17 @@ const Hero = () => {
             </span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
-            <span className="block font-playfair">Pujan Adhikary</span>
-            <span className="block mt-4 text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light">
-              Transforming complex digital experiences into intuitive, user-centric solutions
-            </span>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
+            <span className="block font-playfair">Design is a team sport.</span>
           </h1>
+          
+          <p className="text-xl md:text-2xl mb-6 text-primary font-medium opacity-0 animate-slide-up delay-200">
+            I help translate business strategy into product roadmaps by facilitating collaborative, in-depth conversations with XFN, as well as liaison with engineers to design a great experience.
+          </p>
+          
+          <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl opacity-0 animate-slide-up delay-300">
+            Here is a glimpse of some of the design thinking workshops I have led to uncover answers to challenging problems and inform product vision – ranging from design sprints to co-creation workshops, customer journey mapping, and more.
+          </p>
           
           <div className="flex flex-wrap gap-6 mb-10 opacity-0 animate-slide-up delay-200">
             {[
@@ -110,7 +115,7 @@ const Hero = () => {
             <div className="relative z-10 w-full aspect-[3/4]">
               <GlareCard className="rounded-2xl w-full h-full">
                 <img 
-                  src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
+                  src="/lovable-uploads/9858764f-fde0-473a-81eb-b69ba143f8f8.png" 
                   alt="Pujan Adhikary" 
                   className="w-full h-full object-cover"
                 />
