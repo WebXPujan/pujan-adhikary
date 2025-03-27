@@ -54,7 +54,7 @@ const Hero = () => {
         >
           {/* Main hero text with larger font size */}
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100 text-foreground">
-            I'm Pujan, a design leader, researcher and AI product experience architect. Empowering teams and shaping innovative solutions. Currently Senior UX Designer at Microsoft, leading the design efforts across all global product divisions.
+            I'm Pujan, a design visionary who evolved from UI/UX consultant to senior designer, pioneering AI product experiences and enterprise solutions. With expertise spanning from e-learning platforms to AI prompt IDE development, I transform complex challenges into intuitive user experiences that drive measurable business impact.
           </h1>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
