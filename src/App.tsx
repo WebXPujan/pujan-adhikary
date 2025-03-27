@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import Contact from "./pages/Contact";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 // Create the query client
@@ -64,6 +65,7 @@ function App() {
                 <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
                 <Route path="/project/:id" element={<PageTransition><ProjectDetail /></PageTransition>} />
                 <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
+                <Route path="/about" element={<PageTransition><About /></PageTransition>} />
                 <Route path="/portfolio" element={<Navigate to="/projects" />} />
                 <Route path="/experience" element={<Navigate to="/#experience" />} />
                 <Route path="/skills" element={<Navigate to="/#skills" />} />
