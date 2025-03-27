@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { ArrowDownIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import { GlareCard } from './ui/glare-card';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -104,13 +105,15 @@ const Hero = () => {
         
         {/* Image content - spans 2 columns on larger screens */}
         <div className="md:col-span-2 relative hidden md:block">
-          <div className="rounded-2xl overflow-hidden border-4 border-background shadow-xl relative animate-fade-in opacity-0">
+          <div className="rounded-2xl overflow-hidden relative animate-fade-in opacity-0">
             <div className="absolute -inset-0.5 bg-gradient-to-tr from-secondary/40 to-secondary/20 rounded-2xl blur z-0"></div>
-            <img 
-              src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
-              alt="Pujan Adhikary" 
-              className="w-full h-full object-cover aspect-[3/4] relative z-10"
-            />
+            <GlareCard className="rounded-2xl">
+              <img 
+                src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
+                alt="Pujan Adhikary" 
+                className="w-full h-full object-cover aspect-[3/4] relative z-10"
+              />
+            </GlareCard>
           </div>
         </div>
       </div>
