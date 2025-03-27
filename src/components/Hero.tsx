@@ -114,7 +114,7 @@ const Hero = () => {
           <div className="rounded-2xl overflow-hidden relative animate-fade-in opacity-0">
             <div className="absolute -inset-0.5 bg-gradient-to-tr from-secondary/40 to-secondary/20 rounded-2xl blur z-0"></div>
             <div className="relative z-10 w-full aspect-[3/4]">
-              <GlareCard className="rounded-2xl w-full h-full" autoAnimate={true}>
+              <GlareCard className="rounded-2xl w-full h-full">
                 <img 
                   src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
                   alt="Pujan Adhikary" 

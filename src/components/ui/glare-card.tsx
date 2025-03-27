@@ -1,19 +1,16 @@
 
 import { cn } from "@/lib/utils";
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 
 export const GlareCard = ({
   children,
   className,
-  autoAnimate = true,
 }: {
   children: React.ReactNode;
   className?: string;
-  autoAnimate?: boolean;
 }) => {
   const isPointerInside = useRef(false);
   const refElement = useRef<HTMLDivElement>(null);
-  const animationRef = useRef<number>();
   const state = useRef({
     glare: {
       x: 50,
@@ -38,7 +35,7 @@ export const GlareCard = ({
     "--duration": "300ms",
     "--foil-size": "100%",
     "--opacity": "0",
-    "--radius": "24px",
+    "--radius": "24px",  // Decreased by 50% from 48px
     "--easing": "ease",
     "--transition": "var(--duration) var(--easing)",
   } as any;
@@ -67,57 +64,6 @@ export const GlareCard = ({
       refElement.current?.style.setProperty("--bg-y", `${background.y}%`);
     }
   };
-
-  // Auto animation effect
-  useEffect(() => {
-    if (!autoAnimate) return;
-    
-    let startTime = Date.now();
-    const animateCycle = () => {
-      const now = Date.now();
-      const elapsed = now - startTime;
-      // Create a slow moving continuous animation based on time
-      const cycle = (elapsed % 10000) / 10000; // 10 second cycle
-      
-      // Calculate position based on sine wave
-      const angle = cycle * Math.PI * 2; // Full circle over 10 seconds
-      
-      const { background, rotate, glare } = state.current;
-      
-      // Move in a gentle circular pattern
-      glare.x = 50 + Math.sin(angle) * 20; // Move ±20% from center horizontally
-      glare.y = 50 + Math.cos(angle) * 20; // Move ±20% from center vertically
-      
-      // Subtle rotation
-      rotate.x = Math.sin(angle) * 2; // 2 degree rotation max
-      rotate.y = Math.cos(angle) * 2; // 2 degree rotation max
-      
-      // Background movement follows the glare with a slight offset
-      background.x = 50 + Math.sin(angle + Math.PI/4) * 15;
-      background.y = 50 + Math.cos(angle + Math.PI/4) * 15;
-      
-      // Apply all calculated values
-      updateStyles();
-      
-      // Continue animation
-      animationRef.current = requestAnimationFrame(animateCycle);
-    };
-
-    // Set opacity for automatic animation
-    if (refElement.current) {
-      refElement.current.style.setProperty("--opacity", "0.3");
-    }
-    
-    // Start animation
-    animationRef.current = requestAnimationFrame(animateCycle);
-    
-    // Cleanup function
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [autoAnimate]);
   
   return (
     <div
@@ -125,8 +71,6 @@ export const GlareCard = ({
       className="relative isolate [contain:layout_style] [perspective:600px] transition-transform duration-[var(--duration)] ease-[var(--easing)] delay-[var(--delay)] will-change-transform w-full h-full [aspect-ratio:16/9]"
       ref={refElement}
       onPointerMove={(event) => {
-        if (!isPointerInside.current) return;
-        
         const rotateFactor = 0.4;
         const rect = event.currentTarget.getBoundingClientRect();
         const position = {
@@ -156,14 +100,7 @@ export const GlareCard = ({
       }}
       onPointerEnter={() => {
         isPointerInside.current = true;
-        
-        // Pause auto-animation when user interacts
-        if (animationRef.current && autoAnimate) {
-          cancelAnimationFrame(animationRef.current);
-        }
-        
         if (refElement.current) {
-          refElement.current.style.setProperty("--opacity", "0.3");
           setTimeout(() => {
             if (isPointerInside.current) {
               refElement.current?.style.setProperty("--duration", "0s");
@@ -173,28 +110,14 @@ export const GlareCard = ({
       }}
       onPointerLeave={() => {
         isPointerInside.current = false;
-        
-        // Resume auto-animation when user stops interacting
-        if (autoAnimate && !animationRef.current) {
-          let startTime = Date.now();
-          const animateCycle = () => {
-            // Same animation logic as above
-            // ... (animation code)
-            animationRef.current = requestAnimationFrame(animateCycle);
-          };
-          animationRef.current = requestAnimationFrame(animateCycle);
-        }
-        
         if (refElement.current) {
           refElement.current.style.removeProperty("--duration");
-          if (!autoAnimate) {
-            refElement.current?.style.setProperty("--r-x", `0deg`);
-            refElement.current?.style.setProperty("--r-y", `0deg`);
-          }
+          refElement.current?.style.setProperty("--r-x", `0deg`);
+          refElement.current?.style.setProperty("--r-y", `0deg`);
         }
       }}
     >
-      <div className="h-full grid will-change-transform origin-center transition-transform duration-[var(--duration)] ease-[var(--easing)] delay-[var(--delay)] [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] rounded-[var(--radius)] hover:[--duration:200ms] hover:[--easing:linear] hover:filter-none overflow-hidden">
+      <div className="h-full grid will-change-transform origin-center transition-transform duration-[var(--duration)] ease-[var(--easing)] delay-[var(--delay)] [transform:rotateY(var(--r-x))_rotateX(var(--r-y))] rounded-[var(--radius)] hover:[--opacity:0.3] hover:[--duration:200ms] hover:[--easing:linear] hover:filter-none overflow-hidden">
         <div className="w-full h-full grid [grid-area:1/1] mix-blend-soft-light [clip-path:inset(0_0_0_0_round_var(--radius))]">
           <div className={cn("h-full w-full bg-slate-950", className)}>
             {children}

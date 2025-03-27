@@ -139,7 +139,7 @@ const Projects = () => {
                     </motion.div>
                   </div>
                   
-                  {/* Image with GlareCard - updated to use the automatic animation */}
+                  {/* Image with GlareCard - updated to use the modified GlareCard */}
                   <div className={`${index % 2 === 1 ? 'md:order-1' : 'md:order-2'} h-full aspect-video`}>
                     <Link 
                       to={project.link} 
@@ -151,7 +151,7 @@ const Projects = () => {
                         transition={{ duration: 0.5, delay: index * 0.1 }}
                         className="h-full"
                       >
-                        <GlareCard className="rounded-xl" autoAnimate={true}>
+                        <GlareCard className="rounded-xl">
                           <img 
                             src={project.image} 
                             alt={project.title} 
