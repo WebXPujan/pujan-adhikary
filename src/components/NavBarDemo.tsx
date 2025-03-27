@@ -47,7 +47,9 @@ export function NavBarDemo() {
             transition={{ duration: 0.3 }}
             className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
           >
-            <Logo size="md" variant="default" />
+            <div className="bg-background/90 border border-border backdrop-blur-lg py-2 px-4 rounded-full shadow-lg">
+              <Logo size="md" variant="default" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
