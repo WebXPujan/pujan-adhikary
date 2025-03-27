@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -36,6 +36,8 @@ interface CaseStudy {
 }
 
 const Projects = () => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  
   const caseStudies: CaseStudy[] = [
     {
       id: "qeleo",
@@ -220,13 +222,13 @@ const Projects = () => {
     <div className="flex flex-col min-h-screen relative">
       <Navbar />
       
-      <PixelDecoration pattern="corners" color="accent" className="fixed" />
+      <PixelDecoration pattern="scattered" color="rainbow" density="low" animation="twinkle" className="fixed" />
       
       <main className="flex-grow">
         <section className="py-20 px-6">
           <div className="max-w-screen-xl mx-auto">
             <div className="text-center mb-16 relative">
-              <PixelDecoration pattern="scattered" size="sm" density="low" />
+              <PixelDecoration pattern="spiral" size="sm" density="medium" animation="float" />
               <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
                 Case Studies
               </span>
@@ -240,17 +242,23 @@ const Projects = () => {
             
             <div className="space-y-32">
               {caseStudies.map((study, index) => (
-                <div key={index} className="space-y-12 relative">
+                <div 
+                  key={index} 
+                  className="space-y-12 relative"
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                >
                   <PixelDecoration 
-                    pattern="random" 
+                    pattern={index % 2 === 0 ? "wave" : "grid"} 
                     size="sm" 
-                    color={index % 2 === 0 ? "primary" : "secondary"} 
-                    density="low"
+                    color={index % 2 === 0 ? "primary" : "accent"} 
+                    density="medium"
+                    animation={hoveredIndex === index ? "float" : "pulse"}
                   />
                   
                   <div className="grid md:grid-cols-2 gap-12 items-start">
                     <div className={cn(
-                      "rounded-xl overflow-hidden order-2 relative",
+                      "rounded-xl overflow-hidden order-2 relative pixel-art",
                       index % 2 === 0 ? "md:order-1" : "md:order-2"
                     )}>
                       <img 
@@ -259,10 +267,19 @@ const Projects = () => {
                         className="w-full h-auto object-cover aspect-video"
                       />
                       
-                      <div className="absolute top-0 left-0 w-3 h-3 bg-foreground"></div>
-                      <div className="absolute top-0 right-0 w-3 h-3 bg-foreground"></div>
-                      <div className="absolute bottom-0 left-0 w-3 h-3 bg-foreground"></div>
-                      <div className="absolute bottom-0 right-0 w-3 h-3 bg-foreground"></div>
+                      <div className="absolute top-0 left-0 w-4 h-4 bg-foreground"></div>
+                      <div className="absolute top-0 right-0 w-4 h-4 bg-foreground"></div>
+                      <div className="absolute bottom-0 left-0 w-4 h-4 bg-foreground"></div>
+                      <div className="absolute bottom-0 right-0 w-4 h-4 bg-foreground"></div>
+                      
+                      {hoveredIndex === index && (
+                        <>
+                          <div className="absolute top-4 left-4 w-2 h-2 bg-primary animate-pulse"></div>
+                          <div className="absolute top-4 right-4 w-2 h-2 bg-primary animate-pulse" style={{animationDelay: '0.2s'}}></div>
+                          <div className="absolute bottom-4 left-4 w-2 h-2 bg-primary animate-pulse" style={{animationDelay: '0.4s'}}></div>
+                          <div className="absolute bottom-4 right-4 w-2 h-2 bg-primary animate-pulse" style={{animationDelay: '0.6s'}}></div>
+                        </>
+                      )}
                     </div>
                     
                     <div className={cn(
@@ -414,7 +431,7 @@ const Projects = () => {
             </div>
             
             <div className="mt-24 text-center relative">
-              <PixelDecoration pattern="random" color="accent" density="medium" />
+              <PixelDecoration pattern="corners" color="rainbow" density="medium" animation="twinkle" />
               <h3 className="text-2xl font-light mb-4">Interested in collaborating?</h3>
               <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                 I'm currently available for select UX design and consultation projects.
@@ -424,10 +441,16 @@ const Projects = () => {
                 className={cn(
                   "inline-flex items-center justify-center py-3 px-6 rounded-full",
                   "bg-foreground text-background hover:bg-foreground/90",
-                  "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
+                  "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]",
+                  "relative overflow-hidden group"
                 )}
               >
-                Get in touch
+                <span className="relative z-10">Get in touch</span>
+                <div className="absolute inset-0 overflow-hidden">
+                  <div className="absolute -left-2 top-1/2 w-1 h-1 bg-primary -translate-y-1/2 group-hover:translate-x-[calc(100%+0.5rem)] transition-transform duration-300"></div>
+                  <div className="absolute -left-2 top-1/2 w-1 h-1 bg-accent -translate-y-1/2 group-hover:translate-x-[calc(100%+0.5rem)] transition-transform duration-300" style={{transitionDelay: '0.1s'}}></div>
+                  <div className="absolute -left-2 top-1/2 w-1 h-1 bg-secondary -translate-y-1/2 group-hover:translate-x-[calc(100%+0.5rem)] transition-transform duration-300" style={{transitionDelay: '0.2s'}}></div>
+                </div>
               </Link>
             </div>
           </div>
