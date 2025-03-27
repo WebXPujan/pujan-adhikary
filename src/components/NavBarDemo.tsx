@@ -46,7 +46,7 @@ export function NavBarDemo() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
+            className="fixed top-4 left-0 right-0 flex justify-center z-50"
           >
             <NavBar items={navItems} />
           </motion.div>
