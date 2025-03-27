@@ -52,38 +52,10 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform"
         >
-          {/* Small chip label - redesigned */}
-          <div className="inline-block animate-fade-in opacity-0">
-            <span className="inline-flex items-center gap-2 px-4 py-2 mb-8 text-xs font-medium tracking-wide rounded-full bg-secondary/80 text-foreground border border-border shadow-sm">
-              <span className="relative px-2 py-1 rounded-full bg-foreground text-background">UX</span>
-              <span>Senior Designer & AI Product Experience Architect</span>
-            </span>
-          </div>
-          
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
-            <span className="block font-playfair">Pujan Adhikary</span>
-            <span className="block mt-4 text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light">
-              Transforming complex digital experiences into intuitive, user-centric solutions
-            </span>
+          {/* Main hero text with larger font size */}
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100 text-foreground">
+            I'm Pujan, a design leader, researcher and AI product experience architect. Empowering teams and shaping innovative solutions. Currently Senior UX Designer at Microsoft, leading the design efforts across all global product divisions.
           </h1>
-          
-          <p className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl opacity-0 animate-slide-up delay-300">
-            With over a decade of design excellence, I've dedicated my career to crafting meaningful digital experiences. 
-            My journey spans enterprise UX, AI product design, and building scalable design systems that empower teams 
-            and shape innovative solutions across global product divisions.
-          </p>
-          
-          <div className="flex flex-wrap gap-6 mb-10 opacity-0 animate-slide-up delay-200">
-            {[
-              { label: "10+ Years of Design Excellence" },
-              { label: "Specialized in AI & Enterprise UX" },
-              { label: "Design Systems Innovator" }
-            ].map((highlight, i) => (
-              <div key={i} className="px-4 py-2 bg-secondary/20 rounded-full border border-brand-accent/20">
-                <span className="text-sm font-medium text-foreground"><span className="text-brand-accent">•</span> {highlight.label}</span>
-              </div>
-            ))}
-          </div>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
             <Link
