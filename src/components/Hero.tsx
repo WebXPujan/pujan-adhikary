@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { ArrowDownIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -38,27 +39,38 @@ const Hero = () => {
         ref={textRef}
         className="relative z-10 max-w-screen-lg mx-auto text-center transform -translate-y-8"
       >
+        {/* Professional photo or avatar */}
+        <div className="mb-8 inline-block animate-fade-in opacity-0">
+          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-background shadow-lg mx-auto">
+            <img 
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=256&auto=format&fit=crop" 
+              alt="Pujan Adhikary" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        
         {/* Small chip label */}
         <div className="inline-block animate-fade-in opacity-0">
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-            UX Designer
+            Senior UX Designer | Elevating AI & LLM User Experiences
           </span>
         </div>
         
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
-          <span className="block">Senior UX Designer</span>
+          <span className="block font-playfair">Pujan Adhikary</span>
           <span className="block mt-1 text-2xl md:text-3xl lg:text-4xl text-muted-foreground">
-            specializing in AI Product Design and Digital Experiences
+            AI Product Design Expert & Digital Experience Specialist
           </span>
         </h1>
         
         <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto mb-10 opacity-0 animate-slide-up delay-200">
-          Expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
+          10+ years of expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-slide-up delay-300">
-          <a
-            href="#portfolio"
+          <Link
+            to="/projects"
             className={cn(
               "inline-flex items-center justify-center py-3 px-6 rounded-full",
               "bg-foreground text-background hover:bg-foreground/90",
@@ -66,9 +78,9 @@ const Hero = () => {
             )}
           >
             View portfolio
-          </a>
-          <a
-            href="#contact"
+          </Link>
+          <Link
+            to="/contact"
             className={cn(
               "inline-flex items-center justify-center py-3 px-6 rounded-full",
               "bg-secondary text-secondary-foreground hover:bg-secondary/80",
@@ -76,7 +88,7 @@ const Hero = () => {
             )}
           >
             Get in touch
-          </a>
+          </Link>
         </div>
       </div>
       
