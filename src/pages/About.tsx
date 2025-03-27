@@ -1,11 +1,12 @@
 
 import React from 'react';
-import { Mail, Linkedin } from 'lucide-react';
+import { Mail, Linkedin, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Link } from 'react-router-dom';
+import { Card, CardContent } from '@/components/ui/card';
 
 const AboutPage = () => {
   return (
@@ -54,11 +55,12 @@ const AboutPage = () => {
             </div>
 
             <div className="mb-24">
-              <Link to="/contact">
-                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary/10 hover:text-primary">
+              <a href="/resume.pdf" download>
+                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary/10 hover:text-primary inline-flex items-center gap-2">
+                  <Download className="h-4 w-4" />
                   Resume
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
         </section>
@@ -71,27 +73,33 @@ const AboutPage = () => {
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-[#FFF6E9] rounded-xl overflow-hidden">
-              <img 
-                src="https://images.unsplash.com/photo-1648737963540-306235c8170e?q=80&w=1470&auto=format&fit=crop" 
-                alt="Illustration 1" 
-                className="w-full h-auto"
-              />
-            </div>
-            <div className="bg-[#F3F9E3] rounded-xl overflow-hidden">
-              <img 
-                src="https://images.unsplash.com/photo-1669462277329-f32f928a4a79?q=80&w=1374&auto=format&fit=crop" 
-                alt="Illustration 2" 
-                className="w-full h-auto"
-              />
-            </div>
-            <div className="bg-[#E9F1FF] rounded-xl overflow-hidden">
-              <img 
-                src="https://images.unsplash.com/photo-1662542158405-9eb2b4aca52f?q=80&w=1374&auto=format&fit=crop" 
-                alt="Illustration 3" 
-                className="w-full h-auto"
-              />
-            </div>
+            <Card className="bg-[#FFF6E9] rounded-xl overflow-hidden border-none shadow-sm">
+              <CardContent className="p-0">
+                <img 
+                  src="https://images.unsplash.com/photo-1648737963540-306235c8170e?q=80&w=1470&auto=format&fit=crop" 
+                  alt="Illustration 1" 
+                  className="w-full h-auto"
+                />
+              </CardContent>
+            </Card>
+            <Card className="bg-[#F3F9E3] rounded-xl overflow-hidden border-none shadow-sm">
+              <CardContent className="p-0">
+                <img 
+                  src="https://images.unsplash.com/photo-1669462277329-f32f928a4a79?q=80&w=1374&auto=format&fit=crop" 
+                  alt="Illustration 2" 
+                  className="w-full h-auto"
+                />
+              </CardContent>
+            </Card>
+            <Card className="bg-[#E9F1FF] rounded-xl overflow-hidden border-none shadow-sm">
+              <CardContent className="p-0">
+                <img 
+                  src="https://images.unsplash.com/photo-1662542158405-9eb2b4aca52f?q=80&w=1374&auto=format&fit=crop" 
+                  alt="Illustration 3" 
+                  className="w-full h-auto"
+                />
+              </CardContent>
+            </Card>
           </div>
         </section>
         
@@ -136,38 +144,15 @@ const AboutPage = () => {
             </div>
             <div className="rounded-lg overflow-hidden h-64">
               <img 
-                src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21" 
-                alt="Ocean waves" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="rounded-lg overflow-hidden h-64">
-              <img 
                 src="https://images.unsplash.com/photo-1472396961693-142e6e269027" 
                 alt="Deer in nature" 
                 className="w-full h-full object-cover"
               />
             </div>
-            
-            {/* Row 3 */}
             <div className="rounded-lg overflow-hidden h-64">
               <img 
-                src="https://images.unsplash.com/photo-1470813740244-df37b8c1edcb" 
-                alt="Starry night" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="rounded-lg overflow-hidden h-64">
-              <img 
-                src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86" 
-                alt="Trees from below" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="rounded-lg overflow-hidden h-64">
-              <img 
-                src="https://images.unsplash.com/photo-1518495973542-4542c06a5843" 
-                alt="Sunlight through trees" 
+                src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21" 
+                alt="Ocean waves" 
                 className="w-full h-full object-cover"
               />
             </div>
@@ -183,20 +168,11 @@ const AboutPage = () => {
           <p className="text-primary mb-8">contact@pujan.design</p>
           
           <div className="flex justify-center space-x-6">
-            <a href="#" className="text-foreground hover:text-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-facebook"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
+            <a href="https://linkedin.com/in/webxpujan" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors">
+              <Linkedin />
             </a>
-            <a href="#" className="text-foreground hover:text-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-twitter"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" /></svg>
-            </a>
-            <a href="#" className="text-foreground hover:text-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-dribbble"><circle cx="12" cy="12" r="10" /><path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94" /><path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32" /><path d="M8.56 2.75c4.37 6 6 9.42 8 17.72" /></svg>
-            </a>
-            <a href="#" className="text-foreground hover:text-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-instagram"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
-            </a>
-            <a href="#" className="text-foreground hover:text-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-linkedin"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>
+            <a href="mailto:contact@pujan.design" className="text-foreground hover:text-primary transition-colors">
+              <Mail />
             </a>
           </div>
         </section>
