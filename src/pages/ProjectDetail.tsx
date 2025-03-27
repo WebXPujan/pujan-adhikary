@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import Navbar from '@/components/Navbar';
+import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { 
   ArrowLeftIcon, 
@@ -243,7 +243,7 @@ const ProjectDetail = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      <NavBarDemo />
       
       <main className="flex-grow">
         {/* Hero Section */}
