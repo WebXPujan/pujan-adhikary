@@ -52,11 +52,9 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform"
         >
-          {/* Main hero text with larger font size and creative typography */}
+          {/* Updated hero text as requested */}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
-            <span className="block mb-4 font-playfair italic text-primary">I'm Pujan,</span>
-            <span className="block leading-tight">a design strategist at <span className="brand-gradient-text font-medium">Qeleo Inc.</span> crafting AI product experiences by blending design and code—</span>
-            <span className="block mt-3 text-2xl md:text-3xl lg:text-4xl text-muted-foreground">transforming complex challenges into elegant, intuitive solutions.</span>
+            I'm Pujan, a design architect, UX innovator, and AI experience engineer. Transforming complex technological landscapes into intuitive digital solutions. Currently Senior UX Designer at Qeleo Inc., leading design efforts for enterprise AI platforms and pioneering LLM user experiences.
           </h1>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
