@@ -10,10 +10,11 @@ export function ThemeToggle() {
   return (
     <Toggle
       aria-label="Toggle theme"
-      className="rounded-full p-2"
+      className="aspect-square h-10 w-10 rounded-full p-0 flex items-center justify-center"
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
     >
       <motion.div
+        className="flex items-center justify-center"
         initial={{ rotate: 0 }}
         animate={{ rotate: theme === "dark" ? 360 : 0 }}
         transition={{ duration: 0.5 }}
