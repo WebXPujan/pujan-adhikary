@@ -36,8 +36,8 @@ const Hero = () => {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120,120,120,0.05)_0.5px,transparent_1px)] bg-[length:24px_24px] pointer-events-none opacity-50" />
       
       {/* Decorative elements inspired by moodboards */}
-      <div className="absolute top-[20%] right-[10%] w-32 h-32 rounded-full bg-primary/5 blur-3xl"></div>
-      <div className="absolute bottom-[20%] left-[10%] w-40 h-40 rounded-full bg-primary/5 blur-3xl"></div>
+      <div className="absolute top-[20%] right-[10%] w-32 h-32 rounded-full bg-secondary/50 blur-3xl"></div>
+      <div className="absolute bottom-[20%] left-[10%] w-40 h-40 rounded-full bg-secondary/50 blur-3xl"></div>
       
       {/* Logo watermark */}
       <div className="absolute top-[15%] left-[15%] opacity-5 rotate-12">
@@ -53,8 +53,8 @@ const Hero = () => {
         >
           {/* Small chip label - redesigned */}
           <div className="inline-block animate-fade-in opacity-0">
-            <span className="inline-flex items-center gap-2 px-4 py-2 mb-8 text-xs font-medium tracking-wide rounded-full bg-primary/10 text-primary border border-primary/20 shadow-sm">
-              <span className="relative px-2 py-1 rounded-full bg-primary text-primary-foreground">UX</span>
+            <span className="inline-flex items-center gap-2 px-4 py-2 mb-8 text-xs font-medium tracking-wide rounded-full bg-secondary/80 text-foreground border border-border shadow-sm">
+              <span className="relative px-2 py-1 rounded-full bg-foreground text-background">UX</span>
               <span>Senior Designer & AI Product Experience Architect</span>
             </span>
           </div>
@@ -105,7 +105,7 @@ const Hero = () => {
         {/* Image content - spans 2 columns on larger screens */}
         <div className="md:col-span-2 relative hidden md:block">
           <div className="rounded-2xl overflow-hidden border-4 border-background shadow-xl relative animate-fade-in opacity-0">
-            <div className="absolute -inset-0.5 bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-2xl blur z-0"></div>
+            <div className="absolute -inset-0.5 bg-gradient-to-tr from-secondary/40 to-secondary/20 rounded-2xl blur z-0"></div>
             <img 
               src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
               alt="Pujan Adhikary" 

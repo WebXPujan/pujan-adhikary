@@ -56,7 +56,7 @@ export default {
         brand: {
           dark: "#1A1F2C",
           light: "#F6F6F7",
-          accent: "#9b87f5",
+          accent: "#33C3F0",  // Changed from light purple to a blue shade
           muted: "#8E9196"
         },
       },
