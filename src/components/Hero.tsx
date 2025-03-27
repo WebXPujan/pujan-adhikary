@@ -7,7 +7,7 @@ import { GlareCard } from './ui/glare-card';
 
 const Hero = () => {
   return (
-    <div className="min-h-screen flex flex-col md:flex-row items-center justify-between gap-12 px-6 py-20 max-w-6xl mx-auto">
+    <div className="min-h-[calc(100vh*2)] flex flex-col md:flex-row items-center justify-between gap-12 px-6 py-20 max-w-6xl mx-auto">
       {/* Left side - Minimal content */}
       <div className="flex-1">
         {/* Simple badge/label at the top */}
@@ -52,10 +52,10 @@ const Hero = () => {
       
       {/* Right side - Hero image with GlareCard effect */}
       <div className="flex-1">
-        <GlareCard className="rounded-xl overflow-hidden aspect-video">
+        <GlareCard className="rounded-xl overflow-hidden">
           <img 
-            src="https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?q=80&w=1080&auto=format&fit=crop"
-            alt="Digital design workspace" 
+            src="/lovable-uploads/4914d6ad-7237-4870-a014-76c1f52e146a.png"
+            alt="Profile portrait of Pujan Adhikary" 
             className="w-full h-full object-cover"
           />
         </GlareCard>
