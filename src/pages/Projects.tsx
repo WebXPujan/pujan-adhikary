@@ -107,12 +107,16 @@ const Projects = () => {
                   <img 
                     src={project.image} 
                     alt={project.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 ease-in-out"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent opacity-100">
-                    <div className="absolute bottom-0 left-0 p-6 w-full">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
+                    opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
+                    <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
                       <h3 className="text-3xl font-light mb-1">{project.title}</h3>
                       <p className="text-gray-300 text-sm mb-2">{project.subtitle}</p>
+                      <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
+                        View project →
+                      </span>
                     </div>
                   </div>
                 </div>
