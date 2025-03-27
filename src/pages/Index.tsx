@@ -8,9 +8,15 @@ import Skills from '@/components/Skills';
 import ValuePropositions from '@/components/ValuePropositions';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
-import { ArrowRightIcon, Users, Award, MessageSquare } from 'lucide-react';
+import Features from '@/components/Features';
+import { ArrowRightIcon, Users, Award, MessageSquare, BookOpen, Globe, Brain } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import ProfessionalJourney from '@/components/ProfessionalJourney';
+import AchievementsMetrics from '@/components/AchievementsMetrics';
+import Testimonials from '@/components/Testimonials';
+import JourneyTimeline from '@/components/JourneyTimeline';
+import LanguageSkills from '@/components/LanguageSkills';
 
 const Index = () => {
   // Lazy loading images effect
@@ -38,25 +44,6 @@ const Index = () => {
     };
   }, []);
 
-  // Add a section for testimonials
-  const testimonials = [
-    {
-      text: "Pujan's expertise in UX for AI products transformed our platform. His design system work brought consistency and efficiency to our development process.",
-      author: "Alex Chen",
-      position: "Engineering Lead, Qeleo"
-    },
-    {
-      text: "Working with Pujan on our e-learning platform redesign was a game-changer. His user-centered approach directly contributed to our 20% sales increase.",
-      author: "Sarah Johnson",
-      position: "Product Manager, Digital Gurkha"
-    },
-    {
-      text: "Pujan has an exceptional ability to translate complex technical requirements into intuitive user experiences. His design of our vetting portal significantly improved our hiring workflow.",
-      author: "Michael Rodriguez",
-      position: "HR Director, Designpac LLC"
-    }
-  ];
-
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
@@ -64,25 +51,39 @@ const Index = () => {
       {/* Hero Section */}
       <Hero />
       
+      {/* Design Philosophy Section */}
+      <ProfessionalJourney />
+      
+      {/* Achievements Metrics Section */}
+      <AchievementsMetrics />
+      
       {/* Key Features Section */}
       <section className="py-20 px-6 bg-gradient-to-b from-background to-secondary/20">
         <div className="max-w-screen-xl mx-auto">
+          <div className="text-center mb-12">
+            <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
+              Core Expertise
+            </span>
+            <h2 className="text-3xl md:text-5xl font-light tracking-tight mb-4">
+              Areas of Specialization
+            </h2>
+          </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 icon: <Users className="h-6 w-6" />,
-                title: "User-Centered Design",
-                description: "Creating digital experiences that solve real user problems through research, empathy, and iterative testing."
+                title: "AI Product UX Design",
+                description: "Creating intuitive interfaces for complex AI systems that align technology capabilities with user expectations."
               },
               {
                 icon: <Award className="h-6 w-6" />,
-                title: "AI Product Expertise",
-                description: "Specialized in designing intuitive interfaces for complex AI and machine learning applications."
+                title: "Enterprise Solution Design",
+                description: "Developing comprehensive design solutions for complex enterprise applications with multi-faceted user requirements."
               },
               {
                 icon: <MessageSquare className="h-6 w-6" />,
-                title: "Design Systems",
-                description: "Building scalable design systems that ensure consistency and accelerate product development."
+                title: "Design Systems Architecture",
+                description: "Building scalable design systems that ensure consistency and accelerate product development across platforms."
               }
             ].map((feature, i) => (
               <div key={i} className="p-8 rounded-xl bg-background border border-border transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
@@ -97,8 +98,17 @@ const Index = () => {
         </div>
       </section>
       
-      {/* Experience Section */}
-      <Experience />
+      {/* Professional Journey Timeline */}
+      <JourneyTimeline />
+      
+      {/* Skills Section */}
+      <Skills />
+      
+      {/* Language Skills Section */}
+      <LanguageSkills />
+      
+      {/* Testimonials Section */}
+      <Testimonials />
       
       {/* Featured Projects Section - Teaser for the full Projects page */}
       <section className="py-20 px-6">
@@ -168,43 +178,6 @@ const Index = () => {
         </div>
       </section>
       
-      {/* Skills Section */}
-      <Skills />
-      
-      {/* Testimonials Section */}
-      <section className="py-20 px-6 bg-secondary/20">
-        <div className="max-w-screen-xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-background text-foreground rounded-full">
-              Testimonials
-            </span>
-            <h2 className="text-3xl md:text-5xl font-light tracking-tight mb-4">
-              What clients say
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
-              Feedback from colleagues and clients on our collaborations.
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, i) => (
-              <div key={i} className="p-8 rounded-xl bg-background border border-border transition-all duration-300 hover:shadow-lg">
-                <div className="mb-4 text-primary">
-                  {[...Array(5)].map((_, starIndex) => (
-                    <span key={starIndex} className="text-xl">★</span>
-                  ))}
-                </div>
-                <p className="italic text-muted-foreground mb-6">"{testimonial.text}"</p>
-                <div>
-                  <p className="font-medium">{testimonial.author}</p>
-                  <p className="text-sm text-muted-foreground">{testimonial.position}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      
       {/* Value Propositions Section */}
       <ValuePropositions />
       
@@ -217,16 +190,28 @@ const Index = () => {
           <p className="text-background/80 max-w-xl mx-auto mb-10">
             Let's discuss how my UX expertise can help transform your product and delight your users.
           </p>
-          <Link
-            to="/contact"
-            className={cn(
-              "inline-flex items-center justify-center py-4 px-8 rounded-full",
-              "bg-background text-foreground hover:bg-background/90",
-              "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
-            )}
-          >
-            Get in touch
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              to="/contact"
+              className={cn(
+                "inline-flex items-center justify-center py-4 px-8 rounded-full",
+                "bg-background text-foreground hover:bg-background/90",
+                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
+              )}
+            >
+              Schedule a consultation
+            </Link>
+            <Link
+              to="/contact"
+              className={cn(
+                "inline-flex items-center justify-center py-4 px-8 rounded-full",
+                "bg-secondary/30 text-background hover:bg-secondary/40",
+                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
+              )}
+            >
+              Explore collaboration opportunities
+            </Link>
+          </div>
         </div>
       </section>
       

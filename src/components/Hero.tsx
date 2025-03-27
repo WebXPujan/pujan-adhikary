@@ -48,20 +48,28 @@ const Hero = () => {
           {/* Small chip label */}
           <div className="inline-block animate-fade-in opacity-0">
             <span className="inline-block px-3 py-1 mb-8 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-              Senior UX Designer | Elevating AI & LLM User Experiences
+              Senior UX Designer | AI Product Experience Architect
             </span>
           </div>
           
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
             <span className="block font-playfair">Pujan Adhikary</span>
             <span className="block mt-4 text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light">
-              AI Product Design Expert & Digital Experience Specialist
+              Transforming complex digital experiences into intuitive, user-centric solutions
             </span>
           </h1>
           
-          <p className="text-muted-foreground text-lg md:text-xl max-w-xl mb-10 opacity-0 animate-slide-up delay-200">
-            10+ years of expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
-          </p>
+          <div className="flex flex-wrap gap-6 mb-10 opacity-0 animate-slide-up delay-200">
+            {[
+              { label: "10+ Years of Design Excellence" },
+              { label: "Specialized in AI & Enterprise UX" },
+              { label: "Design Systems Innovator" }
+            ].map((highlight, i) => (
+              <div key={i} className="px-4 py-2 bg-secondary/20 rounded-full">
+                <span className="text-sm font-medium">{highlight.label}</span>
+              </div>
+            ))}
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
             <Link
