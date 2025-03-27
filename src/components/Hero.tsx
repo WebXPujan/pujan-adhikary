@@ -6,6 +6,7 @@ import { ArrowDownIcon, Code } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import { GlareCard } from './ui/glare-card';
+import { Button } from './ui/button';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -110,27 +111,17 @@ const Hero = () => {
             Transforming complex technologies into intuitive digital solutions.
           </h1>
           
-          <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
-            <Link
-              to="/projects"
-              className={cn(
-                "inline-flex items-center justify-center py-4 px-8 rounded-full",
-                "bg-foreground text-background hover:bg-foreground/90",
-                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
-              )}
+          <div className="opacity-0 animate-slide-up delay-300">
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="rounded-full border-foreground/30 hover:bg-secondary/30 hover:text-foreground"
+              asChild
             >
-              View portfolio
-            </Link>
-            <Link
-              to="/contact"
-              className={cn(
-                "inline-flex items-center justify-center py-4 px-8 rounded-full",
-                "bg-foreground text-background hover:bg-foreground/90",
-                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
-              )}
-            >
-              Get in touch
-            </Link>
+              <Link to="/contact">
+                Say Hi
+              </Link>
+            </Button>
           </div>
           
           {/* P.S. note with cheeky message */}
