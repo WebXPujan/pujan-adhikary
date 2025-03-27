@@ -105,7 +105,7 @@ const Hero = () => {
             <span className="block my-3">
               <span className="border border-foreground/30 px-5 py-2 rounded-full text-2xl md:text-3xl lg:text-4xl inline-flex min-w-60 h-16 items-center justify-center font-playfair">
                 {displayText}
-                <span className="ml-0.5 h-8 w-1 bg-foreground/70 animate-pulse" />
+                <span className="ml-0.5 h-8 w-1 bg-primary animate-pulse" />
               </span>
             </span>
             Transforming complex technologies into intuitive digital solutions.
