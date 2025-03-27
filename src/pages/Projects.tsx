@@ -284,7 +284,7 @@ const Projects = () => {
                       {study.link && study.link.startsWith("/") ? (
                         <Link 
                           to={study.link} 
-                          className="inline-flex items-center mt-4 py-2 px-5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-300"
+                          className="inline-flex items-center mt-4 py-2 px-5 rounded-full bg-foreground text-background hover:bg-foreground/90 transition-all duration-300"
                         >
                           View detailed case study
                           <ArrowRightIcon className="h-4 w-4 ml-2" />

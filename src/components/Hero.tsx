@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -92,7 +91,7 @@ const Hero = () => {
               to="/contact"
               className={cn(
                 "inline-flex items-center justify-center py-4 px-8 rounded-full",
-                "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+                "bg-foreground text-background hover:bg-foreground/90",
                 "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
               )}
             >
