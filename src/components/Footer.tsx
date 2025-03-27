@@ -24,15 +24,17 @@ const Footer = () => {
             <div className="flex space-x-5 mt-6">
               {[
                 { icon: <Github className="h-5 w-5" />, href: "https://github.com", label: "GitHub" },
-                { icon: <Linkedin className="h-5 w-5" />, href: "https://linkedin.com", label: "LinkedIn" },
+                { icon: <Linkedin className="h-5 w-5" />, href: "https://linkedin.com/in/webxpujan", label: "LinkedIn" },
                 { icon: <Twitter className="h-5 w-5" />, href: "https://twitter.com", label: "Twitter" },
-                { icon: <Mail className="h-5 w-5" />, href: "mailto:hello@example.com", label: "Email" }
+                { icon: <Mail className="h-5 w-5" />, href: "mailto:contact@pujan.design", label: "Email" }
               ].map((social, i) => (
                 <a 
                   key={i}
                   href={social.href}
                   aria-label={social.label}
                   className="p-2 text-muted-foreground hover:text-foreground transition-colors duration-300"
+                  target={social.href.startsWith('http') ? "_blank" : undefined}
+                  rel={social.href.startsWith('http') ? "noopener noreferrer" : undefined}
                 >
                   {social.icon}
                 </a>
@@ -46,8 +48,8 @@ const Footer = () => {
               title: "Navigation",
               links: [
                 { name: "Home", href: "/" },
-                { name: "Work", href: "/projects" },
-                { name: "About", href: "/#experience" },
+                { name: "Projects", href: "/projects" },
+                { name: "About", href: "/about" },
                 { name: "Contact", href: "/contact" }
               ]
             },

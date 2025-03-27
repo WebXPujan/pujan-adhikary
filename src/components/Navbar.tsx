@@ -31,9 +31,8 @@ const Navbar = () => {
 
   const navItems = [
     { name: 'Home', href: '/' },
-    { name: 'Experience', href: '/#experience' },
-    { name: 'Portfolio', href: '/projects' },
-    { name: 'Skills', href: '/#skills' },
+    { name: 'About', href: '/about' },
+    { name: 'Projects', href: '/projects' },
     { name: 'Contact', href: '/contact' }
   ];
 
@@ -56,16 +55,17 @@ const Navbar = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex space-x-8">
           {navItems.map(item => (
-            <a
+            <NavLink
               key={item.name}
-              href={item.href}
-              className={cn(
+              to={item.href}
+              className={({ isActive }) => cn(
                 'text-sm tracking-wide py-2 relative transition-colors duration-300',
-                'text-muted-foreground hover:text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary/70 after:scale-x-0 after:origin-right after:transition-transform hover:after:scale-x-100 hover:after:origin-left'
+                'text-muted-foreground hover:text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary/70 after:scale-x-0 after:origin-right after:transition-transform hover:after:scale-x-100 hover:after:origin-left',
+                isActive && 'text-foreground after:scale-x-100'
               )}
             >
               {item.name}
-            </a>
+            </NavLink>
           ))}
         </nav>
         
@@ -88,17 +88,18 @@ const Navbar = () => {
         <div className="md:hidden bg-background/95 backdrop-blur-md fixed inset-0 z-40 animate-fade-in">
           <div className="flex flex-col items-center justify-center h-full space-y-8 stagger-children">
             {navItems.map(item => (
-              <a
+              <NavLink
                 key={item.name}
-                href={item.href}
+                to={item.href}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={cn(
+                className={({ isActive }) => cn(
                   'text-xl font-light tracking-wide py-2 relative opacity-0 animate-slide-up',
-                  'text-muted-foreground hover:text-foreground'
+                  'text-muted-foreground hover:text-foreground',
+                  isActive && 'text-foreground'
                 )}
               >
                 {item.name}
-              </a>
+              </NavLink>
             ))}
           </div>
         </div>
