@@ -38,15 +38,15 @@ export function NavBarDemo() {
 
   return (
     <>
-      {/* Bottom navigation bar */}
+      {/* Top navigation bar */}
       <AnimatePresence>
         {isVisible && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50"
+            className="fixed top-4 left-1/2 -translate-x-1/2 z-50"
           >
             <NavBar items={navItems} />
           </motion.div>

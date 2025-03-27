@@ -27,7 +27,7 @@ const Hero = () => {
   return (
     <div 
       ref={heroRef}
-      className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-20"
+      className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-24"
     >
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-background/95 pointer-events-none" />
@@ -115,7 +115,7 @@ const Hero = () => {
       </div>
       
       {/* Scroll indicator */}
-      <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 animate-fade-in delay-500">
+      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 animate-fade-in delay-500">
         <ArrowDownIcon className="h-6 w-6 text-foreground opacity-50" />
       </div>
     </div>
