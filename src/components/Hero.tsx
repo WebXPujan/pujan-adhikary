@@ -100,7 +100,7 @@ const Hero = () => {
           <div className="rounded-2xl overflow-hidden border-4 border-background shadow-xl relative animate-fade-in opacity-0">
             <div className="absolute -inset-0.5 bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-2xl blur z-0"></div>
             <img 
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=512&auto=format&fit=crop" 
+              src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
               alt="Pujan Adhikary" 
               className="w-full h-full object-cover aspect-[3/4] relative z-10"
             />
