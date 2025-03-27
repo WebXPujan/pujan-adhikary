@@ -13,6 +13,7 @@ const Hero = () => {
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   
   const phrases = [
     'Design architect',
@@ -25,16 +26,22 @@ const Hero = () => {
     const phrase = phrases[currentPhraseIndex];
     let timer: NodeJS.Timeout;
     
-    if (isTyping) {
+    if (isPaused) {
+      // Pause for 2 seconds after completing a phrase
+      timer = setTimeout(() => {
+        setIsPaused(false);
+        setIsTyping(false);
+      }, 2000);
+    }
+    else if (isTyping) {
       if (displayText.length < phrase.length) {
+        // Slowed down typing speed
         timer = setTimeout(() => {
           setDisplayText(phrase.substring(0, displayText.length + 1));
-        }, 100);
+        }, 150); // Increased from 100 to 150 ms
       } else {
-        setIsTyping(false);
-        timer = setTimeout(() => {
-          setIsTyping(false);
-        }, 4000); // Increased pause time at the end of typing
+        // Completed typing - set to paused state
+        setIsPaused(true);
       }
     } else {
       if (displayText.length > 0) {
@@ -48,7 +55,7 @@ const Hero = () => {
     }
     
     return () => clearTimeout(timer);
-  }, [currentPhraseIndex, displayText, isTyping, phrases]);
+  }, [currentPhraseIndex, displayText, isTyping, isPaused, phrases]);
 
   // Subtle parallax effect on scroll
   useEffect(() => {
@@ -100,7 +107,7 @@ const Hero = () => {
                 <span className="ml-0.5 h-8 w-1 bg-foreground/70 animate-pulse" />
               </span>
             </span>
-            Transforming complex technologies into intuitive digital solutions at Qeleo Inc.
+            Transforming complex technologies into intuitive digital solutions.
           </h1>
           
           <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
