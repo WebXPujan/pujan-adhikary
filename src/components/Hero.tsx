@@ -52,7 +52,7 @@ const Hero = () => {
       
       {/* Right side - Hero image with GlareCard effect */}
       <div className="flex-1">
-        <GlareCard className="rounded-xl overflow-hidden">
+        <GlareCard className="rounded-xl overflow-hidden h-[calc(100vh*2)]">
           <img 
             src="/lovable-uploads/4914d6ad-7237-4870-a014-76c1f52e146a.png"
             alt="Profile portrait of Pujan Adhikary" 
