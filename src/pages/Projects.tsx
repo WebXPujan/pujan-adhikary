@@ -2,7 +2,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import Navbar from '@/components/Navbar';
+import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { Separator } from "@/components/ui/separator";
 import { ArrowRightIcon } from 'lucide-react';
@@ -96,7 +96,7 @@ const Projects = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
+      <NavBarDemo />
       
       <main className="container mx-auto px-4 py-24 md:py-32 mt-16">
         <div className="max-w-7xl mx-auto">

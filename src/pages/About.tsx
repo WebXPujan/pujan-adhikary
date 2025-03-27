@@ -2,7 +2,7 @@
 import React from 'react';
 import { Mail, Linkedin, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Navbar from '@/components/Navbar';
+import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Link } from 'react-router-dom';
@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const AboutPage = () => {
   return (
     <>
-      <Navbar />
+      <NavBarDemo />
       <main className="min-h-screen bg-background">
         {/* Hero Section with Large Image */}
         <section className="w-full max-w-6xl mx-auto px-6 pt-32 pb-16">

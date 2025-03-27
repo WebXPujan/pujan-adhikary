@@ -1,6 +1,6 @@
 
 import React from 'react';
-import Navbar from '@/components/Navbar';
+import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { Linkedin, Mail, Phone, Send, MapPin, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,7 +21,7 @@ const Contact = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar />
+      <NavBarDemo />
       
       <main className="flex-grow">
         <section className="py-20 px-6">
