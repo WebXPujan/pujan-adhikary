@@ -63,50 +63,51 @@ const PortfolioSection = () => {
   return (
     <section id="portfolio" className="py-24 px-6">
       <div className="max-w-screen-xl mx-auto">
-        <div className="text-center mb-16">
+        <div className="text-center mb-20">
           <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
             Portfolio
           </span>
-          <h2 className="text-3xl md:text-4xl font-light tracking-tight mb-4">
+          <h2 className="text-4xl md:text-6xl font-light tracking-tight mb-6 font-playfair">
             Design portfolio
           </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
+          <p className="text-muted-foreground max-w-xl mx-auto text-lg">
             A collection of work showcasing my approach to solving complex design challenges across various platforms.
           </p>
         </div>
 
-        <div className="space-y-16">
+        <div className="space-y-24">
           {categories.map((category, categoryIndex) => (
-            <div key={categoryIndex} className="space-y-8">
-              <h3 className="text-2xl font-light tracking-tight mb-6">
+            <div key={categoryIndex} className="space-y-12">
+              <h3 className="text-3xl font-light tracking-tight mb-8 font-playfair border-b border-border pb-4">
                 {category}
               </h3>
               
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="grid md:grid-cols-2 gap-12">
                 {portfolioItems
                   .filter(item => item.category === category)
                   .map((item, index) => (
                     <div 
                       key={index} 
-                      className="group relative rounded-xl overflow-hidden bg-secondary/40"
+                      className="group relative rounded-xl overflow-hidden"
                     >
                       <div className="aspect-[16/9]">
                         <img 
                           src={item.image} 
                           alt={item.title} 
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
                       </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <h4 className="text-white text-xl font-medium mb-2">{item.title}</h4>
-                        <p className="text-white/80 mb-4 text-sm">{item.description}</p>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8">
+                        <span className="text-white/70 text-sm mb-2 uppercase tracking-wider">{item.category}</span>
+                        <h4 className="text-white text-2xl font-medium mb-3">{item.title}</h4>
+                        <p className="text-white/80 mb-6 text-sm">{item.description}</p>
                         {item.link && (
                           <a 
                             href={item.link} 
-                            className="inline-flex items-center text-white text-sm font-medium"
+                            className="inline-flex items-center text-white text-sm font-medium border-b border-white/0 hover:border-white/100 w-fit transition-all duration-300"
                           >
                             View case study
-                            <ExternalLinkIcon className="h-4 w-4 ml-1" />
+                            <ExternalLinkIcon className="h-4 w-4 ml-2" />
                           </a>
                         )}
                       </div>

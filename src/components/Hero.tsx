@@ -34,61 +34,69 @@ const Hero = () => {
       {/* Subtle background pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120,120,120,0.05)_0.5px,transparent_1px)] bg-[length:24px_24px] pointer-events-none opacity-50" />
       
-      {/* Hero content */}
-      <div 
-        ref={textRef}
-        className="relative z-10 max-w-screen-lg mx-auto text-center transform -translate-y-8"
-      >
-        {/* Professional photo or avatar */}
-        <div className="mb-8 inline-block animate-fade-in opacity-0">
-          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-background shadow-lg mx-auto">
-            <img 
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=256&auto=format&fit=crop" 
-              alt="Pujan Adhikary" 
-              className="w-full h-full object-cover"
-            />
+      {/* Decorative elements inspired by moodboards */}
+      <div className="absolute top-[20%] right-[10%] w-32 h-32 rounded-full bg-primary/5 blur-3xl"></div>
+      <div className="absolute bottom-[20%] left-[10%] w-40 h-40 rounded-full bg-primary/5 blur-3xl"></div>
+      
+      {/* Hero content with two-column layout on larger screens */}
+      <div className="max-w-screen-xl w-full mx-auto grid md:grid-cols-5 gap-12 items-center z-10">
+        {/* Text content - spans 3 columns on larger screens */}
+        <div 
+          ref={textRef}
+          className="md:col-span-3 transform"
+        >
+          {/* Small chip label */}
+          <div className="inline-block animate-fade-in opacity-0">
+            <span className="inline-block px-3 py-1 mb-8 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
+              Senior UX Designer | Elevating AI & LLM User Experiences
+            </span>
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
+            <span className="block font-playfair">Pujan Adhikary</span>
+            <span className="block mt-4 text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light">
+              AI Product Design Expert & Digital Experience Specialist
+            </span>
+          </h1>
+          
+          <p className="text-muted-foreground text-lg md:text-xl max-w-xl mb-10 opacity-0 animate-slide-up delay-200">
+            10+ years of expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 opacity-0 animate-slide-up delay-300">
+            <Link
+              to="/projects"
+              className={cn(
+                "inline-flex items-center justify-center py-4 px-8 rounded-full",
+                "bg-foreground text-background hover:bg-foreground/90",
+                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
+              )}
+            >
+              View portfolio
+            </Link>
+            <Link
+              to="/contact"
+              className={cn(
+                "inline-flex items-center justify-center py-4 px-8 rounded-full",
+                "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+                "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
+              )}
+            >
+              Get in touch
+            </Link>
           </div>
         </div>
         
-        {/* Small chip label */}
-        <div className="inline-block animate-fade-in opacity-0">
-          <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-            Senior UX Designer | Elevating AI & LLM User Experiences
-          </span>
-        </div>
-        
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-light tracking-tight mb-6 opacity-0 animate-slide-up delay-100">
-          <span className="block font-playfair">Pujan Adhikary</span>
-          <span className="block mt-1 text-2xl md:text-3xl lg:text-4xl text-muted-foreground">
-            AI Product Design Expert & Digital Experience Specialist
-          </span>
-        </h1>
-        
-        <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto mb-10 opacity-0 animate-slide-up delay-200">
-          10+ years of expertise in Design Systems, Interaction Design, and Enterprise AI Solutions
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-slide-up delay-300">
-          <Link
-            to="/projects"
-            className={cn(
-              "inline-flex items-center justify-center py-3 px-6 rounded-full",
-              "bg-foreground text-background hover:bg-foreground/90",
-              "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
-            )}
-          >
-            View portfolio
-          </Link>
-          <Link
-            to="/contact"
-            className={cn(
-              "inline-flex items-center justify-center py-3 px-6 rounded-full",
-              "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-              "text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
-            )}
-          >
-            Get in touch
-          </Link>
+        {/* Image content - spans 2 columns on larger screens */}
+        <div className="md:col-span-2 relative hidden md:block">
+          <div className="rounded-2xl overflow-hidden border-4 border-background shadow-xl relative animate-fade-in opacity-0">
+            <div className="absolute -inset-0.5 bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-2xl blur z-0"></div>
+            <img 
+              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=512&auto=format&fit=crop" 
+              alt="Pujan Adhikary" 
+              className="w-full h-full object-cover aspect-[3/4] relative z-10"
+            />
+          </div>
         </div>
       </div>
       

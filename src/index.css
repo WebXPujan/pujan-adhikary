@@ -116,6 +116,20 @@
     @apply bg-primary/20 text-primary;
   }
   
+  /* Typography enhancements inspired by moodboards */
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight;
+  }
+  
+  .font-display {
+    @apply font-playfair;
+  }
+  
+  /* Border hover animation for links */
+  .link-hover-border {
+    @apply inline-block relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-current after:scale-x-0 after:origin-right after:transition-transform hover:after:scale-x-100 hover:after:origin-left;
+  }
+  
   /* Animation delay utilities */
   .delay-100 {
     animation-delay: 100ms;
@@ -176,4 +190,38 @@
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-muted-foreground/50;
+}
+
+/* Layout styling from moodboards */
+.content-grid {
+  @apply grid grid-cols-1 md:grid-cols-12 gap-6;
+}
+
+.content-grid-main {
+  @apply md:col-span-8;
+}
+
+.content-grid-sidebar {
+  @apply md:col-span-4;
+}
+
+/* Image overlays inspired by moodboards */
+.image-overlay {
+  @apply relative overflow-hidden;
+}
+
+.image-overlay::after {
+  @apply content-[''] absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-90 transition-opacity duration-300;
+}
+
+.image-overlay:hover::after {
+  @apply opacity-100;
+}
+
+.image-overlay img {
+  @apply transition-transform duration-700;
+}
+
+.image-overlay:hover img {
+  @apply scale-110;
 }

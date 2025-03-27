@@ -120,6 +120,12 @@ export default {
         "slide-up": "slide-up 0.6s ease-out forwards",
         "scale-in": "scale-in 0.6s ease-out forwards"
       },
+      backgroundImage: {
+        'gradient-soft': 'linear-gradient(90deg, hsla(277, 75%, 84%, 1) 0%, hsla(297, 50%, 51%, 1) 100%)',
+        'gradient-warm': 'linear-gradient(90deg, hsla(39, 100%, 77%, 1) 0%, hsla(22, 90%, 57%, 1) 100%)',
+        'gradient-cool': 'linear-gradient(90deg, hsla(246, 73%, 75%, 1) 0%, hsla(176, 73%, 88%, 1) 100%)',
+        'gradient-fresh': 'linear-gradient(90deg, hsla(139, 70%, 75%, 1) 0%, hsla(63, 90%, 76%, 1) 100%)',
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],
