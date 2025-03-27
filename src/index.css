@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -298,4 +297,29 @@
 
 .image-overlay:hover img {
   @apply scale-110;
+}
+
+@layer base {
+  /* Dark mode enhancements for the minimalist theme */
+  .min-dark {
+    @apply bg-black text-white;
+  }
+  
+  .min-dark-hover {
+    @apply hover:bg-white/10 transition-colors;
+  }
+  
+  /* Simple image hover effect */
+  .image-scale {
+    @apply transition-transform duration-700;
+  }
+  
+  .image-scale:hover {
+    @apply scale-105;
+  }
+  
+  /* Minimalist button style */
+  .btn-minimal {
+    @apply py-2 px-4 border border-current inline-flex items-center gap-2 hover:bg-foreground hover:text-background transition-all duration-300;
+  }
 }
