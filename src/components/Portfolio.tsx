@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 interface PortfolioItem {
   title: string;
@@ -54,13 +55,16 @@ const PortfolioSection = () => {
   ];
 
   return (
-    <section id="portfolio" className="py-24 px-6 bg-black text-white">
+    <section id="portfolio" className="py-24 px-6 bg-background text-foreground">
       <div className="max-w-screen-xl mx-auto">
         <div className="text-center mb-20">
+          <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
+            Portfolio
+          </span>
           <h2 className="text-4xl md:text-6xl font-light tracking-tight mb-6">
             Selected work
           </h2>
-          <p className="text-gray-400 max-w-xl mx-auto text-lg">
+          <p className="text-muted-foreground max-w-xl mx-auto text-lg">
             A collection of projects showcasing my design approach across various platforms.
           </p>
         </div>
@@ -70,9 +74,9 @@ const PortfolioSection = () => {
             <Link 
               key={index} 
               to={item.link || "#"} 
-              className="group block relative overflow-hidden"
+              className="group block relative overflow-hidden rounded-xl"
             >
-              <div className="relative aspect-video overflow-hidden">
+              <div className="relative aspect-video overflow-hidden rounded-xl">
                 <img 
                   src={item.image} 
                   alt={item.title} 
@@ -81,11 +85,17 @@ const PortfolioSection = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
                   opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
                   <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
-                    <h3 className="text-3xl font-light mb-1">{item.title}</h3>
-                    <p className="text-gray-300 text-sm mb-2">{item.subtitle}</p>
-                    <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
-                      View project →
-                    </span>
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 }}
+                    >
+                      <h3 className="text-3xl font-light mb-1 font-playfair">{item.title}</h3>
+                      <p className="text-gray-300 text-sm mb-2">{item.subtitle}</p>
+                      <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
+                        View project →
+                      </span>
+                    </motion.div>
                   </div>
                 </div>
               </div>
@@ -96,7 +106,7 @@ const PortfolioSection = () => {
         <div className="text-center mt-12">
           <Link 
             to="/projects" 
-            className="inline-block border-b border-white/30 hover:border-white transition-colors py-2 px-4 text-white"
+            className="inline-flex items-center justify-center py-4 px-8 rounded-full bg-foreground text-background hover:bg-foreground/90 text-sm font-medium transition-all duration-300 transform hover:scale-[1.02]"
           >
             View all projects
           </Link>

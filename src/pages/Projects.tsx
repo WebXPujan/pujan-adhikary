@@ -1,9 +1,9 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 
 interface Project {
   id: string;
@@ -84,67 +84,76 @@ const Projects = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-12 md:py-20">
+      <main className="container mx-auto px-4 py-24 md:py-32 mt-16">
         <div className="max-w-7xl mx-auto">
           <div className="mb-16">
-            <h1 className="text-3xl md:text-5xl font-light mb-4">Projects</h1>
-            <p className="text-gray-400 text-lg max-w-lg">
+            <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
+              Portfolio
+            </span>
+            <h1 className="text-4xl md:text-6xl font-light mb-6 font-playfair">Projects</h1>
+            <p className="text-muted-foreground text-lg max-w-lg">
               A collection of design projects focused on creating intuitive experiences with modern technology.
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {projects.map((project) => (
-              <Link 
-                key={project.id} 
-                to={project.link} 
-                className="group block relative overflow-hidden"
+            {projects.map((project, index) => (
+              <motion.div
+                key={project.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <div className="relative aspect-video overflow-hidden">
-                  <img 
-                    src={project.image} 
-                    alt={project.title} 
-                    className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
-                    opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
-                    <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
-                      <h3 className="text-3xl font-light mb-1">{project.title}</h3>
-                      <p className="text-gray-300 text-sm mb-2">{project.subtitle}</p>
-                      <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
-                        View project →
-                      </span>
+                <Link 
+                  to={project.link} 
+                  className="group block relative overflow-hidden rounded-xl"
+                >
+                  <div className="relative aspect-video overflow-hidden rounded-xl">
+                    <img 
+                      src={project.image} 
+                      alt={project.title} 
+                      className="w-full h-full object-cover transition-transform duration-700 ease-in-out group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
+                      opacity-100 transition-opacity duration-300 group-hover:from-black/90 group-hover:via-black/60">
+                      <div className="absolute bottom-0 left-0 p-6 w-full transition-all duration-300 transform group-hover:translate-y-[-8px]">
+                        <h3 className="text-3xl font-light mb-1 font-playfair">{project.title}</h3>
+                        <p className="text-gray-300 text-sm mb-2">{project.subtitle}</p>
+                        <span className="inline-block text-white/0 transition-all duration-300 group-hover:text-white/80">
+                          View project →
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>
         
-        <div className="max-w-7xl mx-auto mt-32 border-t border-gray-800 pt-12">
+        <div className="max-w-7xl mx-auto mt-32 border-t border-border pt-12">
           <div className="mb-12">
-            <h2 className="text-2xl font-light mb-8">Let's connect</h2>
-            <p className="text-gray-400 max-w-lg">
+            <h2 className="text-2xl font-light mb-8 font-playfair">Let's connect</h2>
+            <p className="text-muted-foreground max-w-lg">
               I'm currently available for select UX design and consultation projects.
               Feel free to reach out to discuss potential collaborations.
             </p>
           </div>
           
           <div className="flex flex-wrap gap-8">
-            <Link to="/contact" className="text-white hover:text-primary transition-colors">
+            <Link to="/contact" className="text-foreground hover:text-primary transition-colors">
               Get in touch
             </Link>
-            <a href="mailto:design@example.com" className="text-white hover:text-primary transition-colors">
+            <a href="mailto:design@example.com" className="text-foreground hover:text-primary transition-colors">
               design@example.com
             </a>
-            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-white hover:text-primary transition-colors">
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors">
               Twitter
             </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-white hover:text-primary transition-colors">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-foreground hover:text-primary transition-colors">
               LinkedIn
             </a>
           </div>
