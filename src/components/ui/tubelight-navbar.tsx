@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { Link, useLocation } from "react-router-dom"
 import { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import Logo from '@/components/Logo'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 interface NavItem {
   name: string
@@ -52,11 +52,6 @@ export function NavBar({ items, className }: NavBarProps) {
       )}
     >
       <div className="flex items-center justify-center gap-3 bg-background/90 border border-border backdrop-blur-lg py-3 px-5 rounded-full shadow-lg">
-        {/* Logo at the beginning of the navbar */}
-        <div className="mr-2">
-          <Logo size="sm" variant="default" />
-        </div>
-        
         {/* Navigation items */}
         {items.map((item) => {
           const Icon = item.icon
@@ -98,6 +93,11 @@ export function NavBar({ items, className }: NavBarProps) {
             </Link>
           )
         })}
+        
+        {/* Theme Toggle */}
+        <div className="ml-2">
+          <ThemeToggle />
+        </div>
       </div>
     </div>
   )

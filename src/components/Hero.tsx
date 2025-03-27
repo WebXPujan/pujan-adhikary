@@ -51,10 +51,11 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform"
         >
-          {/* Small chip label */}
+          {/* Small chip label - redesigned */}
           <div className="inline-block animate-fade-in opacity-0">
-            <span className="inline-block px-3 py-1 mb-8 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-              Senior UX Designer | AI Product Experience Architect
+            <span className="inline-flex items-center gap-2 px-4 py-2 mb-8 text-xs font-medium tracking-wide rounded-full bg-primary/10 text-primary border border-primary/20 shadow-sm">
+              <span className="relative px-2 py-1 rounded-full bg-primary text-primary-foreground">UX</span>
+              <span>Senior Designer & AI Product Experience Architect</span>
             </span>
           </div>
           
