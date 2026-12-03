@@ -22,13 +22,13 @@ interface Project {
 const Projects = () => {
   const projects: Project[] = [
     {
-      id: "video-generation",
-      title: "Video generation",
-      subtitle: "Dream Machine",
+      id: "qeleo",
+      title: "Qeleo AI ecosystem",
+      subtitle: "Qeleo Inc. · 2022–2024",
       category: "AI Product Design",
-      description: "Led the design for a comprehensive IDE for AI prompt engineering, featuring syntax highlighting, version control, and testing tools for video generation.",
-      image: "https://images.unsplash.com/photo-1607798748738-b15c40d33d57?q=80&w=1000&auto=format&fit=crop",
-      link: "/project/video-generation"
+      description: "Designed four connected AI products for experimentation, conversation, model discovery, and developer integration.",
+      image: "/qeleo-case-study/image8.png",
+      link: "/project/qeleo"
     },
     {
       id: "developer-hub",

@@ -1,188 +1,81 @@
+import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-import React from 'react';
-import { Calendar, Clock, Award, Star, ArrowRight, Lightbulb, Briefcase, Palette, Code, Target, Globe, PenTool } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+const experiences = [
+  {
+    period: 'Apr 2022 – Oct 2024',
+    role: 'Senior UX Designer',
+    company: 'Qeleo Inc.',
+    location: 'USA',
+    description: 'Designed AI product experiences across Prompt IDE, Developer Hub, and Qeleo Chat.',
+    focus: 'AI products & design systems',
+  },
+  {
+    period: 'May 2020 – Jan 2022',
+    role: 'Experience Designer',
+    company: 'Digital Gurkha',
+    location: 'Nepal',
+    description: 'Shaped a learning platform, from student research to prototypes and a shared design system.',
+    focus: 'Learning experience & research',
+  },
+  {
+    period: 'Jan 2018 – Mar 2020',
+    role: 'UI/UX Consultant',
+    company: 'Designpac LLC',
+    location: 'USA',
+    description: 'Designed responsive client and vetting portals to simplify the remote hiring experience.',
+    focus: 'Portals & interaction design',
+  },
+];
 
 const JourneyTimeline = () => {
-  const timelineItems = [
-    {
-      period: "2022-2024",
-      role: "Senior UX Designer",
-      company: "Qeleo Inc",
-      description: "AI Enterprise Solutions",
-      icon: <Code />,
-      accentColor: "from-violet-500 to-indigo-500",
-      achievements: [
-        {
-          title: "AI Prompt IDE Platform",
-          description: "Led UX for enterprise IDE platform, increasing developer productivity by 35%",
-          icon: <Lightbulb size={16} />
-        },
-        {
-          title: "Design System Architecture",
-          description: "Established comprehensive design system reducing development time by 40%",
-          icon: <Palette size={16} />
-        },
-        {
-          title: "User Research Framework",
-          description: "Implemented structured research methodology improving product-market fit",
-          icon: <Target size={16} />
-        }
-      ]
-    },
-    {
-      period: "2020-2022",
-      role: "Experience Designer",
-      company: "Digital Gurkha",
-      description: "E-learning platform and digital services",
-      icon: <Globe />,
-      accentColor: "from-amber-500 to-orange-500",
-      achievements: [
-        {
-          title: "Learning Platform Redesign",
-          description: "Reimagined flagship e-learning platform increasing sales by 20%",
-          icon: <Star size={16} />
-        },
-        {
-          title: "Responsive Framework",
-          description: "Developed mobile-first design framework improving conversion rates",
-          icon: <PenTool size={16} />
-        },
-        {
-          title: "User Journey Mapping",
-          description: "Created detailed customer journey maps enhancing engagement metrics",
-          icon: <Award size={16} />
-        }
-      ]
-    },
-    {
-      period: "2018-2020",
-      role: "UI/UX Consultant",
-      company: "Designpac LLC",
-      description: "Digital agency for multiple industries",
-      icon: <Briefcase />,
-      accentColor: "from-emerald-500 to-teal-500",
-      achievements: [
-        {
-          title: "Candidate Vetting Portal",
-          description: "Designed streamlined vetting system with 60% improved discoverability",
-          icon: <Lightbulb size={16} />
-        },
-        {
-          title: "Cross-functional Collaboration",
-          description: "Led design sprints with engineering and product management teams",
-          icon: <Target size={16} />
-        },
-        {
-          title: "UX Process Implementation",
-          description: "Established design standards across 5+ client organizations",
-          icon: <Code size={16} />
-        }
-      ]
-    }
-  ];
-
   return (
-    <section className="py-24 px-6 bg-secondary/10">
-      <div className="max-w-screen-xl mx-auto">
-        <div className="text-center mb-16">
-          <span className="inline-block px-3 py-1 mb-6 text-xs font-medium tracking-wide bg-secondary text-secondary-foreground rounded-full">
-            Professional Journey
-          </span>
-          <h2 className="text-3xl md:text-5xl font-light tracking-tight mb-4">
-            Experience timeline
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            My professional path through design and technology
+    <section id="experience" aria-labelledby="experience-heading" className="scroll-mt-24 bg-secondary/20 px-6 py-20 md:py-24">
+      <div className="mx-auto max-w-screen-xl">
+        <div className="mb-12 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">
+              <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+              Professional Journey
+            </span>
+            <h2 id="experience-heading" className="text-3xl font-light tracking-tight md:text-5xl">
+              Experience, <span className="font-playfair italic">in a nutshell.</span>
+            </h2>
+          </div>
+          <p className="max-w-sm text-base leading-7 text-muted-foreground">
+            Three recent chapters in designing thoughtful digital experiences.
           </p>
         </div>
 
-        <div className="relative max-w-5xl mx-auto">
-          {/* Central timeline line */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary/20 via-primary/40 to-primary/10"></div>
-          
-          {timelineItems.map((item, i) => (
-            <div 
-              key={i}
-              className={cn(
-                "relative mb-24 opacity-0 animate-fade-in",
-                `delay-${(i + 1) * 100}`
-              )}
-            >
-              {/* Time period indicator */}
-              <div className="flex items-center justify-center mb-8">
-                <div className="flex items-center bg-background border border-border rounded-full px-4 py-2 shadow-md relative z-10">
-                  <Calendar className="h-4 w-4 mr-2 text-primary" />
-                  <span className="text-sm font-medium">{item.period}</span>
+        <ol className="divide-y-2 divide-foreground/60">
+          {experiences.map((experience, index) => (
+            <li key={experience.company}>
+              <article className="grid gap-5 py-8 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 md:py-10">
+                <div className="flex items-center justify-between gap-4 md:flex-col md:items-start md:justify-start">
+                  <span className="rounded-full bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+                    {experience.period}
+                  </span>
+                  <span aria-hidden="true" className="font-playfair text-4xl italic leading-none text-primary/50 md:mt-3 md:text-5xl">0{index + 1}</span>
                 </div>
-              </div>
-
-              {/* Center icon with gradient background */}
-              <div className="absolute left-1/2 transform -translate-x-1/2 -mt-4">
-                <div className={cn(
-                  "w-16 h-16 rounded-full bg-gradient-to-br shadow-lg flex items-center justify-center z-20 relative",
-                  item.accentColor
-                )}>
-                  <div className="text-white">
-                    {item.icon}
-                  </div>
+                <div>
+                  <p className="mb-2 text-base font-medium text-muted-foreground">
+                    {experience.company} <span aria-hidden="true" className="mx-1">·</span> {experience.location}
+                  </p>
+                  <h3 className="text-3xl font-light tracking-tight md:text-4xl">{experience.role}</h3>
                 </div>
-              </div>
-
-              {/* Content card */}
-              <div className={cn(
-                "grid md:grid-cols-2 gap-6 relative pt-12",
-                i % 2 === 0 ? "md:pr-12" : "md:pl-12"
-              )}>
-                {/* Role information */}
-                <div className={cn(
-                  "bg-background rounded-xl p-6 shadow-md border border-border",
-                  i % 2 === 0 ? "md:text-right md:mr-8" : "md:order-2 md:ml-8"
-                )}>
-                  <h3 className="text-xl font-medium mb-1">{item.role}</h3>
-                  <p className="text-primary font-medium mb-1">{item.company}</p>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                <div>
+                  <p className="text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{experience.description}</p>
+                  <p className="mt-4 text-sm font-medium text-foreground">{experience.focus}</p>
+                  {index === 0 && (
+                    <Link to="/project/qeleo" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:text-primary">
+                      Case study <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
                 </div>
-
-                {/* Achievements list */}
-                <div className={cn(
-                  "bg-background rounded-xl p-6 shadow-md border border-border",
-                  i % 2 === 0 ? "md:order-2 md:ml-8" : "md:mr-8"
-                )}>
-                  <ul className="space-y-4">
-                    {item.achievements.map((achievement, j) => (
-                      <li key={j} className="flex items-start">
-                        <div className="mt-0.5 mr-3 p-1.5 rounded-full bg-secondary/50 text-primary">
-                          {achievement.icon}
-                        </div>
-                        <div>
-                          <h4 className="text-base font-medium">{achievement.title}</h4>
-                          <p className="text-sm text-muted-foreground">{achievement.description}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Bottom decorative element */}
-              {i < timelineItems.length - 1 && (
-                <div className="absolute left-1/2 transform -translate-x-1/2 bottom-[-40px]">
-                  <Clock className="h-5 w-5 text-muted-foreground/40" />
-                </div>
-              )}
-            </div>
+              </article>
+            </li>
           ))}
-
-          {/* End indicator */}
-          <div className="flex justify-center">
-            <div className="bg-background border border-border rounded-full px-6 py-2 shadow-md inline-flex items-center">
-              <Star className="h-4 w-4 mr-2 text-primary" />
-              <span className="text-sm font-medium">Present & Future</span>
-            </div>
-          </div>
-        </div>
+        </ol>
       </div>
     </section>
   );
