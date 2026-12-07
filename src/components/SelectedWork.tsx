@@ -14,44 +14,27 @@ const caseStudies = [
     stickyClass: 'md:top-28',
   },
   {
-    title: 'DG Learning',
-    category: 'Learning platform',
-    period: '2020 – 2022',
-    description: 'A learning experience connecting students with mentors, shaped through research, prototyping, and a shared design system.',
-    tool: 'Figma',
+    title: '7en',
+    category: 'Multi-agent AI',
+    period: 'Case study',
+    description: 'Making multi-agent orchestration, AI behaviour, and visual automation easier to understand and control.',
+    link: '/project/7en',
     stickyClass: 'md:top-32',
   },
   {
-    title: '7en',
-    category: 'Multi-agent AI',
-    period: '2024 – 2026',
-    description: 'A multi-AI-agent support system.',
+    title: 'DG Learning',
+    category: 'Learning platform',
+    period: '2021',
+    description: 'Redesigning the learning journey—from course discovery and mobile checkout to learner progress and verifiable certificates.',
+    link: '/project/dg-learning',
     stickyClass: 'md:top-36',
   },
 ];
 
 function PlaceholderArtwork({ title }: { title: string }) {
   return (
-    <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-background/70 p-6 sm:aspect-video">
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--foreground)/0.12)_1px,transparent_1px)] bg-[length:20px_20px]" />
-      <div aria-hidden="true" className="relative w-full max-w-[240px] -rotate-3 rounded-2xl border border-foreground/15 bg-background p-5 shadow-lg">
-        <div className="mb-6 flex gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-primary" />
-          <span className="h-2 w-2 rounded-full bg-primary/40" />
-          <span className="h-2 w-2 rounded-full bg-primary/20" />
-        </div>
-        <div className="h-3 w-2/3 rounded-full bg-foreground/20" />
-        <div className="mt-3 h-2 w-full rounded-full bg-foreground/10" />
-        <div className="mt-2 h-2 w-4/5 rounded-full bg-foreground/10" />
-        <div className="mt-6 grid grid-cols-3 gap-2">
-          <span className="h-12 rounded-lg bg-primary/20" />
-          <span className="h-12 rounded-lg bg-primary/10" />
-          <span className="h-12 rounded-lg bg-secondary" />
-        </div>
-      </div>
-      <span className="absolute bottom-3 left-3 rounded-full bg-background px-3 py-1 text-xs text-muted-foreground">
-        {title} · Placeholder
-      </span>
+    <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-[#f1f1f1] p-6 text-sm text-[#737373] sm:aspect-video">
+      {title} · Image placeholder
     </div>
   );
 }

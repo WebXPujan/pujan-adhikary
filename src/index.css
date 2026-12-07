@@ -323,4 +323,46 @@
   .btn-minimal {
     @apply py-2 px-4 border border-current inline-flex items-center gap-2 hover:bg-foreground hover:text-background transition-all duration-300;
   }
+
+  /* Editorial blog artwork and long-form reading styles */
+  .blog-cover {
+    @apply relative flex items-center justify-center overflow-hidden rounded-sm;
+    background: #e9eee9;
+    color: #233b34;
+  }
+
+  .blog-cover-label, .blog-cover-number {
+    @apply absolute left-6 z-10 text-[10px] font-medium tracking-[0.18em];
+  }
+
+  .blog-cover-label { top: 24px; }
+  .blog-cover-number { bottom: 24px; }
+
+  .blog-cover-orbit {
+    @apply absolute rounded-full border;
+    border-color: rgba(35, 59, 52, 0.18);
+    width: 220px;
+    height: 220px;
+  }
+
+  .blog-cover-orbit-one { transform: translateX(-27%); }
+  .blog-cover-orbit-two { transform: translateX(27%); }
+  .blog-cover-center { @apply relative font-playfair text-7xl tracking-tighter; }
+  .blog-cover-center span { color: #e17a54; }
+
+  .blog-article {
+    @apply text-base leading-[1.85] text-foreground/80 md:text-lg;
+  }
+
+  .blog-article h2 {
+    @apply mb-5 mt-16 font-playfair text-3xl leading-tight text-foreground md:text-4xl;
+  }
+
+  .blog-article h2:first-child { @apply mt-0; }
+  .blog-article h3 { @apply mb-3 mt-9 text-lg font-semibold leading-snug text-foreground; }
+  .blog-article p { @apply my-5; }
+  .blog-article ul { @apply my-5 list-disc space-y-2 pl-6; }
+  .blog-article blockquote {
+    @apply my-8 border-l-2 border-primary pl-6 font-playfair text-2xl leading-snug text-foreground md:text-3xl;
+  }
 }

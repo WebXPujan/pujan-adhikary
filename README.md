@@ -1,5 +1,20 @@
 # Welcome to your Lovable project
 
+## Writing blog posts
+
+The blog is file-based and needs no CMS. To add a post, create a `.tsx` file in
+`src/content/posts/` using `7en-ai.tsx` as an example. Export a `metadata` object
+with a unique URL `slug`, `title`, `description`, `category`, and `readingTime`,
+and default-export a React component containing the article. The post appears
+automatically at `/blog/<slug>` and on `/blog` after the site is rebuilt and deployed.
+
+Optionally add `date: "YYYY-MM-DD"` to `metadata` to order posts newest first;
+undated posts appear after dated posts. Set `draft: true` to label an unfinished
+post. Drafts are still publicly visible, so do not put private material in them.
+Add approved images to `public/` and reference them from the article with
+descriptive alt text. The 7en.ai article needs its design decisions and outcomes
+verified and its anonymized screenshots added before removing the draft label.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/8d2cc223-4cff-414c-9f98-e827e7ffcf8a

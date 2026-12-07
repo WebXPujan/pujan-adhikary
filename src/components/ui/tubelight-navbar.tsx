@@ -25,7 +25,11 @@ export function NavBar({ items, className }: NavBarProps) {
   // Update active tab based on current URL path
   useEffect(() => {
     const path = location.pathname
-    const matchingItem = items.find(item => item.url === path)
+    const matchingItem = items.find(item =>
+      item.url === path ||
+      (item.url !== "/" && path.startsWith(`${item.url}/`)) ||
+      (item.url === "/projects" && path.startsWith("/project/"))
+    )
     if (matchingItem) {
       setActiveTab(matchingItem.name)
     } else {
@@ -51,7 +55,7 @@ export function NavBar({ items, className }: NavBarProps) {
         className,
       )}
     >
-      <div className="flex items-center justify-center gap-3 bg-background/90 border border-border backdrop-blur-lg py-3 px-5 rounded-full shadow-lg">
+      <div className="flex items-center justify-center gap-1 md:gap-3 bg-background/90 border border-border backdrop-blur-lg py-3 px-3 md:px-5 rounded-full shadow-lg">
         {/* Navigation items */}
         {items.map((item) => {
           const Icon = item.icon
@@ -61,9 +65,11 @@ export function NavBar({ items, className }: NavBarProps) {
             <Link
               key={item.name}
               to={item.url}
+              aria-label={item.name}
+              aria-current={isActive ? "page" : undefined}
               onClick={() => setActiveTab(item.name)}
               className={cn(
-                "relative cursor-pointer text-sm font-medium px-6 py-2.5 rounded-full transition-colors",
+                "relative cursor-pointer text-sm font-medium px-3 md:px-6 py-2.5 rounded-full transition-colors",
                 "text-foreground/80 hover:text-primary",
                 isActive && "bg-muted text-primary",
               )}

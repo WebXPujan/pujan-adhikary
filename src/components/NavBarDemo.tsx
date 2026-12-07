@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react'
-import { Home, User, Briefcase, FileText } from 'lucide-react'
+import { Home, User, Briefcase, FileText, BookOpen } from 'lucide-react'
 import { NavBar } from "@/components/ui/tubelight-navbar"
 import Logo from './Logo'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -13,6 +13,7 @@ export function NavBarDemo() {
     { name: 'Home', url: '/', icon: Home },
     { name: 'About', url: '/about', icon: User },
     { name: 'Projects', url: '/projects', icon: Briefcase },
+    { name: 'Blog', url: '/blog', icon: BookOpen },
     { name: 'Contact', url: '/contact', icon: FileText }
   ]
 
