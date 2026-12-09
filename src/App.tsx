@@ -43,12 +43,16 @@ const pageVariants = {
 };
 
 // Wrap each page with motion.div for transitions
-const PageTransition = ({ children }: { children: React.ReactNode }) => (
+const PageTransition = ({ children, fadeOnly = false }: { children: React.ReactNode; fadeOnly?: boolean }) => (
   <motion.div
     initial="initial"
     animate="in"
     exit="out"
-    variants={pageVariants}
+    variants={fadeOnly ? {
+      initial: { opacity: 0 },
+      in: { opacity: 1, transition: { duration: 0.4 } },
+      out: { opacity: 0, transition: { duration: 0.3 } },
+    } : pageVariants}
     className="w-full h-full"
   >
     {children}
@@ -67,7 +71,7 @@ function App() {
             <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
             <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
             <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
-            <Route path="/project/:id" element={<PageTransition><ProjectDetail /></PageTransition>} />
+            <Route path="/project/:id" element={<PageTransition fadeOnly><ProjectDetail /></PageTransition>} />
             <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
             <Route path="/portfolio" element={<Navigate to="/projects" />} />

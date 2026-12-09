@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Expand, Pause, Play, Moon, Sun } from 'lucide-react';
 import { CaseStudySection as StorySection } from '@/components/case-studies/CaseStudySection';
+import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
 import {
   Dialog,
   DialogContent,
@@ -308,14 +309,16 @@ export default function QeleoCaseStudy() {
     <>
         <header className="pb-16 pt-16 md:pb-24 md:pt-24">
           <div className="max-w-4xl">
-            <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI product design · Design systems · SaaS</p>
-            <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing a connected AI ecosystem<span className="text-primary">.</span></h1>
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
-              Led the end-to-end design of four interconnected AI products—Prompt IDE, Qeleo Chat, Developer Hub, and Qeleo Cloud—from initial concepts to soft launch, backed by a shared design system.
-            </p>
-            <a href="#background" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+            <CaseStudyHeroText>
+              <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI product design · Design systems · SaaS</p>
+              <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing a connected AI ecosystem<span className="text-primary">.</span></h1>
+              <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
+                Led the end-to-end design of four interconnected AI products—Prompt IDE, Qeleo Chat, Developer Hub, and Qeleo Cloud—from initial concepts to soft launch, backed by a shared design system.
+              </p>
+              <a href="#background" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+            </CaseStudyHeroText>
           </div>
-          <div className="mt-14 overflow-hidden rounded-3xl bg-[#202020] p-6 text-white md:mt-20 md:p-12">
+          <div className="relative z-10 mt-14 overflow-hidden rounded-3xl bg-[#202020] p-6 text-white md:mt-20 md:p-12">
             <p className="mb-6 text-xs uppercase tracking-[0.2em] text-white/50">Qeleo / A connected AI ecosystem</p>
             <button
               type="button"

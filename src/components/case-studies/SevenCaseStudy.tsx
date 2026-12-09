@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CaseStudySection as Section } from '@/components/case-studies/CaseStudySection';
+import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
 
 const principles = [
   ['Clarity', 'Make technical concepts understandable.'],
@@ -27,27 +28,21 @@ export default function SevenCaseStudy() {
   return (
     <>
           <header className="pb-16 pt-16 md:pb-24 md:pt-24">
-            <div className="max-w-4xl">
-              <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI UX · Agentic AI · SaaS</p>
-              <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing clarity in complex AI systems<span className="text-primary">.</span></h1>
-              <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">How I translated multi-agent orchestration, behavioural rules, and complex AI configurations into an intuitive product experience.</p>
-              <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+            <div className="max-w-4xl mb-12">
+              <CaseStudyHeroText>
+                <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI UX · Agentic AI · SaaS</p>
+                <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing clarity in complex AI systems<span className="text-primary">.</span></h1>
+                <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">How I translated multi-agent orchestration, behavioural rules, and complex AI configurations into an intuitive product experience.</p>
+                <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+              </CaseStudyHeroText>
             </div>
-            <div className="relative mt-14 overflow-hidden rounded-3xl bg-[#202020] px-6 py-10 text-white md:mt-20 md:px-12 md:py-16">
-              <div aria-hidden="true" className="absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
-              <div aria-hidden="true" className="absolute -right-10 -top-20 h-80 w-80 rounded-full border border-primary/30" />
-              <div className="relative">
-                <p className="text-xs uppercase tracking-[0.2em] text-white/50">7en.ai / A connected agent ecosystem</p>
-                <div className="mt-12 grid gap-3 md:grid-cols-3">
-                  {['Configure', 'Orchestrate', 'Evaluate'].map((item, index) => (
-                    <div key={item} className="rounded-2xl border border-white/15 bg-white/5 p-6">
-                      <span className="text-xs tracking-widest text-primary">0{index + 1}</span>
-                      <p className="mt-12 text-2xl font-light">{item}<span className="text-primary">.</span></p>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-6 text-xs text-white/50">Illustrative concept — product screenshots to be added.</p>
-              </div>
+            <div className="relative z-10">
+              <img
+                src="/7en-case-study/banner.png"
+                alt="7en overview"
+                className="w-full rounded-3xl"
+              />
+              
             </div>
             <p className="mt-6 border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">Case study draft: role, ownership, timeline, design rationale, and outcomes require confirmation. Product visuals are pending.</p>
           </header>

@@ -1,64 +1,105 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue } from 'framer-motion';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const shots = [
-  { src: '/qeleo-case-study/image1.png', alt: 'Qeleo Prompt IDE workspace', label: 'Design shot · Prompt IDE', design: true },
-  { src: 'https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?q=80&w=1000&auto=format&fit=crop', alt: 'Books in a library', label: 'Stock photo · Placeholder' },
-  { src: '/qeleo-case-study/image2.png', alt: 'Qeleo Chat conversation', label: 'Design shot · Qeleo Chat', design: true },
-  { src: 'https://images.unsplash.com/photo-1592478411213-6153e4ebc07d?q=80&w=1000&auto=format&fit=crop', alt: 'Person using a virtual reality headset', label: 'Stock photo · Placeholder' },
-  { src: '/qeleo-case-study/image4.png', alt: 'Qeleo Developer Hub overview', label: 'Design shot · Developer Hub', design: true },
-  { src: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1000&auto=format&fit=crop', alt: 'Data displayed on a screen', label: 'Stock photo · Placeholder' },
-  { src: '/qeleo-case-study/image8.png', alt: 'Qeleo Cloud model catalog', label: 'Design shot · Qeleo Cloud', design: true },
-  { src: 'https://images.unsplash.com/photo-1607798748738-b15c40d33d57?q=80&w=1000&auto=format&fit=crop', alt: 'Computer workspace', label: 'Stock photo · Placeholder' },
+  { src: '/qeleo-case-study/image1.png', alt: 'Qeleo Prompt IDE workspace', label: 'Design shot · Prompt IDE', design: true, description: 'Bring prompt configuration and output into one workspace. The split-panel layout keeps inputs, variants, and results in view together, making it easier to compare changes without losing context.' },
+  { src: '/beyond-case/cinqsnipe.jpg', alt: 'Books in a library', label: 'Stock photo · Placeholder', description: 'A visual reference for rhythm, repetition, and organizing information. This stock photograph is a gallery placeholder, not an original design project.' },
+  { src: '/qeleo-case-study/image2.png', alt: 'Qeleo Chat conversation', label: 'Design shot · Qeleo Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
+  { src: '/beyond-case/low-poy.webp', alt: 'Person using a virtual reality headset', label: 'Stock photo · Placeholder', description: 'A visual reference for immersive experiences and interfaces that extend beyond a flat screen. This stock photograph is a placeholder rather than a completed product concept.' },
+  { src: '/qeleo-case-study/image4.png', alt: 'Qeleo Developer Hub overview', label: 'Design shot · Developer Hub', design: true, description: 'Give developers a clear starting point for understanding their workspace. Operational status, API activity, credentials, and resources are grouped into a modular overview that supports scanning and investigation.' },
+  { src: '/beyond-case/sunbi-tattoo.webp', alt: 'Data displayed on a screen', label: 'Stock photo · Placeholder', description: 'A visual reference for turning dense data into a readable hierarchy. This stock image illustrates the theme of analytics; it is not a screenshot of an original dashboard design.' },
+  { src: '/qeleo-case-study/image8.png', alt: 'Qeleo Cloud model catalog', label: 'Design shot · Qeleo Cloud', design: true, description: 'Connect model discovery with the tools needed to use a model. The catalog brings model information, pricing, and contextual workspace links together, reducing the distance between exploration and experimentation.' },
+  { src: '/beyond-case/xpertpool-logo.webp', alt: 'XpertsPool Logo', label: 'Logo', description: 'Xpertspool is a growing platform providing reliable and affordable tech Experts across the globe with more than 300+ Experts from Nepal, India, and Bangladesh.' },
+  { src: '/beyond-case/gw-logo.webp', alt: 'Qeleo Shell and visual API Explorer', label: 'Design shot · API Explorer', design: true, description: 'Support different ways of exploring an API in the same workspace. A command-line Shell sits alongside a visual API Explorer, offering both direct commands and a more guided interaction.' },
+  { src: '/beyond-case/qeleo-chat.jpg', alt: 'Qeleo UI', label: 'Design shot · AI Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
 ];
 
-function GalleryCard({ index, progress, spacing }: { index: number; progress: MotionValue<number>; spacing: number }) {
-  const offset = useTransform(progress, (value) => {
-    const wrapped = ((index - value + shots.length / 2) % shots.length + shots.length) % shots.length - shots.length / 2;
-    return wrapped - 0.5;
+const panoramicShots = [...shots, ...shots];
+
+type PreviewFrame = { left: number; top: number; width: number; height: number };
+
+function getExpandedFrame(): PreviewFrame {
+  const width = Math.min(1024, window.innerWidth - 48, window.innerHeight * 0.58 * 4 / 3);
+  const height = width * 3 / 4;
+  return {
+    width,
+    height,
+    left: (window.innerWidth - width) / 2,
+    top: Math.max(24, (window.innerHeight - height - 180) / 2),
+  };
+}
+
+function GalleryCard({ index, progress, cardWidth, hidden, onSelect }: { index: number; progress: MotionValue<number>; cardWidth: number; hidden: boolean; onSelect: (button: HTMLButtonElement) => void }) {
+  const step = 2 * Math.PI / panoramicShots.length;
+  const radius = cardWidth / (2 * Math.tan(step / 2));
+  const angle = useTransform(progress, value => (index - value) * step);
+  const x = useTransform(angle, value => Math.sin(value) * radius);
+  const z = useTransform(angle, value => (1 - Math.cos(value)) * radius);
+  const rotateY = useTransform(angle, value => -value * 180 / Math.PI);
+  const opacity = useTransform(angle, value => {
+    const facing = Math.cos(value);
+    return Math.max(0, Math.min(1, (facing - 0.5) / 0.1));
   });
-  const x = useTransform(offset, (value) => value * spacing);
-  const rotateY = useTransform(offset, (value) => -value * 12);
-  const scale = useTransform(offset, (value) => {
-    const distance = Math.min(Math.abs(value), 2.5);
-    return 0.9 + 0.04 * distance * distance;
-  });
-  const opacity = useTransform(offset, (value) => Math.abs(value) > 3 ? 0 : 1);
-  const zIndex = useTransform(offset, (value) => 10 - Math.round(Math.abs(value)));
-  const shot = shots[index];
+  const visibility = useTransform(angle, value => Math.cos(value) > 0.5 ? 'visible' : 'hidden');
+  const shot = panoramicShots[index];
 
   return (
-    <motion.div
-      className="absolute left-1/2 top-1/2 h-0 w-0"
-      style={{ x, rotateY, scale, opacity, zIndex, transformPerspective: 1200 }}
+    <motion.button
+      type="button"
+      aria-label={`Show details: ${shot.alt}`}
+      onClick={event => onSelect(event.currentTarget)}
+      aria-haspopup="dialog"
+      className="absolute left-1/2 top-1/2 aspect-[4/3] cursor-grab text-left [backface-visibility:hidden] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+      style={{ x, z, rotateY, opacity, visibility: hidden ? 'hidden' : visibility, width: cardWidth, marginLeft: -cardWidth / 2, marginTop: -cardWidth * 3 / 8 }}
     >
-      <figure className="relative aspect-[4/3] w-[42vw] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border border-foreground/20 bg-card shadow-lg sm:aspect-[4/3] sm:w-[23vw]">
-        <img src={shot.src} alt="" draggable={false} loading="lazy" className={`h-full w-full ${shot.design ? 'object-contain p-3 sm:p-5' : 'object-cover'}`} />
-        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-10 text-xs text-white sm:px-4 sm:text-sm">
-          {shot.label}
-        </figcaption>
-      </figure>
-    </motion.div>
+      <span className="relative block h-full w-full overflow-hidden bg-card border border-blue-100">
+        <img src={shot.src} alt="" draggable={false} loading="lazy" className={`h-full w-full ${shot.design ? 'object-contain' : 'object-cover'}`} />
+      </span>
+    </motion.button>
   );
 }
 
 const PanoramicGallery = () => {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ pointerId: number; x: number; start: number; lastX: number; lastTime: number; velocity: number } | null>(null);
-  const target = useMotionValue(0);
-  const spring = useSpring(target, { stiffness: 140, damping: 22, mass: 0.8 });
+  const drag = useRef<{ pointerId: number; x: number; start: number; lastX: number; lastTime: number; velocity: number; moved: boolean } | null>(null);
+  const speed = useRef(0.12);
+  const direction = useRef(1);
+  const suppressClick = useRef(false);
+  const centering = useRef<AnimationPlaybackControls | null>(null);
+  const selectedButton = useRef<HTMLButtonElement | null>(null);
+  const originalPosition = useRef(0);
   const reducedMotion = useReducedMotion();
-  const progress = reducedMotion ? target : spring;
-  const [spacing, setSpacing] = useState(300);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const progress = useMotionValue(0);
+  const [cardWidth, setCardWidth] = useState(160);
+  const radius = cardWidth / (2 * Math.tan(Math.PI / panoramicShots.length));
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewFrames, setPreviewFrames] = useState<{ from: PreviewFrame; to: PreviewFrame } | null>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const selectedShot = selectedIndex !== null ? panoramicShots[selectedIndex] : null;
+
+  useAnimationFrame((_, delta) => {
+    if (reducedMotion || drag.current || !isPlaying || selectedIndex !== null) return;
+    const seconds = Math.min(delta, 64) / 1000;
+    const cruise = direction.current * 0.12;
+    const decay = Math.exp(-seconds / 1.2);
+    const distance = cruise * seconds + (speed.current - cruise) * 1.2 * (1 - decay);
+    speed.current = cruise + (speed.current - cruise) * decay;
+    progress.set(progress.get() + distance);
+  });
 
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const updateSpacing = () => {
       const width = viewport.getBoundingClientRect().width;
-      setSpacing(width * (width < 640 ? 0.46 : 0.25));
+      const step = 2 * Math.PI / panoramicShots.length;
+      // Bisect the projected outer panels at the viewport edges.
+      const radius = width / (Math.tan(1.5 * step) + Math.tan(2.5 * step));
+      setCardWidth(2 * radius * Math.tan(step / 2));
     };
     updateSpacing();
     const observer = new ResizeObserver(updateSpacing);
@@ -66,76 +107,217 @@ const PanoramicGallery = () => {
     return () => observer.disconnect();
   }, []);
 
-  const moveTo = (position: number) => {
-    target.set(position);
-    setActiveIndex(((position % shots.length) + shots.length) % shots.length);
+  useEffect(() => () => centering.current?.stop(), []);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const updateFrame = () => setPreviewFrames(frames => frames ? { ...frames, to: getExpandedFrame() } : frames);
+    window.addEventListener('resize', updateFrame);
+    return () => window.removeEventListener('resize', updateFrame);
+  }, [previewOpen]);
+
+  const selectShot = (index: number, button: HTMLButtonElement) => {
+    if (selectedIndex !== null) return;
+    centering.current?.stop();
+    selectedButton.current = button;
+    setSelectedIndex(index);
+    speed.current = direction.current * 0.12;
+    const position = progress.get();
+    originalPosition.current = position;
+    const target = index + Math.round((position - index) / panoramicShots.length) * panoramicShots.length;
+    const expand = () => {
+      const { left, top, width, height } = button.getBoundingClientRect();
+      setPreviewFrames({ from: { left, top, width, height }, to: getExpandedFrame() });
+      setPreviewOpen(true);
+    };
+    if (reducedMotion) {
+      progress.set(target);
+      expand();
+      return;
+    }
+    centering.current = animate(progress, target, {
+      duration: 0.65,
+      ease: [0.22, 1, 0.36, 1],
+      onComplete: expand,
+    });
+  };
+
+  const restorePosition = () => {
+    setPreviewFrames(null);
+    const finish = () => {
+      setSelectedIndex(null);
+      requestAnimationFrame(() => selectedButton.current?.focus({ preventScroll: true }));
+    };
+    if (reducedMotion) {
+      progress.set(originalPosition.current);
+      finish();
+      return;
+    }
+    centering.current = animate(progress, originalPosition.current, {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+      onComplete: finish,
+    });
+  };
+
+  const closePreview = () => {
+    centering.current?.stop();
+    setPreviewOpen(false);
+    if (!previewOpen && !previewFrames) restorePosition();
   };
 
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || selectedIndex !== null) return;
+    suppressClick.current = false;
+    const position = progress.get();
     drag.current = {
       pointerId: event.pointerId,
       x: event.clientX,
-      start: target.get(),
+      start: position,
       lastX: event.clientX,
       lastTime: event.timeStamp,
       velocity: 0,
+      moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (current?.pointerId !== event.pointerId) return;
+    if (!current.moved) {
+      if (Math.abs(event.clientX - current.x) < 6) return;
+      current.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const elapsed = event.timeStamp - current.lastTime;
-    if (elapsed > 0) current.velocity = (event.clientX - current.lastX) / elapsed;
+    if (elapsed > 0) {
+      const velocity = (event.clientX - current.lastX) / elapsed;
+      current.velocity += (velocity - current.velocity) * (1 - Math.exp(-elapsed / 40));
+    }
     current.lastX = event.clientX;
     current.lastTime = event.timeStamp;
-    target.set(current.start + (event.clientX - current.x) / spacing);
+    progress.set(current.start + (event.clientX - current.x) / cardWidth);
   };
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (current?.pointerId !== event.pointerId) return;
     drag.current = null;
+    suppressClick.current = current.moved;
+    if (!current.moved) return;
     const velocity = event.timeStamp - current.lastTime < 100 ? current.velocity : 0;
-    const momentum = reducedMotion ? 0 : Math.max(-1, Math.min(1, velocity * 200 / spacing));
-    moveTo(Math.round(target.get() + momentum));
+    const releaseVelocity = event.type === 'pointerup' && !reducedMotion ? velocity * 1000 / cardWidth : 0;
+    speed.current = releaseVelocity;
+    if (Math.abs(releaseVelocity) > 0.01) direction.current = Math.sign(releaseVelocity);
   };
 
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
+    <div className="relative left-1/2 w-screen -translate-x-1/2 [overflow-x:clip] [overflow-y:visible]">
       <div role="region" aria-roledescription="carousel" aria-label="Design shots and photography">
         <div
           ref={viewportRef}
-          className="relative h-[260px] cursor-grab touch-pan-y overflow-hidden active:cursor-grabbing sm:h-[340px] md:h-[420px] lg:h-[520px]"
+          className="relative cursor-grab touch-pan-y active:cursor-grabbing"
+          style={{ perspective: radius, height: cardWidth * 1.6 + 64 }}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onLostPointerCapture={endDrag}
+          onClickCapture={event => {
+            if (suppressClick.current && event.detail !== 0) {
+              event.preventDefault();
+              event.stopPropagation();
+              suppressClick.current = false;
+            }
+          }}
+          onKeyDown={event => {
+            if (selectedIndex !== null) {
+              if (event.key === 'Escape') closePreview();
+              return;
+            }
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const step = event.key === 'ArrowRight' ? 1 : -1;
+            if (reducedMotion || !isPlaying) {
+              progress.set(progress.get() + step);
+            } else {
+              direction.current = step;
+              speed.current = step * 1.5;
+            }
+          }}
         >
-          <div aria-hidden="true">
-            {shots.map((shot, index) => <GalleryCard key={shot.src} index={index} progress={progress} spacing={spacing} />)}
+          <div className="absolute inset-0 [transform-style:preserve-3d]">
+            {panoramicShots.map((shot, index) => <GalleryCard key={`${shot.src}-${index}`} index={index} progress={progress} cardWidth={cardWidth} hidden={selectedIndex === index && previewFrames !== null} onSelect={button => selectShot(index, button)} />)}
           </div>
         </div>
 
         <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-5 px-6">
           <div>
-            <p className="text-sm text-muted-foreground">Drag to rotate · moves in the opposite direction</p>
-            <p aria-live="polite" aria-atomic="true" className="mt-1 text-sm font-medium">
-              {String(activeIndex + 1).padStart(2, '0')} / {String(shots.length).padStart(2, '0')} · {shots[activeIndex].alt}
-            </p>
+            <p className="text-sm text-muted-foreground">Drag to rotate · flick to spin · select an image for details</p>
           </div>
-          <div className="flex gap-2">
-            <button type="button" aria-label="Previous image" onClick={() => moveTo(Math.round(target.get()) - 1)} className="rounded-full border border-foreground/30 p-3 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <ArrowLeft aria-hidden="true" className="h-5 w-5" />
-            </button>
-            <button type="button" aria-label="Next image" onClick={() => moveTo(Math.round(target.get()) + 1)} className="rounded-full border border-foreground/30 p-3 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <ArrowRight aria-hidden="true" className="h-5 w-5" />
-            </button>
-          </div>
+          
         </div>
+        <Dialog open={previewOpen} onOpenChange={open => { if (!open) closePreview(); }}>
+          <DialogPrimitive.Portal forceMount>
+            <AnimatePresence onExitComplete={restorePosition}>
+              {previewOpen && (
+                <DialogPrimitive.Overlay key="backdrop" forceMount asChild>
+                  <motion.div
+                    className="fixed inset-0 z-50 bg-white"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.5 }}
+                  />
+                </DialogPrimitive.Overlay>
+              )}
+              {previewOpen && selectedShot && previewFrames && (
+                <DialogPrimitive.Content
+                  key="preview"
+                  forceMount
+                  asChild
+                  onCloseAutoFocus={event => event.preventDefault()}
+                >
+                  <motion.div className="fixed inset-0 z-50 outline-none" style={{ pointerEvents: 'none' }} onClick={closePreview}>
+                    <motion.div
+                      className="pointer-events-auto fixed overflow-hidden bg-card"
+                      initial={reducedMotion ? previewFrames.to : previewFrames.from}
+                      animate={previewFrames.to}
+                      exit={previewFrames.from}
+                      transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={event => event.stopPropagation()}
+                    >
+                      <img src={selectedShot.src} alt={selectedShot.alt} className={`h-full w-full ${selectedShot.design ? 'object-contain' : 'object-cover'}`} />
+                    </motion.div>
+                    <motion.div
+                      className="pointer-events-auto fixed overflow-y-auto text-white"
+                      style={{
+                        left: previewFrames.to.left,
+                        top: previewFrames.to.top + previewFrames.to.height + 24,
+                        width: previewFrames.to.width,
+                        bottom: 24,
+                      }}
+                      initial={{ opacity: 0, y: reducedMotion ? 0 : 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.25 }}
+                    >
+                      <DialogHeader className="gap-3 text-left">
+                        <p className="text-xs uppercase tracking-widest text-black/60">{selectedShot.label}</p>
+                        <DialogTitle className="font-playfair text-2xl font-light leading-tight sm:text-3xl text-black">{selectedShot.alt}</DialogTitle>
+                        <DialogDescription className="max-w-3xl text-base leading-7 text-black">{selectedShot.description}</DialogDescription>
+                      </DialogHeader>
+                    </motion.div>
+                    <DialogPrimitive.Close className="pointer-events-auto fixed right-5 top-5 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                      <X className="h-6 w-6" aria-hidden="true" />
+                      <span className="sr-only">Close preview</span>
+                    </DialogPrimitive.Close>
+                  </motion.div>
+                </DialogPrimitive.Content>
+              )}
+            </AnimatePresence>
+          </DialogPrimitive.Portal>
+        </Dialog>
       </div>
     </div>
   );

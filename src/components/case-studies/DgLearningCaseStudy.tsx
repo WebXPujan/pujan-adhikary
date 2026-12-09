@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CaseStudySection as Section } from '@/components/case-studies/CaseStudySection';
+import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
 
 function ImagePlaceholder({ label }: { label: string }) {
   return (
@@ -33,21 +34,23 @@ export default function DgLearningCaseStudy() {
     <>
       <header className="pb-16 pt-16 md:pb-24 md:pt-24">
         <div className="max-w-4xl">
-          <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">
-            EdTech · E-learning · Product design
-          </p>
-          <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">
-            Designing a learning platform for Nepal&apos;s job-ready generation<span className="text-primary">.</span>
-          </h1>
-          <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
-            How I redesigned Digital Gurkha Academy&apos;s learning experience to help students find the right course, stay on track, and show what they have achieved.
-          </p>
-          <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">
-            Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <CaseStudyHeroText>
+            <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">
+              EdTech · E-learning · Product design
+            </p>
+            <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">
+              Designing a learning platform for Nepal&apos;s job-ready generation<span className="text-primary">.</span>
+            </h1>
+            <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
+              How I redesigned Digital Gurkha Academy&apos;s learning experience to help students find the right course, stay on track, and show what they have achieved.
+            </p>
+            <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">
+              Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </CaseStudyHeroText>
         </div>
 
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative z-10 mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ['Client', 'Digital Gurkha (DG Academy)'],
             ['Role', 'UX Designer · Research, IA, prototyping, design system'],
