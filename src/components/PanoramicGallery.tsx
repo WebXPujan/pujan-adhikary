@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const shots = [
-  { src: '/qeleo-case-study/image1.png', alt: 'Qeleo Prompt IDE workspace', label: 'Design shot · Prompt IDE', design: true, description: 'Bring prompt configuration and output into one workspace. The split-panel layout keeps inputs, variants, and results in view together, making it easier to compare changes without losing context.' },
+  { src: '/beyond-case/qeleo.webp', alt: 'Qeleo Prompt IDE workspace', label: 'Design shot · Prompt IDE', design: true, description: 'Bring prompt configuration and output into one workspace. The split-panel layout keeps inputs, variants, and results in view together, making it easier to compare changes without losing context.' },
   { src: '/beyond-case/cinqsnipe.jpg', alt: 'Books in a library', label: 'Stock photo · Placeholder', description: 'A visual reference for rhythm, repetition, and organizing information. This stock photograph is a gallery placeholder, not an original design project.' },
   { src: '/qeleo-case-study/image2.png', alt: 'Qeleo Chat conversation', label: 'Design shot · Qeleo Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
   { src: '/beyond-case/low-poy.webp', alt: 'Person using a virtual reality headset', label: 'Stock photo · Placeholder', description: 'A visual reference for immersive experiences and interfaces that extend beyond a flat screen. This stock photograph is a placeholder rather than a completed product concept.' },
