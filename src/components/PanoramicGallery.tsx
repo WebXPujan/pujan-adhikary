@@ -55,7 +55,7 @@ function GalleryCard({ index, progress, cardWidth, hidden, onSelect }: { index: 
       className="absolute left-1/2 top-1/2 aspect-[4/3] cursor-grab text-left [backface-visibility:hidden] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
       style={{ x, z, rotateY, opacity, visibility: hidden ? 'hidden' : visibility, width: cardWidth, marginLeft: -cardWidth / 2, marginTop: -cardWidth * 3 / 8 }}
     >
-      <span className="relative block h-full w-full overflow-hidden bg-card border border-blue-100">
+      <span className="relative block h-full w-full overflow-hidden bg-card border border-border">
         <img src={shot.src} alt="" draggable={false} loading="lazy" className={`h-full w-full ${shot.design ? 'object-contain' : 'object-cover'}`} />
       </span>
     </motion.button>
@@ -70,7 +70,6 @@ const PanoramicGallery = () => {
   const suppressClick = useRef(false);
   const centering = useRef<AnimationPlaybackControls | null>(null);
   const selectedButton = useRef<HTMLButtonElement | null>(null);
-  const originalPosition = useRef(0);
   const reducedMotion = useReducedMotion();
   const progress = useMotionValue(0);
   const [cardWidth, setCardWidth] = useState(160);
@@ -98,7 +97,9 @@ const PanoramicGallery = () => {
       const width = viewport.getBoundingClientRect().width;
       const step = 2 * Math.PI / panoramicShots.length;
       // Bisect the projected outer panels at the viewport edges.
-      const radius = width / (Math.tan(1.5 * step) + Math.tan(2.5 * step));
+      const radius = window.innerWidth < 768
+        ? width / (Math.tan(0.5 * step) + Math.tan(step))
+        : width / (Math.tan(1.5 * step) + Math.tan(2.5 * step));
       setCardWidth(2 * radius * Math.tan(step / 2));
     };
     updateSpacing();
@@ -123,7 +124,6 @@ const PanoramicGallery = () => {
     setSelectedIndex(index);
     speed.current = direction.current * 0.12;
     const position = progress.get();
-    originalPosition.current = position;
     const target = index + Math.round((position - index) / panoramicShots.length) * panoramicShots.length;
     const expand = () => {
       const { left, top, width, height } = button.getBoundingClientRect();
@@ -142,28 +142,16 @@ const PanoramicGallery = () => {
     });
   };
 
-  const restorePosition = () => {
+  const finishPreview = () => {
     setPreviewFrames(null);
-    const finish = () => {
-      setSelectedIndex(null);
-      requestAnimationFrame(() => selectedButton.current?.focus({ preventScroll: true }));
-    };
-    if (reducedMotion) {
-      progress.set(originalPosition.current);
-      finish();
-      return;
-    }
-    centering.current = animate(progress, originalPosition.current, {
-      duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
-      onComplete: finish,
-    });
+    setSelectedIndex(null);
+    requestAnimationFrame(() => selectedButton.current?.focus({ preventScroll: true }));
   };
 
   const closePreview = () => {
     centering.current?.stop();
     setPreviewOpen(false);
-    if (!previewOpen && !previewFrames) restorePosition();
+    if (!previewOpen && !previewFrames) finishPreview();
   };
 
   const startDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -196,17 +184,20 @@ const PanoramicGallery = () => {
     }
     current.lastX = event.clientX;
     current.lastTime = event.timeStamp;
-    progress.set(current.start + (event.clientX - current.x) / cardWidth);
+    const dragDirection = window.innerWidth < 768 ? -1 : 1;
+    progress.set(current.start + dragDirection * (event.clientX - current.x) / cardWidth);
   };
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.type === 'lostpointercapture' && event.target !== event.currentTarget) return;
     const current = drag.current;
     if (current?.pointerId !== event.pointerId) return;
     drag.current = null;
     suppressClick.current = current.moved;
     if (!current.moved) return;
     const velocity = event.timeStamp - current.lastTime < 100 ? current.velocity : 0;
-    const releaseVelocity = event.type === 'pointerup' && !reducedMotion ? velocity * 1000 / cardWidth : 0;
+    const dragDirection = window.innerWidth < 768 ? -1 : 1;
+    const releaseVelocity = event.type === 'pointerup' && !reducedMotion ? dragDirection * velocity * 1000 / cardWidth : 0;
     speed.current = releaseVelocity;
     if (Math.abs(releaseVelocity) > 0.01) direction.current = Math.sign(releaseVelocity);
   };
@@ -217,7 +208,7 @@ const PanoramicGallery = () => {
         <div
           ref={viewportRef}
           className="relative cursor-grab touch-pan-y active:cursor-grabbing"
-          style={{ perspective: radius, height: cardWidth * 1.6 + 64 }}
+          style={{ perspective: radius, height: cardWidth * 0.8 + 64 }}
           onPointerDown={startDrag}
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
@@ -251,15 +242,11 @@ const PanoramicGallery = () => {
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-5 px-6">
-          <div>
-            <p className="text-sm text-muted-foreground">Drag to rotate · flick to spin · select an image for details</p>
-          </div>
-          
+        <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-5 px-6">          
         </div>
         <Dialog open={previewOpen} onOpenChange={open => { if (!open) closePreview(); }}>
           <DialogPrimitive.Portal forceMount>
-            <AnimatePresence onExitComplete={restorePosition}>
+            <AnimatePresence onExitComplete={finishPreview}>
               {previewOpen && (
                 <DialogPrimitive.Overlay key="backdrop" forceMount asChild>
                   <motion.div

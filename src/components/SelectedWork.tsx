@@ -150,8 +150,8 @@ const SelectedWork = () => {
           ))}
         </ol>
 
-        <div className="mt-20 border-t-2 border-foreground/60 pt-10 md:mt-28">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-20 pt-10 md:mt-28">
+          <div className="mb-8 flex flex-wrap items-end justify-center gap-4">
             <div>
               <h2 className="text-3xl font-light tracking-tight md:text-5xl">Beyond the <span className="font-playfair italic">case study.</span></h2>
             </div>
