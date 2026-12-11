@@ -3,18 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { ArrowDownIcon, Code } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
-import { GlareCard } from './ui/glare-card';
 import { Button } from './ui/button';
+import { ClosingTiles } from './ui/closing-tiles-sphere';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   
   const phrases = [
     'Design architect.',
@@ -28,7 +31,6 @@ const Hero = () => {
     let timer: ReturnType<typeof setTimeout>;
     
     if (isPaused) {
-      // Pause for 2 seconds after completing a phrase
       timer = setTimeout(() => {
         setIsPaused(false);
         setIsTyping(false);
@@ -36,19 +38,17 @@ const Hero = () => {
     }
     else if (isTyping) {
       if (displayText.length < phrase.length) {
-        // Slowed down typing speed
         timer = setTimeout(() => {
           setDisplayText(phrase.substring(0, displayText.length + 1));
-        }, 150); // Increased from 100 to 150 ms
+        }, 150);
       } else {
-        // Completed typing - set to paused state
         setIsPaused(true);
       }
     } else {
       if (displayText.length > 0) {
         timer = setTimeout(() => {
           setDisplayText(displayText.substring(0, displayText.length - 1));
-        }, 50); // Faster when erasing
+        }, 50);
       } else {
         setIsTyping(true);
         setCurrentPhraseIndex((currentPhraseIndex + 1) % phrases.length);
@@ -61,7 +61,7 @@ const Hero = () => {
   // Subtle parallax effect on scroll
   useEffect(() => {
     const handleScroll = () => {
-      if (textRef.current) {
+      if (textRef.current && !isHovered) {
         const scrollValue = window.scrollY;
         textRef.current.style.transform = `translateY(${scrollValue * 0.2}px)`;
         textRef.current.style.opacity = `${1 - scrollValue * 0.002}`;
@@ -70,7 +70,11 @@ const Hero = () => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHovered]);
+
+  const handleImageClick = () => {
+    navigate('/experiments');
+  };
 
   return (
     <div 
@@ -103,7 +107,7 @@ const Hero = () => {
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
             I'm Pujan,{' '}
             <span className="block my-3">
-              <span className="border border-foreground/30 px-5 py-2 rounded-full text-2xl md:text-3xl lg:text-4xl inline-flex min-w-60 h-16 items-center justify-center font-playfair">
+              <span className="border border-foreground/30 px-5 py-2 rounded-full text-2xl md:text-3xl lg:text-4xl inline-flex min-w-60 h-16 items-center justify-center font-playfair text-primary">
                 {displayText}
                 <span className="ml-0.5 h-8 w-1 bg-primary animate-pulse" />
               </span>
@@ -126,31 +130,76 @@ const Hero = () => {
           
           {/* P.S. note with cheeky message */}
           <div className="mt-8 text-sm text-muted-foreground italic flex items-center gap-2 opacity-0 animate-slide-up delay-400">
-            <span className="font-medium">P.S.</span> I secretly enjoy coding too <Code className="h-4 w-4 inline ml-1 animate-pulse text-primary" /> 
+            Touch me to read my mind <Code className="h-4 w-4 inline ml-1 animate-pulse text-primary" /> 
           </div>
         </div>
         
-        {/* Image content - spans 2 columns on larger screens */}
-        <div className="md:col-span-2 relative hidden md:block">
-          <div className="rounded-2xl overflow-hidden relative animate-fade-in opacity-0">
-            <div className="absolute -inset-0.5 bg-gradient-to-tr from-secondary/40 to-secondary/20 rounded-2xl blur z-0"></div>
-            <div className="relative z-10 w-full aspect-[3/4]">
-              <GlareCard className="rounded-2xl w-full h-full">
-                <img 
-                  src="/lovable-uploads/0e4617c9-306e-47cf-8036-4f9f034dca8b.png" 
-                  alt="Pujan Adhikary" 
-                  className="w-full h-full object-cover"
+        {/* Image content - spans 2 columns on larger screens with sphere hover effect */}
+        <motion.div 
+          ref={imageRef}
+          className="md:col-span-2 relative hidden md:flex items-center justify-center cursor-pointer"
+          onClick={handleImageClick}
+          onHoverStart={() => setIsHovered(true)}
+          onHoverEnd={() => setIsHovered(false)}
+        >
+          <div className="relative w-full h-96 flex items-center justify-center">
+            {/* Revolving tiles sphere effect container - positioned around the image */}
+            <motion.div
+              className="absolute inset-0 w-full h-full z-0 flex items-center justify-center overflow-visible"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={isHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.5 }}
+              style={{ pointerEvents: isHovered ? 'auto' : 'none' }}
+            >
+              <div className="w-full h-full relative" style={{ transform: 'scale(1.2) translateY(-5%)' }}>
+                <ClosingTiles
+                  title=""
+                  ctaLabel=""
+                  ctaSub=""
+                  href="/experiments"
+                  tiles={[
+                    { src: '/beyond-case/xpertpool-ui.webp' },
+                    { src: '/beyond-case/xpertpool-logo.webp' },
+                    { src: '/beyond-case/gw-logo.webp' },
+                    { src: '/beyond-case/cinqsnipe.jpg' }
+                  ]}
+                  speed={2.9}
+                  boost={2.9}
+                  rows={15}
+                  fov={36}
+                  fill={0.7}
+                  background="transparent"
+                  height="100%"
                 />
-              </GlareCard>
+              </div>
+            </motion.div>
+
+            {/* Hero image - positioned on top */}
+            <div className="relative z-10 w-full h-full max-w-sm flex items-center justify-center">
+              <div className="relative w-full aspect-[3/4] overflow-hidden rounded-2xl">
+                <div className="absolute -inset-0.5 rounded-2xl blur z-0"></div>
+                
+                <div className="relative z-10 w-full h-full overflow-hidden rounded-2xl">
+                  <img 
+                    src="/lovable-uploads/pujan.png" 
+                    alt="Pujan Adhikary" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
       
       {/* Scroll indicator */}
-      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 delay-500">
+      <motion.div 
+        className="absolute bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 delay-500"
+        animate={isHovered ? { opacity: 0, pointerEvents: 'none' } : { opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
         <ArrowDownIcon className="h-6 w-6 text-foreground opacity-50" />
-      </div>
+      </motion.div>
     </div>
   );
 };

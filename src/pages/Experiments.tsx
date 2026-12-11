@@ -1,11 +1,18 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, X } from 'lucide-react';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import { ClosingTiles } from '@/components/ui/closing-tiles-sphere';
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { X } from 'lucide-react';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 const experiments = [
   {
@@ -40,7 +47,7 @@ const experiments = [
     label: 'API EXPL',
     title: 'API Explorer',
     description: 'Support different ways of exploring an API in the same workspace.',
-    image: '/qeleo-case-study/image8.png',
+    image: '/qeleo-case-study/image6.png',
     link: '/project/qeleo',
     category: 'AI Product Design',
   },
@@ -82,109 +89,126 @@ const experiments = [
   },
 ];
 
-function ScrambledText({ children, isActive }: { children: string; isActive: boolean }) {
-  const [displayText, setDisplayText] = useState(children);
-  const textRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isActive) {
-      setDisplayText(children);
-      return;
-    }
-
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let iterations = 0;
-    const interval = setInterval(() => {
-      setDisplayText(
-        children
-          .split('')
-          .map((letter, index) => {
-            if (index < iterations) return letter;
-            return chars[Math.floor(Math.random() * chars.length)];
-          })
-          .join('')
-      );
-
-      iterations += 1 / 3;
-
-      if (iterations >= children.length) {
-        setDisplayText(children);
-        clearInterval(interval);
-      }
-    }, 50);
-
-    return () => clearInterval(interval);
-  }, [children, isActive]);
-
-  return <div ref={textRef}>{displayText}</div>;
-}
-
 function CardDeck() {
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [selectedIndex, setSelectedIndex] = useState(Math.floor(experiments.length / 2));
-  const [selectedExperiment, setSelectedExperiment] = useState(experiments[Math.floor(experiments.length / 2)]);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [selectedExperiment, setSelectedExperiment] = useState<typeof experiments[0] | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
-  useEffect(() => {
-    setSelectedExperiment(experiments[selectedIndex]);
-  }, [selectedIndex]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const progress = Math.max(0, Math.min(1, (viewportHeight / 2 - rect.top) / (rect.height + viewportHeight)));
-      setScrollProgress(progress);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const getCardTransform = (index: number) => {
-    const centerIndex = experiments.length / 2 - 0.5;
-    const relativeIndex = index - centerIndex - scrollProgress * 0.5;
-
-    const angle = (relativeIndex * Math.PI) / (experiments.length / 2 + 1);
-    const radius = 350;
-
-    const x = Math.sin(angle) * radius;
-    const y = -Math.cos(angle) * radius + radius;
-    const scale = Math.cos(angle) * 0.25 + 0.75;
-    const rotateY = -angle * 0.4;
-
-    return {
-      x,
-      y,
-      scale,
-      rotateY,
-      zIndex: Math.round(scale * 100),
-      opacity: Math.max(0.3, scale),
-    };
+  const closePreview = () => {
+    setPreviewOpen(false);
   };
+
+  const tiles = experiments.map(exp => ({
+    src: exp.image,
+    experiment: exp
+  }));
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NavBarDemo />
 
       <main className="relative">
-        
-        {/* Closing Tiles Section */}
+        {/* Closing Tiles Section with Experiments - clickable tiles open modal */}
         <ClosingTiles
-          title="Let's build yours"
-          ctaLabel="Book a call"
-          ctaSub="One call, a clear next step"
+          title="Pujan"
+          ctaLabel=""
+          ctaSub=""
           speed={1.3}
           boost={2.5}
-          rows={10}
-          fov={47}
-          fill={0.9}
+          rows={13}
+          fov={52}
+          fill={1}
           background="#050505"
           height="100vh"
-          onCtaClick={() => window.location.href = '/contact'}
+          avatar={
+            <div className="w-full h-full rounded-full overflow-hidden border border-white/20">
+              <img 
+                src="/lovable-uploads/pujan.png" 
+                alt="Pujan Adhikary" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+          }
+          tiles={tiles}
+          onTileClick={(experiment) => {
+            if (experiment) {
+              setSelectedExperiment(experiment);
+              setPreviewOpen(true);
+            }
+          }}
         />
       </main>
+
+      {/* Modal Preview */}
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogPrimitive.Portal forceMount>
+          {previewOpen && selectedExperiment && (
+            <>
+              <DialogPrimitive.Overlay forceMount asChild>
+                <motion.div
+                  className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                />
+              </DialogPrimitive.Overlay>
+
+              <DialogPrimitive.Content forceMount asChild>
+                <motion.div
+                  className="fixed inset-0 z-50 flex items-center justify-center p-6 outline-none"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  onClick={closePreview}
+                >
+                  <motion.div
+                    className="relative w-full max-w-4xl max-h-[90vh] bg-card rounded-xl border border-border overflow-hidden"
+                    initial={{ scale: 0.95 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0.95 }}
+                    transition={{ duration: 0.3 }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="max-h-[60vh] overflow-hidden bg-secondary/50">
+                      <img
+                        src={selectedExperiment.image}
+                        alt={selectedExperiment.title}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+
+                    <div className="p-6 md:p-8 overflow-y-auto max-h-[30vh]">
+                      <DialogHeader className="gap-3 text-left mb-4">
+                        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                          {selectedExperiment.label}
+                        </p>
+                        <DialogTitle className="font-playfair text-2xl font-light leading-tight sm:text-3xl">
+                          {selectedExperiment.title}
+                        </DialogTitle>
+                        <DialogDescription className="max-w-3xl text-base leading-7 text-foreground">
+                          {selectedExperiment.description}
+                        </DialogDescription>
+                        <p className="text-xs text-muted-foreground pt-2">
+                          {selectedExperiment.category}
+                        </p>
+                      </DialogHeader>
+                    </div>
+
+                    <DialogPrimitive.Close
+                      onClick={closePreview}
+                      className="absolute right-5 top-5 p-3 hover:bg-secondary rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="h-6 w-6" aria-hidden="true" />
+                      <span className="sr-only">Close preview</span>
+                    </DialogPrimitive.Close>
+                  </motion.div>
+                </motion.div>
+              </DialogPrimitive.Content>
+            </>
+          )}
+        </DialogPrimitive.Portal>
+      </Dialog>
 
       <Footer />
     </div>

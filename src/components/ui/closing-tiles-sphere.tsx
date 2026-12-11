@@ -10,7 +10,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-export type ClosingTile = { src: string; title?: string; tag?: string };
+export type ClosingTile = { src: string; title?: string; tag?: string; experiment?: any };
 
 export type ClosingTilesProps = {
   title?: string;
@@ -18,6 +18,7 @@ export type ClosingTilesProps = {
   ctaSub?: string;
   href?: string;
   onCtaClick?: () => void;
+  onTileClick?: (experiment: any) => void;
   /** Avatar inside the button: an image URL or any node. */
   avatar?: ReactNode;
   tiles?: ClosingTile[];
@@ -274,6 +275,7 @@ export function ClosingTiles({
   ctaSub = "One call, a clear next step",
   href = "#",
   onCtaClick,
+  onTileClick,
   avatar,
   tiles = CLOSING_TILES,
   speed = 1.3,
@@ -391,7 +393,12 @@ export function ClosingTiles({
       if (field.hasPointerCapture(e.pointerId)) field.releasePointerCapture(e.pointerId);
       if (!moved) {
         const hit = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest("[data-tile]");
-        if (hit && field.contains(hit)) setFocus(Number((hit as HTMLElement).dataset.tile));
+        if (hit && field.contains(hit)) {
+          // Only show internal preview if onTileClick is not provided
+          if (!onTileClick) {
+            setFocus(Number((hit as HTMLElement).dataset.tile));
+          }
+        }
       }
     };
     field.addEventListener("pointerdown", onDown);
@@ -549,6 +556,7 @@ export function ClosingTiles({
                 }}
                 data-tile={i}
                 className="ct-tile"
+                onClick={() => onTileClick?.(tile.experiment)}
                 style={{ width: lay.w, height: lay.h, left: -lay.w / 2, top: -lay.h / 2, visibility: "hidden", cursor: "pointer" }}
               >
                 <img src={tile.src} alt="" draggable={false} decoding="async" />
@@ -589,30 +597,8 @@ export function ClosingTiles({
         className="relative z-[3] flex flex-col items-center gap-6 text-center transition-opacity duration-300"
         style={{ opacity: focused ? 0 : 1, pointerEvents: focused ? "none" : undefined }}
       >
-        <h2 className="m-0 text-[clamp(20px,calc(.6vw+15px),26px)] font-normal leading-[1.38] tracking-[-0.015em] text-white">{title}</h2>
-        <a
-          ref={btnRef}
-          href={href}
-          onClick={(e) => {
-            if (onCtaClick) {
-              e.preventDefault();
-              onCtaClick();
-            }
-          }}
-          className="ct-btn relative isolate inline-flex items-center overflow-hidden rounded-full no-underline"
-        >
-          <canvas ref={fxRef} className="ct-fx" aria-hidden="true" />
-          <span className="ct-av grid flex-none place-items-center overflow-hidden rounded-full" aria-hidden="true">
-            {typeof avatar === "string" ? <img src={avatar} alt="" className="size-full object-cover" /> : (avatar ?? FLOO_MARK)}
-          </span>
-          <span className="grid justify-items-start gap-[calc(var(--h)*.06)] text-left">
-            <span className="ct-lab inline-flex items-center gap-2 whitespace-nowrap">
-              {ctaLabel}
-              <MeetIcon />
-            </span>
-            <span className="ct-sub whitespace-nowrap">{ctaSub}</span>
-          </span>
-        </a>
+        {title && <h2 className="m-0 text-[clamp(20px,calc(.6vw+15px),26px)] font-mono leading-[1.38] tracking-[-0.015em] text-white">{title}</h2>}
+        
       </div>
     </section>
   );
