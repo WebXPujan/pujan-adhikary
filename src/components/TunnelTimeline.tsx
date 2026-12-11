@@ -435,6 +435,9 @@ export default function TunnelTimeline() {
     const el = containerRef.current;
     if (!el) return;
 
+    let touchStartY = 0;
+    let touchStartX = 0;
+
     const handleWheel = (e: WheelEvent) => {
       if (selectedItem) return;
       e.preventDefault();
@@ -444,8 +447,39 @@ export default function TunnelTimeline() {
       rawProgress.set(next);
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY || 0;
+      touchStartX = e.touches[0]?.clientX || 0;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (selectedItem) return;
+      
+      const touchCurrentY = e.touches[0]?.clientY || 0;
+      const touchCurrentX = e.touches[0]?.clientX || 0;
+      
+      const deltaY = touchStartY - touchCurrentY;
+      const deltaX = touchStartX - touchCurrentX;
+      
+      // Only scroll when vertical movement is greater than horizontal (vertical swipe)
+      if (Math.abs(deltaY) > Math.abs(deltaX)) {
+        e.preventDefault();
+        const current = rawProgress.get();
+        const delta = deltaY * 0.0012;
+        const next = Math.min(1, Math.max(0, current + delta));
+        rawProgress.set(next);
+      }
+    };
+
     el.addEventListener("wheel", handleWheel, { passive: false });
-    return () => el.removeEventListener("wheel", handleWheel);
+    el.addEventListener("touchstart", handleTouchStart, { passive: true });
+    el.addEventListener("touchmove", handleTouchMove, { passive: false });
+    
+    return () => {
+      el.removeEventListener("wheel", handleWheel);
+      el.removeEventListener("touchstart", handleTouchStart);
+      el.removeEventListener("touchmove", handleTouchMove);
+    };
   }, [rawProgress, selectedItem]);
 
   const pointer = useCameraParallax(!reduce && !selectedItem);
@@ -521,6 +555,25 @@ export default function TunnelTimeline() {
             {Math.round(smoothProgress.get() * 100)}%
           </motion.div>
         </div>
+
+        {/* Mobile Slider */}
+        {stage.isMobile && (
+          <div className="fixed bottom-6 left-6 right-6 z-50">
+            <div className="bg-black/40 backdrop-blur-sm rounded-full p-4 border border-primary/20">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={Math.round(smoothProgress.get() * 100)}
+                onChange={(e) => rawProgress.set(parseInt(e.target.value) / 100)}
+                className="w-full h-2 bg-primary/20 rounded-full appearance-none cursor-pointer accent-primary"
+              />
+              <p className="text-xs text-muted-foreground mt-2 text-center">
+                Swipe vertically to explore · {Math.round(smoothProgress.get() * 100)}%
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       <ExpandedStoryView item={selectedItem} onClose={() => setSelectedItem(null)} />
