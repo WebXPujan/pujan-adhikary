@@ -109,7 +109,7 @@ function CardDeck() {
       <main className="relative">
         {/* Closing Tiles Section with Experiments - clickable tiles open modal */}
         <ClosingTiles
-          title="Pujan"
+          title="Design in my Mind"
           ctaLabel=""
           ctaSub=""
           speed={1.3}
@@ -117,7 +117,7 @@ function CardDeck() {
           rows={13}
           fov={52}
           fill={1}
-          background="#050505"
+          background=""
           height="100vh"
           avatar={
             <div className="w-full h-full rounded-full overflow-hidden border border-white/20">

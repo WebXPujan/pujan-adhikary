@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 import ProfessionalJourney from '@/components/ProfessionalJourney';
 import AchievementsMetrics from '@/components/AchievementsMetrics';
 import Testimonials from '@/components/Testimonials';
-import JourneyTimeline from '@/components/JourneyTimeline';
 import LanguageSkills from '@/components/LanguageSkills';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import SelectedWork from '@/components/SelectedWork';
@@ -52,8 +51,6 @@ const Index = () => {
       {/* Hero Section */}
       <Hero />
       
-      {/* Professional Journey Timeline */}
-      <JourneyTimeline />
       
       
       

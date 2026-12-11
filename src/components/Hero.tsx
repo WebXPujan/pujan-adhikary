@@ -151,7 +151,7 @@ const Hero = () => {
               transition={{ duration: 0.5 }}
               style={{ pointerEvents: isHovered ? 'auto' : 'none' }}
             >
-              <div className="w-full h-full relative" style={{ transform: 'scale(1.2) translateY(-5%)' }}>
+              <div className="w-full h-full relative" style={{ transform: 'scale(1.2) translateY(-250px)' }}>
                 <ClosingTiles
                   title=""
                   ctaLabel=""

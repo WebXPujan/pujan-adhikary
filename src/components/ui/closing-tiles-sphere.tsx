@@ -597,7 +597,7 @@ export function ClosingTiles({
         className="relative z-[3] flex flex-col items-center gap-6 text-center transition-opacity duration-300"
         style={{ opacity: focused ? 0 : 1, pointerEvents: focused ? "none" : undefined }}
       >
-        {title && <h2 className="m-0 text-[clamp(20px,calc(.6vw+15px),26px)] font-mono leading-[1.38] tracking-[-0.015em] text-white">{title}</h2>}
+        {title && <h2 className="m-0 text-[clamp(20px,calc(.6vw+15px),26px)] font-mono leading-[1.38] tracking-[-0.015em] text-foreground">{title}</h2>}
         
       </div>
     </section>

@@ -213,16 +213,10 @@ const SelectedWork = () => {
       <div className="mx-auto max-w-screen-xl">
         <div className="mb-12 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="mb-5 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">
-              Selected work
-            </span>
             <h2 id="selected-work-heading" className="text-3xl font-light tracking-tight md:text-5xl">
               Case studies, <span className="font-playfair italic">up close.</span>
             </h2>
           </div>
-          <p className="max-w-sm text-base leading-7 text-muted-foreground">
-            A closer look at products designed for people navigating complex technology.
-          </p>
         </div>
 
         <ol>
