@@ -250,7 +250,7 @@ const PanoramicGallery = () => {
               {previewOpen && (
                 <DialogPrimitive.Overlay key="backdrop" forceMount asChild>
                   <motion.div
-                    className="fixed inset-0 z-50 bg-white"
+                    className="fixed inset-0 z-50 bg-background"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -265,7 +265,7 @@ const PanoramicGallery = () => {
                   asChild
                   onCloseAutoFocus={event => event.preventDefault()}
                 >
-                  <motion.div className="fixed inset-0 z-50 outline-none" style={{ pointerEvents: 'none' }} onClick={closePreview}>
+                  <motion.div className="fixed inset-0 z-50 text-foreground outline-none" style={{ pointerEvents: 'none' }} onClick={closePreview}>
                     <motion.div
                       className="pointer-events-auto fixed overflow-hidden bg-card"
                       initial={reducedMotion ? previewFrames.to : previewFrames.from}
@@ -277,7 +277,7 @@ const PanoramicGallery = () => {
                       <img src={selectedShot.src} alt={selectedShot.alt} className={`h-full w-full ${selectedShot.design ? 'object-contain' : 'object-cover'}`} />
                     </motion.div>
                     <motion.div
-                      className="pointer-events-auto fixed overflow-y-auto text-white"
+                      className="pointer-events-auto fixed overflow-y-auto"
                       style={{
                         left: previewFrames.to.left,
                         top: previewFrames.to.top + previewFrames.to.height + 24,
@@ -290,12 +290,12 @@ const PanoramicGallery = () => {
                       transition={{ duration: reducedMotion ? 0 : 0.25 }}
                     >
                       <DialogHeader className="gap-3 text-left">
-                        <p className="text-xs uppercase tracking-widest text-black/60">{selectedShot.label}</p>
-                        <DialogTitle className="font-playfair text-2xl font-light leading-tight sm:text-3xl text-black">{selectedShot.alt}</DialogTitle>
-                        <DialogDescription className="max-w-3xl text-base leading-7 text-black">{selectedShot.description}</DialogDescription>
+                        <p className="text-xs uppercase tracking-widest text-muted-foreground">{selectedShot.label}</p>
+                        <DialogTitle className="font-playfair text-2xl font-light leading-tight sm:text-3xl">{selectedShot.alt}</DialogTitle>
+                        <DialogDescription className="max-w-3xl text-base leading-7 text-foreground">{selectedShot.description}</DialogDescription>
                       </DialogHeader>
                     </motion.div>
-                    <DialogPrimitive.Close className="pointer-events-auto fixed right-5 top-5 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <DialogPrimitive.Close className="pointer-events-auto fixed right-5 top-5 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <X className="h-6 w-6" aria-hidden="true" />
                       <span className="sr-only">Close preview</span>
                     </DialogPrimitive.Close>

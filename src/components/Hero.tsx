@@ -25,7 +25,7 @@ const Hero = () => {
   // Typewriter effect
   useEffect(() => {
     const phrase = phrases[currentPhraseIndex];
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     
     if (isPaused) {
       // Pause for 2 seconds after completing a phrase
@@ -127,7 +127,6 @@ const Hero = () => {
           {/* P.S. note with cheeky message */}
           <div className="mt-8 text-sm text-muted-foreground italic flex items-center gap-2 opacity-0 animate-slide-up delay-400">
             <span className="font-medium">P.S.</span> I secretly enjoy coding too <Code className="h-4 w-4 inline ml-1 animate-pulse text-primary" /> 
-            <span className="text-xs">(don't tell the designers! 🤫)</span>
           </div>
         </div>
         
@@ -149,7 +148,7 @@ const Hero = () => {
       </div>
       
       {/* Scroll indicator */}
-      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 animate-fade-in delay-500">
+      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2 animate-bounce opacity-0 delay-500">
         <ArrowDownIcon className="h-6 w-6 text-foreground opacity-50" />
       </div>
     </div>

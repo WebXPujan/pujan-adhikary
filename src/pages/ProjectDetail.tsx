@@ -79,26 +79,30 @@ export default function ProjectDetail() {
 
   return (
     <div className="relative isolate min-h-screen bg-background text-foreground">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-background"
-        style={{
-          backgroundImage: accent
-            ? `radial-gradient(ellipse at 15% 15%, rgb(${accent} / 0.2), transparent 50%), radial-gradient(ellipse at 85% 70%, rgb(${accent} / 0.12), transparent 45%)`
-            : 'radial-gradient(ellipse at 15% 15%, hsl(var(--primary) / 0.14), transparent 50%), radial-gradient(ellipse at 85% 70%, hsl(var(--primary) / 0.09), transparent 45%)',
-        }}
-      />
       <NavBarDemo />
       <main>
-        <div className="mx-auto max-w-[1200px] px-6 pb-24 pt-32 md:pt-40">
-          <CaseStudyHeroText>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
-              </Link>
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{study.label}</span>
-            </div>
-          </CaseStudyHeroText>
+        <div className="relative isolate">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-background"
+            style={{
+              backgroundImage: accent
+                ? `radial-gradient(ellipse at 15% 15%, rgb(${accent} / 0.2), transparent 50%), radial-gradient(ellipse at 85% 70%, rgb(${accent} / 0.12), transparent 45%)`
+                : 'radial-gradient(ellipse at 15% 15%, hsl(var(--primary) / 0.14), transparent 50%), radial-gradient(ellipse at 85% 70%, hsl(var(--primary) / 0.09), transparent 45%)',
+            }}
+          />
+          <div className="mx-auto max-w-[1200px] px-6 pb-24 pt-32 md:pt-40">
+            <CaseStudyHeroText>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary">
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to projects
+                </Link>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{study.label}</span>
+              </div>
+            </CaseStudyHeroText>
+          </div>
+        </div>
+        <div className="mx-auto max-w-[1200px] px-6">
           <Content />
         </div>
       </main>

@@ -16,6 +16,8 @@ type CaseStudy = {
   stickyClass: string;
   stickyOffset: number;
   stackWidth: string;
+  imageFolder?: string;
+  imageCount?: number;
 };
 
 const caseStudies: CaseStudy[] = [
@@ -24,12 +26,12 @@ const caseStudies: CaseStudy[] = [
     category: 'AI product design',
     period: '2022 – 2024',
     description: 'Four connected AI products designed to make experimentation, conversation, and model discovery feel more intuitive.',
-    image: '/qeleo-case-study/image8.png',
-    imageAlt: 'Qeleo Cloud model catalog',
     link: '/project/qeleo',
     stickyClass: 'md:top-28',
     stickyOffset: 112,
     stackWidth: 'md:w-[calc(100%-40px)]',
+    imageFolder: '/qeleo-case-study',
+    imageCount: 3,
   },
   {
     title: '7en',
@@ -50,6 +52,8 @@ const caseStudies: CaseStudy[] = [
     stickyClass: 'md:top-36',
     stickyOffset: 144,
     stackWidth: 'md:w-full',
+    imageFolder: '/dg-case-study',
+    imageCount: 3,
   },
 ];
 
@@ -61,8 +65,89 @@ function PlaceholderArtwork({ title }: { title: string }) {
   );
 }
 
+function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?: string; imageCount?: number; cardHovered?: boolean }) {
+  const [shouldPulse, setShouldPulse] = useState(false);
+
+  useEffect(() => {
+    if (cardHovered) {
+      setShouldPulse(true);
+      const timer = setTimeout(() => setShouldPulse(false), 600);
+      return () => clearTimeout(timer);
+    }
+  }, [cardHovered]);
+  
+  if (!imageFolder || !imageCount) {
+    return <PlaceholderArtwork title="Project" />;
+  }
+
+  // Map specific images for each project
+  const getImagePaths = () => {
+    if (imageFolder === '/qeleo-case-study') {
+      return [
+        `${imageFolder}/image3.png`,
+        `${imageFolder}/image4.png`,
+        `${imageFolder}/image5.png`,
+      ];
+    }
+    if (imageFolder === '/dg-case-study') {
+      return [
+        `${imageFolder}/wireframe.png`,
+        `${imageFolder}/persona.png`,
+        `${imageFolder}/information-architecture.png`,
+      ];
+    }
+    return [];
+  };
+
+  const imagePaths = getImagePaths();
+
+  return (
+    <motion.div 
+      className="relative h-96 w-full overflow-hidden"
+      animate={shouldPulse ? { scale: 1.03 } : { scale: 1 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+    >
+      <div
+        className="relative h-full w-full"
+        style={{ perspective: '1200px', position:'absolute', bottom: '-92px', right: '-85px' }}
+      >
+        {imagePaths.map((src, index) => (
+          <motion.div
+            key={src}
+            className="absolute rounded-xl overflow-hidden border border-border shadow-lg"
+            style={{
+              width: '90%',
+              height: '85%',
+              bottom: index * 20,
+              right: index * 24,
+            }}
+            animate={{
+              rotate: index === 0 ? -12 : index === 1 ? 0 : 12,
+              y: index * 12,
+              x: index * -10,
+              zIndex: imagePaths.length - index,
+            }}
+            transition={{
+              duration: 0.4,
+              ease: 'easeOut',
+            }}
+          >
+            <img
+              src={src}
+              alt={`Project image ${index + 1}`}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </motion.div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: number; animate: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
+  const [isCardHovered, setIsCardHovered] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: [`start ${study.stickyOffset}px`, `start ${study.stickyOffset - 250}px`],
@@ -75,6 +160,8 @@ function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: 
     <li ref={ref} aria-hidden="true" className="h-0" />
     <li className={`relative mx-auto mb-6 last:mb-0 md:sticky ${study.stickyClass} ${study.stackWidth} [@media(max-height:700px)]:static [@media(max-height:700px)]:w-full focus-within:z-40`}>
       <motion.article
+        onMouseEnter={() => setIsCardHovered(true)}
+        onMouseLeave={() => setIsCardHovered(false)}
         style={animate && index < caseStudies.length - 1 ? { scale, transformOrigin: 'center top' } : undefined}
         className="overflow-hidden rounded-2xl border-2 border-foreground/60 bg-background shadow-[0_12px_36px_rgba(0,0,0,0.08)]"
       >
@@ -82,8 +169,8 @@ function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: 
           <span className="font-medium">{study.category}</span>
           <span className="text-muted-foreground">{study.period} <span aria-hidden="true" className="ml-3 font-playfair text-lg italic text-primary">0{index + 1}</span></span>
         </div>
-        <div className="grid items-center gap-8 p-6 md:grid-cols-2 md:p-8 lg:gap-12">
-          <div>
+        <div className="grid md:grid-cols-2 md:overflow-hidden">
+          <div className="items-start p-6 md:p-8 flex flex-col">
             <h3 className="text-3xl font-light tracking-tight md:text-4xl lg:text-5xl">{study.title}</h3>
             <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{study.description}</p>
             {study.tool && (
@@ -101,13 +188,7 @@ function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: 
               )}
             </div>
           </div>
-          {study.image ? (
-            <div className="rounded-xl bg-primary/10 p-3 md:p-4">
-              <img src={study.image} alt={study.imageAlt} className="block h-auto w-full rounded-lg border border-border shadow-md" loading="lazy" />
-            </div>
-          ) : (
-            <PlaceholderArtwork title={study.title} />
-          )}
+          <ImageDeckStack imageFolder={study.imageFolder} imageCount={study.imageCount} cardHovered={isCardHovered} />
         </div>
       </motion.article>
     </li>

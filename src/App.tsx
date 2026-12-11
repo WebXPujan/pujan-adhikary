@@ -8,6 +8,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Index from "./pages/Index";
 import Projects from "./pages/Projects";
+import Experiments from "./pages/Experiments";
 import ProjectDetail from "./pages/ProjectDetail";
 import Contact from "./pages/Contact";
 import About from "./pages/About";
@@ -69,6 +70,7 @@ function App() {
           <Routes>
             <Route path="/" element={<PageTransition><Index /></PageTransition>} />
             <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
+            <Route path="/experiments" element={<PageTransition><Experiments /></PageTransition>} />
             <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
             <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
             <Route path="/project/:id" element={<PageTransition fadeOnly><ProjectDetail /></PageTransition>} />

@@ -17,14 +17,17 @@ function ImagePlaceholder({ label }: { label: string }) {
   );
 }
 
-function Metric({ before, after, label }: { before: string; after: string; label: string }) {
+function StatCard({ before, after, label, description }: { before: string; after: string; label: string; description: string }) {
   return (
-    <div className="rounded-xl border border-border p-5">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-4 text-2xl font-light text-foreground">
-        {before} <span aria-hidden="true" className="text-primary">→</span> {after}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">Before <span className="px-1">·</span> After</p>
+    <div className="rounded-xl bg-white border border-border p-5">
+      <div className="mb-4">
+        <div className="flex items-baseline gap-2 mb-1">
+          <span className="text-muted-foreground line-through text-sm">{before}</span>
+          <span className="text-2xl font-light text-foreground">{after}</span>
+        </div>
+      </div>
+      <h3 className="font-medium text-foreground text-sm">{label}</h3>
+      <p className="mt-2 text-sm leading-5 text-muted-foreground">{description}</p>
     </div>
   );
 }
@@ -50,6 +53,13 @@ export default function DgLearningCaseStudy() {
           </CaseStudyHeroText>
         </div>
 
+        
+        <div className="mt-8">
+          <img
+            src="/dg-case-study/banner.png"
+            alt="Digital Gurkha homepage or brand context"
+          /> 
+        </div>
         <div className="relative z-10 mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             ['Client', 'Digital Gurkha (DG Academy)'],
@@ -64,9 +74,6 @@ export default function DgLearningCaseStudy() {
               <p className="mt-2 text-sm leading-6 text-foreground">{value}</p>
             </div>
           ))}
-        </div>
-        <div className="mt-8">
-          <ImagePlaceholder label="Image 1 · Digital Gurkha homepage or brand context" />
         </div>
       </header>
 
@@ -103,9 +110,9 @@ export default function DgLearningCaseStudy() {
           <blockquote className="border-l-2 border-primary pl-5 font-playfair text-xl font-light leading-8 text-foreground md:text-2xl">
             Students in Nepal want to upskill for real jobs, but the platform gives them no confident way to choose the right course, no clear path through it, and no visible proof of progress.
           </blockquote>
-          <div className="grid gap-4 md:grid-cols-2">
-            <ImagePlaceholder label="Image 2 · Current-state journey map or problem framing" />
-            <ImagePlaceholder label="Image 3 · Design process diagram" />
+          <div className="grid gap-4">
+            <img src="/dg-case-study/user-journey.png" alt="user journey map" />
+            <img src="/dg-case-study/wireframe.png" alt="wireframe" />
           </div>
         </Section>
 
@@ -130,25 +137,26 @@ export default function DgLearningCaseStudy() {
           <p>
             The sharpest drop-off was between enrollment and the first lesson. Students bought a course, landed in a confusing player, and did not return. That shifted the focus from a prettier catalog to helping learners get through their first week.
           </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            <ImagePlaceholder label="Image 4 · Affinity map or research synthesis" />
-            <ImagePlaceholder label="Image 5 · Persona cards or user journey map" />
+          <div className="grid gap-4">
+            <img src="/dg-case-study/persona.png" alt=" Persona" />
           </div>
         </Section>
 
         <Section number="04" label="Information architecture" title="Organize learning around the student's goal.">
           <p>
-            I rebuilt the structure around what students wanted to achieve, rather than the company&apos;s course list. Course details made level, duration, instructor credibility, curriculum, certificate, and outcomes easy to scan on mobile.
+            I rebuilt the structure around what students wanted to achieve, rather than the company&apos;s course list. The new architecture organized five primary branches—Explore Courses, Free Short Courses, Live & Coaching, Instructor Portal, and Course & Support—each serving different learning paths and user roles. Course details made level, duration, instructor credibility, curriculum, certificate, and outcomes easy to scan on mobile.
           </p>
           <ul className="list-disc space-y-3 pl-5">
-            <li>A guided course finder organized around goals such as getting a job, upskilling at work, or starting a side income.</li>
-            <li>A learning dashboard with progress, the next lesson, and a resume-where-you-left-off entry point.</li>
-            <li>A certificate verification page for students and employers.</li>
+            <li><strong>Explore Courses</strong> — Browse by category (IT & Software, Stock Market, Digital Marketing, Art & Graphic Design) to find paid courses aligned with career goals.</li>
+            <li><strong>Free Short Courses</strong> — Discover same-day lessons, freemium previews, and free certificate tracks to lower barriers to entry.</li>
+            <li><strong>Live & Coaching</strong> — Access live cohort schedules, 1-on-1 mentor booking, and internship referrals for guided learning paths.</li>
+            <li><strong>Instructor Portal</strong> — Enable instructors to submit courses, track revenue, and manage payouts, expanding the platform's content ecosystem.</li>
+            <li><strong>Course & Support</strong> — Provide detailed course pages with syllabus, mobile-optimized checkout, and resources for enrolled learners.</li>
           </ul>
           <p>
-            Tree testing and first-click testing with 18 participants informed the revised structure. Finding a beginner SEO course took roughly 42% less time.
+            Tree testing and first-click testing with 18 participants informed the revised structure. Finding a beginner SEO course took roughly 42% less time, and the organized navigation reduced cognitive load across all user types.
           </p>
-          <ImagePlaceholder label="Image 6 · Before-and-after sitemap or information architecture" />
+          <img src="/dg-case-study/information-architecture.png" alt="information architecture" />
         </Section>
 
         <Section number="05" label="Core journeys" title="Make the next step clear at every stage.">
@@ -159,28 +167,21 @@ export default function DgLearningCaseStudy() {
             <div>
               <h3 className="font-medium text-foreground">01 · Discovery to course detail</h3>
               <p className="mt-2">Honest filters and a scannable course page answered: Is this for me? What will I get? Can I trust it? What does it cost? Instructor details and certificate previews supported trust.</p>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <ImagePlaceholder label="Image 7 · Course catalog wireframe" />
-                <ImagePlaceholder label="Image 8 · Course detail page, desktop and mobile" />
-                <ImagePlaceholder label="Image 9 · Discovery prototype or flow recording" />
+              <div className="mt-4 grid gap-4">
+                <img src="/dg-case-study/wireframe-course.png" alt="discovery to course detail" />
               </div>
             </div>
             <div>
               <h3 className="font-medium text-foreground">02 · Checkout, rebuilt for mobile</h3>
               <p className="mt-2">A one-thumb flow surfaced eSewa, Khalti, and bank transfer options and reduced the form to essential fields. Usability tests showed three fewer steps and 38% less completion time.</p>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <ImagePlaceholder label="Image 10 · Before-and-after checkout flow" />
-                <ImagePlaceholder label="Image 11 · Mobile checkout screens" />
-              </div>
+            <div className="mt-4 grid gap-4">
+              <img src="/dg-case-study/payment.jpg" alt="checkout rebuilt for mobile" />
+            </div>
             </div>
             <div>
               <h3 className="font-medium text-foreground">03 · Learning player and progress</h3>
               <p className="mt-2">A curriculum sidebar, per-lesson completion states, cross-device progress, next-lesson prompts, and a certificate progress meter helped learners resume and keep moving. In a four-week pilot, lesson-one completion increased from 32% to 61%.</p>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <ImagePlaceholder label="Image 12 · Learning dashboard and progress" />
-                <ImagePlaceholder label="Image 13 · Course player with curriculum sidebar" />
-                <ImagePlaceholder label="Image 14 · Prototype walkthrough" />
-              </div>
+             
             </div>
           </div>
         </Section>
@@ -192,28 +193,63 @@ export default function DgLearningCaseStudy() {
           <p>
             After launch, the time to design and build a new course page fell from five days to 1.5 days, and handoff discussions about spacing and states largely disappeared.
           </p>
-          <div className="grid gap-4 md:grid-cols-2">
-            <ImagePlaceholder label="Image 15 · Design system overview" />
-            <ImagePlaceholder label="Image 16 · Typography scale and color tokens" />
-            <ImagePlaceholder label="Image 17 · Component states for buttons, forms, and cards" />
+          <div className="grid gap-4">
+            <img src='/dg-case-study/design-system.png' alt="Design system overview" />
           </div>
         </Section>
 
         <Section number="07" label="Outcomes" title="A more supportive learning journey, with measurable gains.">
           <p>
-            The redesign helped learners discover courses, complete checkout on mobile, and make progress after enrolling. The shared system also gave the team a faster, more consistent way to launch new courses.
+            The redesign helped learners discover courses with confidence, complete checkout on mobile, and maintain momentum after enrolling. The shared design system also gave the team a faster, more consistent way to launch new courses.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Metric before="32%" after="61%" label="Lesson-one completion" />
-            <Metric before="48%" after="79%" label="Mobile checkout completion" />
-            <Metric before="5 days" after="1.5 days" label="Course page design and build time" />
-            <Metric before="54%" after="88%" label="Course discovery task success" />
-            <Metric before="3.1/5" after="4.4/5" label="Student satisfaction" />
+          
+          <div className="mt-10 space-y-10">
+            {/* Learner Impact */}
+            <div>
+              <h3 className="text-lg font-medium text-foreground mb-5">For learners</h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                <StatCard 
+                  before="32%"
+                  after="61%"
+                  label="Lesson completion after first enrollment"
+                  description="Students no longer got lost after enrolling. Clear next steps and progress visibility kept them moving forward."
+                />
+                <StatCard 
+                  before="48%"
+                  after="79%"
+                  label="Mobile checkout completion"
+                  description="One-thumb flows and local payment options (eSewa, Khalti) turned mobile from friction into strength."
+                />
+                <StatCard 
+                  before="54%"
+                  after="88%"
+                  label="Course discovery task success"
+                  description="Better navigation, filters, and course details meant students found what they needed without confusion."
+                />
+                <StatCard 
+                  before="3.1/5"
+                  after="4.4/5"
+                  label="Student satisfaction"
+                  description="It wasn't just faster—the platform felt more trustworthy and supportive of their learning goals."
+                />
+              </div>
+            </div>
+
+            {/* Team Impact */}
+            <div>
+              <h3 className="text-lg font-medium text-foreground mb-5">For the team</h3>
+              <StatCard 
+                before="5 days"
+                after="1.5 days"
+                label="Time to design and launch a course page"
+                description="The design system eliminated debates about spacing and pixels. Developers had clear rules. Designers focused on content and flow."
+              />
+            </div>
           </div>
-          <p>
-            The platform supports more than 45,000 learners and 30+ programs with a consistent experience that can accommodate new courses and verticals.
+
+          <p className="mt-8 text-sm leading-6 text-muted-foreground border-t border-border pt-6">
+            The platform now supports over 45,000 learners across 30+ courses with a consistent, scalable experience. New courses launch faster, students drop off less, and the team moves together.
           </p>
-          <ImagePlaceholder label="Image 18 · Before-and-after metrics dashboard or results visual" />
         </Section>
 
         <Section number="08" label="Reflection" title="The most valuable work often happens before the pixels.">
@@ -236,7 +272,7 @@ export default function DgLearningCaseStudy() {
         </Section>
       </article>
 
-      <div className="rounded-3xl bg-[#202020] p-8 text-white md:p-14">
+      <div className="rounded-3xl bg-[#202020] p-8 text-white md:p-14 mb-12">
         <p className="text-xs uppercase tracking-[0.18em] text-primary">Digital Gurkha Academy</p>
         <p className="mt-6 max-w-3xl font-playfair text-3xl font-light leading-tight tracking-tight md:text-5xl">
           Designing for learning means helping people choose with confidence, keep their momentum, and carry their progress forward.

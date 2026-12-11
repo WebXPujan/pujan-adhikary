@@ -1,5 +1,6 @@
 
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -61,7 +62,8 @@ export default {
         },
       },
       fontFamily: {
-        'playfair': ['Playfair Display', 'serif'],
+        'playfair': ['Yatra One', 'serif'],
+        'mono': ['Marcellus', 'monospace']
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -135,5 +137,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;
