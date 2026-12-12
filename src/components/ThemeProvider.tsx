@@ -1,21 +1,29 @@
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
+import { matchPath, useLocation } from "react-router-dom";
 
 type Theme = "light" | "dark";
 
 type ThemeContextType = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  isThemeLocked: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(
+  const { pathname } = useLocation();
+  const isThemeLocked = matchPath("/about", pathname) !== null;
+  const [preferredTheme, setPreferredTheme] = useState<Theme>(
     () => (localStorage.getItem("theme") as Theme) || "light"
   );
+  const theme = isThemeLocked ? "dark" : preferredTheme;
+  const setTheme = (nextTheme: Theme) => {
+    if (!isThemeLocked) setPreferredTheme(nextTheme);
+  };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = window.document.documentElement;
     
     // Remove the previous theme class
@@ -24,12 +32,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Add the new theme class
     root.classList.add(theme);
     
-    // Save theme to localStorage
-    localStorage.setItem("theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    localStorage.setItem("theme", preferredTheme);
+  }, [preferredTheme]);
+
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, isThemeLocked }}>
       {children}
     </ThemeContext.Provider>
   );

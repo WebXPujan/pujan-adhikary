@@ -5,7 +5,9 @@ import { Toggle } from "@/components/ui/toggle";
 import { motion } from "framer-motion";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, isThemeLocked } = useTheme();
+
+  if (isThemeLocked) return null;
 
   return (
     <Toggle

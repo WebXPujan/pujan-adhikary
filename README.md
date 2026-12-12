@@ -1,5 +1,79 @@
 # Welcome to your Lovable project
 
+## About page theme
+
+The About route always uses dark mode and hides the theme toggle. It does not
+change the saved theme preference; other pages restore the user's chosen theme.
+
+## Journey milestone photos
+
+`src/components/TunnelTimeline.tsx` accepts a `milestones` prop containing
+`JourneyItem` objects (`id`, `year`, `month`, `content`, and optional `photos`).
+Items are sorted chronologically and each photo deck fans out as its milestone
+enters the viewport while scrolling. Scrolling backward reverses the reveal.
+The timeline and photo frames follow the site's light/dark theme tokens.
+Phones and short/landscape screens use a vertical timeline with scroll reveals;
+screens at least 768px wide and 700px tall use the horizontal tunnel.
+Reduced-motion users get a static vertical timeline with every deck visible.
+
+The TV stays centered in a viewport-sized sticky background while the foreground
+timeline scrolls. `public/memory-overlay.png` sits between the TV and milestones,
+pinned to the viewport bottom throughout the journey. These decorations are
+scoped to the journey section, do not intercept scrolling or clicks, and move
+offscreen when the section ends. Milestone text has theme-aware translucent
+backing to remain readable over the artwork. Mobile and short-screen layouts
+keep their vertical timeline; reduced-motion users keep static photo decks.
+Events float independently without connecting lines or dots, with wider
+spacing and eased scroll reveals. Scroll velocity adds a bounded tilt/drift
+that eases back to rest when scrolling stops. On mobile and short screens, the
+first event starts at 80% of the viewport height, leaving the TV visible first
+with the next chapter peeking up from the bottom. Reduced motion disables
+the reveals and velocity effects.
+
+The TV plays native MP4/WebM videos from `src/assets/journey-videos/`,
+with no YouTube embeds, titles, avatars, captions, or player controls. Playback
+is muted at 2×, showing up to the first 30 source seconds (about 15 seconds of
+playback) per file, with a 500ms crossfade. Two video elements preload the next
+clip; the outgoing picture stays visible until the incoming frame is decoded
+and its fade completes. The three supplied files repeat in filename order.
+
+To add more videos, put `.mp4` or `.webm` files in that folder and rebuild.
+They are discovered automatically; filenames are sorted lexicographically.
+Use numbered filename prefixes if you want to control playlist order.
+Change `CLIP_SECONDS`, `PLAYBACK_RATE`, or `CROSSFADE_MS` in
+`src/components/JourneyVideoMontage.tsx` to adjust playback.
+`public/tv.gif` overlays the montage with a curved screen cutout. Video stretches
+to fill that opening, with RGB fringing, phosphor scanlines, animated grain,
+a rolling tracking band, intermittent picture skew, and a CRT edge vignette.
+The effects stay inside the screen and avoid rapid full-screen flashes.
+The TV retains its aspect
+ratio on phones and desktops. Reduced motion uses `public/tv-still.png` (the
+GIF's first frame) and the original poster without loading video files.
+`imageUrl` and `imageAlt` also supply the loading/error poster. Playback failures
+display an explicit message; browser autoplay policies still apply.
+
+Place your photos in `public/journey/` and use public URLs in the photo data:
+
+```tsx
+<TunnelTimeline milestones={[
+  {
+    id: "1993-birthday",
+    year: "1993",
+    month: "January", // Replace with your actual birth month.
+    content: "The beginning of my story.",
+    photos: [
+      { src: "/journey/birthday-1.jpg", alt: "My first birthday photograph", caption: "The beginning" },
+      { src: "/journey/birthday-2.jpg", alt: "A childhood family photograph", caption: "With family" },
+    ],
+  },
+]} />
+```
+
+Add childhood, education, and first-job entries the same way, ideally with two
+or three photos each. Omitted `photos` show labeled placeholder cards; `photos: []`
+does the same. The existing career milestones remain the default until replaced.
+The period label is derived from the milestone years unless explicitly provided.
+
 ## Writing blog posts
 
 The blog is file-based and needs no CMS. To add a post, create a `.tsx` file in
