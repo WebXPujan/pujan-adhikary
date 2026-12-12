@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type Ref, useEffect, useId, useRef, useState } from "react";
 
 const videoSources = Object.entries(import.meta.glob<string>(
   "../assets/journey-videos/*.{mp4,webm}",
@@ -10,14 +10,59 @@ const CLIP_SECONDS = 30;
 const CROSSFADE_MS = 500;
 const TV_SCREEN_PATH = "M .102 .166 C .12 .112 .689 .112 .706 .166 C .727 .201 .727 .714 .706 .75 C .689 .803 .12 .803 .102 .75 C .082 .714 .082 .201 .102 .166 Z";
 
+type MemoryPhoto = { src: string; alt: string };
+type MemoryReel = { id: string; title: string; photos: readonly MemoryPhoto[] };
+
+function MemorySlideshow({ reel, reducedMotion }: { reel: MemoryReel; reducedMotion: boolean }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [loaded, setLoaded] = useState(() => reel.photos.map(() => false));
+  const [error, setError] = useState("");
+  const ready = loaded.every(Boolean);
+
+  useEffect(() => {
+    if (!ready || error || reducedMotion) return;
+    const interval = window.setInterval(() => setActiveIndex((index) => (index + 1) % reel.photos.length), 1000);
+    return () => window.clearInterval(interval);
+  }, [ready, error, reducedMotion, reel.photos.length]);
+
+  return (
+    <div className="journey-memory-reel absolute inset-0 bg-[#170d09]" role="group" aria-label={`${reel.title} memory slideshow`}>
+      {reel.photos.map((photo, index) => (
+        <img
+          key={`${photo.src}-${index}`}
+          src={photo.src}
+          alt={index === activeIndex ? photo.alt : ""}
+          aria-hidden={index !== activeIndex}
+          data-memory-slide
+          data-active={index === activeIndex}
+          className={`journey-memory-photo absolute inset-0 h-full w-full object-contain ${reducedMotion ? "journey-memory-static" : ""}`}
+          draggable={false}
+          decoding="async"
+          onLoad={() => setLoaded((previous) => previous.map((value, photoIndex) => photoIndex === index || value))}
+          onError={() => {
+            console.error("[MemorySlideshow] Could not load memory photo:", photo.src);
+            setError("A memory photo could not be loaded.");
+          }}
+        />
+      ))}
+      {!reducedMotion && <div className="journey-film-sprockets pointer-events-none absolute inset-0" aria-hidden="true" />}
+      {error && <p role="status" className="absolute inset-x-2 bottom-2 z-20 bg-background/90 p-2 text-xs text-foreground">{error}</p>}
+    </div>
+  );
+}
+
 export default function JourneyVideoMontage({
   posterUrl,
   posterAlt,
   reducedMotion,
+  screenRef,
+  slideshow,
 }: {
   posterUrl: string;
   posterAlt: string;
   reducedMotion: boolean;
+  screenRef?: Ref<HTMLDivElement>;
+  slideshow?: MemoryReel;
 }) {
   const tvId = useId();
   const screenClipId = `${tvId}-screen`;
@@ -28,7 +73,7 @@ export default function JourneyVideoMontage({
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || slideshow) return;
     const first = videosRef.current[0];
     const second = videosRef.current[1];
     if (!first || !second) return;
@@ -142,7 +187,7 @@ export default function JourneyVideoMontage({
         video.load();
       });
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, slideshow]);
 
   return (
     <div className="journey-intro journey-video relative isolate shrink-0 overflow-hidden rounded-2xl [container-type:size]">
@@ -167,13 +212,14 @@ export default function JourneyVideoMontage({
       </svg>
       <div className="journey-tv-stage">
         <div className="absolute inset-0" style={{ clipPath: `url(#${screenClipId})` }}>
-          <div className="absolute left-[8.4%] top-[12%] h-[67.4%] w-[64.2%] overflow-hidden bg-black">
+          <div ref={screenRef} data-tv-screen className="absolute left-[8.4%] top-[12%] h-[67.4%] w-[64.2%] overflow-hidden bg-black">
             <div
-              className={`journey-crt-picture absolute inset-0 ${!reducedMotion && status === "playing" ? "journey-crt-active" : ""}`}
+              className={`journey-crt-picture absolute inset-0 ${!reducedMotion && (slideshow || status === "playing") ? "journey-crt-active" : ""}`}
               style={{ filter: reducedMotion ? "none" : `url(#${phosphorFilterId}) contrast(1.08) saturate(0.9)` }}
             >
               <img src={posterUrl} alt={posterAlt} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
-              {!reducedMotion && (
+              {slideshow && <MemorySlideshow key={slideshow.id} reel={slideshow} reducedMotion={reducedMotion} />}
+              {!reducedMotion && !slideshow && (
                 <>
                   {[0, 1].map((index) => (
                     <video
@@ -193,7 +239,7 @@ export default function JourneyVideoMontage({
                 </>
               )}
             </div>
-            {!reducedMotion && status === "playing" && (
+            {!reducedMotion && (slideshow || status === "playing") && (
               <div className="journey-video-glitch pointer-events-none absolute inset-0 z-10" aria-hidden="true">
                 <span className="journey-tv-tear journey-tv-tear-top" />
                 <span className="journey-tv-tear journey-tv-tear-bottom" />
@@ -210,7 +256,7 @@ export default function JourneyVideoMontage({
           style={{ clipPath: `url(#${frameClipId})` }}
         />
       </div>
-      {!reducedMotion && status === "error" && (
+      {!reducedMotion && !slideshow && status === "error" && (
         <p role="status" className="absolute inset-x-3 bottom-3 z-30 rounded-md bg-background/90 px-3 py-2 text-xs text-foreground">
           {errorMessage}
         </p>

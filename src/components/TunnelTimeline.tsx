@@ -1,9 +1,10 @@
 "use client";
 
-import { type CSSProperties, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { type CSSProperties, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import JourneyVideoMontage from "./JourneyVideoMontage";
+import { toast } from "@/hooks/use-toast";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -47,7 +48,8 @@ const defaultJourneyItems: readonly JourneyItem[] = [
     content: "Passed SLC(School Leaving Certificate) with ~81% marks in 2008. I was actively involved in extracurricular activities and developed a keen interest in creative pursuits.",
     photos: [
       {src:"/Timeline/school-2.jpg",alt:"school memories"},
-      {src:"/Timeline/school-1.jpg",alt:"school memories"}
+      {src:"/Timeline/school-1.jpg",alt:"school memories"},
+      {src:"/Timeline/school-3.jpg",alt:"school memories"}
     ]
   },
   {
@@ -58,32 +60,73 @@ const defaultJourneyItems: readonly JourneyItem[] = [
     photos: [
       {src:"/Timeline/graphic-3.jpg",alt:"graphic design memories"},
       {src:"/Timeline/graphic-1.jpg",alt:"graphic design memories"},
-      {src:"/Timeline/graphic-2.jpg",alt:"graphic design memories"}
+      {src:"/Timeline/graphic-2.jpg",alt:"graphic design memories"},
+      {src:"/Timeline/graphic-4.jpg",alt:"graphic design memories"},
+      {src:"/Timeline/graphic-5.gif",alt:"graphic design memories"}
     ]
   },
   {
     id: "bachelor",
     year: "2015",
-    month: "May",
-    content: "Redesigned DG Learning platform, increased completion by 35%",
-  },
-  {
-    id: "2022-qeleo",
-    year: "2022",
-    month: "March",
-    content: "Became Senior Product Designer at Qeleo Inc, led AI product design",
-  },
-  {
-    id: "2023-lead",
-    year: "2023",
-    month: "October",
-    content: "Evolved into design lead role, mentored 10+ junior designers",
-  },
-  {
-    id: "2024-innovation",
-    year: "2024",
     month: "January",
-    content: "Leading innovation strategy and design for emerging AI features",
+    content: "Completed Diploma in Computing in 2015, gaining foundational knowledge in computer science and software development. I was hired as an Interaction designer in Sunbi Design Studio shortly after graduation.I was actively involved in college sports and various student activities.",
+    photos: [
+      {src:"/Timeline/bachelor-1.jpg",alt:"bachelor memories"},
+      {src:"/Timeline/bachelor-2.jpg",alt:"bachelor memories"},
+      {src:"/Timeline/bachelor-3.jpg",alt:"bachelor memories"},
+      {src:"/Timeline/bachelor-4.jpg",alt:"bachelor memories"}
+    ]
+  },
+  {
+    id: "designpac",
+    year: "2018",
+    month: "January",
+    content: "Joined DesignPac as a UI/UX Consultant. Life was going well as I immersed myself in various design projects and collaborated with talented teams.",
+     photos: [
+      {src:"/Timeline/designpac-1.jpg",alt:"designpac memories"},
+      {src:"/Timeline/designpac-2.jpg",alt:"designpac memories"},
+      {src:"/Timeline/designpac-3.jpg",alt:"designpac memories"},
+      {src:"/Timeline/designpac-4.jpg",alt:"designpac memories"}
+    ]
+  },
+  {
+    id: "dg",
+    year: "2020",
+    month: "May",
+    content: "Covid pandemic impacted work and life significantly. But I continued to adapt and find ways to contribute to design projects remotely. Side by side, I started YT channel to teach the fundamentals of design systems. I just dont want to stay idle during this period. I joined DG as a experience designer to reshape their e-learning platform. At that time I renovated my workspace too.",
+    photos: [
+      {src:"/Timeline/dg-1.jpg",alt:"dg memories"},
+      {src:"/Timeline/dg-2.jpg",alt:"dg memories"},
+      {src:"/Timeline/dg-3.jpg",alt:"dg memories"},
+      {src:"/Timeline/dg-4.jpg",alt:"dg memories"}
+    ]
+  },
+  {
+    id: "qeleo",
+    year: "2022",
+    month: "April",
+    content: "I usually hunt for contest in 99designs when I feel bored. One day I participated in a contest and ended up winning it, which led to more opportunities and eventually joining Qeleo as a senior UX designer. Life became more easier and started hitting gym and used to maintain a healthier lifestyle. I went for cycling bike riding whenever I have spare time. 99designs been a lifeline for me.",
+    photos: [
+      {src:"/Timeline/qeleo-1.jpg",alt:"qeleo memories"},
+      {src:"/Timeline/qeleo-2.jpg",alt:"qeleo memories"},
+      {src:"/Timeline/qeleo-3.jpg",alt:"qeleo memories"},
+      {src:"/Timeline/qeleo-4.jpg",alt:"qeleo memories"},
+      {src:"/Timeline/qeleo-5.jpg",alt:"qeleo memories"}
+    ]
+  },
+  {
+    id: "wedding",
+    year: "2026",
+    month: "September",
+    content: "I got married and celebrated this special occasion with family and friends. It was a memorable event filled with joy, love, and happiness. After 8 years of secret love, we finally tied the knot.",
+    photos: [
+      {src:"/Timeline/wedding-1.jpg",alt:"wedding memories"},
+      {src:"/Timeline/wedding-2.jpg",alt:"wedding memories"},
+      {src:"/Timeline/wedding-3.jpg",alt:"wedding memories"},
+      {src:"/Timeline/wedding-4.jpg",alt:"wedding memories"},
+      {src:"/Timeline/wedding-5.jpg",alt:"wedding memories"},
+      {src:"/Timeline/wedding-6.jpg",alt:"wedding memories"}
+    ]
   },
 ];
 
@@ -103,15 +146,22 @@ function getServerReducedMotionSnapshot() {
   return false;
 }
 
-function PhotoDeck({ item }: { item: JourneyItem }) {
+function PhotoDeck({ item, insertingId, onInsert }: {
+  item: JourneyItem;
+  insertingId: string | null;
+  onInsert: (item: JourneyItem, deck: HTMLDivElement) => void;
+}) {
+  const deckRef = useRef<HTMLDivElement>(null);
   const photos = item.photos ?? [];
-  const cards = photos.length ? photos : [undefined, undefined, undefined];
+  const cards = photos.length ? photos.slice(0, 3) : [undefined, undefined, undefined];
 
   return (
     <div
+      ref={deckRef}
       className="journey-deck relative mx-auto w-full shrink-0 [perspective:800px]"
       role="group"
       aria-label={`${item.year} ${item.month} photos${photos.length ? "" : " (placeholders)"}`}
+      aria-busy={insertingId === item.id}
     >
       {cards.map((photo, index) => {
         const offset = index - (cards.length - 1) / 2;
@@ -151,6 +201,17 @@ function PhotoDeck({ item }: { item: JourneyItem }) {
           </figure>
         );
       })}
+      {photos.length >= 3 && (
+        <button
+          type="button"
+          className="journey-insert-button absolute z-30 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground shadow-lg transition-[opacity,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait"
+          aria-label={`Insert ${item.year} ${item.month} memories into the TV`}
+          disabled={insertingId !== null}
+          onClick={() => { if (deckRef.current) onInsert(item, deckRef.current); }}
+        >
+          {insertingId === item.id ? "Loading..." : "View in TV"}
+        </button>
+      )}
     </div>
   );
 }
@@ -182,6 +243,11 @@ export default function TunnelTimeline({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const wholeSliderRef = useRef<HTMLDivElement>(null);
+  const tvScreenRef = useRef<HTMLDivElement>(null);
+  const flightRef = useRef<{ timeline: gsap.core.Timeline; cleanup: () => void } | null>(null);
+  const insertionSequence = useRef(0);
+  const [insertingId, setInsertingId] = useState<string | null>(null);
+  const [slideshow, setSlideshow] = useState<{ id: string; title: string; photos: readonly JourneyPhoto[] } | undefined>();
   const reducedMotion = useSyncExternalStore(
     subscribeToReducedMotion, getReducedMotionSnapshot, getServerReducedMotionSnapshot,
   );
@@ -191,6 +257,87 @@ export default function TunnelTimeline({
   const normalizedDuration = Math.max(0.2, duration ?? scrollDuration);
   const resolvedPeriod = periodLabel ?? (items.length ? `${items[0].year}-${items[items.length - 1].year}` : "");
   const sectionStyle: CSSProperties = { color: textColor, backgroundColor};
+
+  useLayoutEffect(() => () => {
+    flightRef.current?.timeline.kill();
+    flightRef.current?.cleanup();
+    flightRef.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (reducedMotion) flightRef.current?.timeline.progress(1);
+  }, [reducedMotion]);
+
+  const insertMemories = (item: JourneyItem, deck: HTMLDivElement) => {
+    if (flightRef.current) return;
+    const photos = item.photos ?? [];
+    if (photos.length < 3) return;
+    const screen = tvScreenRef.current;
+    if (!screen) {
+      console.error("[TunnelTimeline] The TV screen is not ready for insertion.");
+      toast({ title: "The TV is not ready", description: "Please try inserting your memories again.", variant: "destructive" });
+      return;
+    }
+    const playSlideshow = () => {
+      setSlideshow({ id: `${item.id}-${++insertionSequence.current}`, title: `${item.year} ${item.month}`, photos });
+      setInsertingId(null);
+    };
+    if (reducedMotion) {
+      playSlideshow();
+      return;
+    }
+    const target = screen.getBoundingClientRect();
+    const sources = Array.from(deck.querySelectorAll<HTMLElement>("[data-photo-card]"));
+    const visibility = sources.map((source) => source.style.visibility);
+    const clones = sources.map((source) => {
+      const clone = document.createElement("figure");
+      clone.className = source.className;
+      source.childNodes.forEach((node) => clone.appendChild(node.cloneNode(true)));
+      clone.setAttribute("aria-hidden", "true");
+      clone.dataset.flyingMemory = "true";
+      const origin = source.getBoundingClientRect();
+      gsap.set(clone, {
+        position: "fixed", left: origin.left + origin.width / 2, top: origin.top + origin.height / 2,
+        width: source.offsetWidth, height: source.offsetHeight, margin: 0,
+        xPercent: -50, yPercent: -50, transformOrigin: "50% 50%", rotation: gsap.getProperty(source, "rotation"),
+        opacity: 0, zIndex: 1000, pointerEvents: "none",
+      });
+      document.body.appendChild(clone);
+      return clone;
+    });
+    const cleanup = () => {
+      clones.forEach((clone) => clone.remove());
+      sources.forEach((source, index) => { source.style.visibility = visibility[index]; });
+    };
+    setInsertingId(item.id);
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        cleanup();
+        flightRef.current = null;
+        playSlideshow();
+      },
+    });
+    flightRef.current = { timeline, cleanup };
+    clones.forEach((clone, index) => {
+      const origin = sources[index].getBoundingClientRect();
+      const targetX = target.left + target.width / 2;
+      const targetY = target.top + target.height / 2;
+      timeline
+        .set(sources[index], { visibility: "hidden" }, index * 0.22)
+        .set(clone, { opacity: 1 }, index * 0.22)
+        .to(clone, {
+          left: (origin.left + origin.width / 2 + targetX) / 2,
+          top: Math.min(origin.top, targetY) - 60,
+          rotation: index % 2 === 0 ? -18 : 18, scale: 0.85,
+          duration: 0.45, ease: "power2.out",
+        }, index * 0.22)
+        .to(clone, {
+          left: targetX, top: targetY, rotation: 0,
+          scale: Math.min(0.65, target.width / sources[index].offsetWidth * 0.55),
+          opacity: 0, duration: 0.5, ease: "power3.in",
+        }, index * 0.22 + 0.45);
+    });
+  };
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -288,7 +435,13 @@ export default function TunnelTimeline({
       } as CSSProperties}
     >
       <div className="journey-backdrop bg-[#130237]">
-        <JourneyVideoMontage posterUrl={imageUrl} posterAlt={imageAlt} reducedMotion={reducedMotion} />
+        <JourneyVideoMontage
+          posterUrl={imageUrl}
+          posterAlt={imageAlt}
+          reducedMotion={reducedMotion}
+          screenRef={tvScreenRef}
+          slideshow={slideshow}
+        />
         <img
           src="/memory-overlay.png"
           alt=""
@@ -326,7 +479,7 @@ export default function TunnelTimeline({
                         <p className="mb-2 mt-1 text-[10px] uppercase tracking-[0.2em]" style={{ color: activeColor }}>{item.month}</p>
                         <p className="max-w-[32ch] text-sm leading-snug sm:text-base" style={{ color: mutedTextColor }}>{item.content}</p>
                       </div>
-                      <PhotoDeck item={item} />
+                      <PhotoDeck item={item} insertingId={insertingId} onInsert={insertMemories} />
                     </div>
                   </article>
                 );
@@ -336,6 +489,9 @@ export default function TunnelTimeline({
         </div>
         {!reducedMotion && <p className="mt-4 px-[6vw] text-xs" style={{ color: mutedTextColor }}>Scroll to unfold the memories &rarr;</p>}
       </div>
+      <span className="sr-only" role="status" aria-live="polite">
+        {insertingId ? "Inserting memories into the TV." : slideshow ? `${slideshow.title} memories are playing on the TV.` : ""}
+      </span>
     </section>
   );
 }

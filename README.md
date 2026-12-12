@@ -23,12 +23,23 @@ scoped to the journey section, do not intercept scrolling or clicks, and move
 offscreen when the section ends. Milestone text has theme-aware translucent
 backing to remain readable over the artwork. Mobile and short-screen layouts
 keep their vertical timeline; reduced-motion users keep static photo decks.
+On mobile and short screens, the TV displays at full scale and event gaps use
+`clamp(10rem, 28svh, 18rem)` for more breathing room; desktop sizing is unchanged.
 Events float independently without connecting lines or dots, with wider
 spacing and eased scroll reveals. Scroll velocity adds a bounded tilt/drift
 that eases back to rest when scrolling stops. On mobile and short screens, the
 first event starts at 80% of the viewport height, leaving the TV visible first
 with the next chapter peeking up from the bottom. Reduced motion disables
 the reveals and velocity effects.
+
+Milestones with at least three photos show an **Insert** button on bundle hover
+or keyboard focus (always visible on touch devices). The timeline previews only
+the first three photos; insertion flies those cards into the TV one by one,
+then plays every photo from that milestone in a four-second looping slideshow.
+The reel has sepia film transport, sprocket holes, and the existing CRT/glitch
+effects. Timeline cards return after insertion so another bundle can be selected.
+The slideshow replaces the default videos; selecting a bundle again restarts it.
+Reduced motion inserts immediately and shows the first photo without autoplay.
 
 The TV plays native MP4/WebM videos from `src/assets/journey-videos/`,
 with no YouTube embeds, titles, avatars, captions, or player controls. Playback
