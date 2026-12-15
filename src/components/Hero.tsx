@@ -115,7 +115,7 @@ const Hero = () => {
             Transforming complex technologies into intuitive digital solutions.
           </h1>
           
-          <div className="opacity-0 animate-slide-up delay-300">
+          <div className="flex flex-wrap items-center gap-3 opacity-0 animate-slide-up delay-300">
             <Button 
               variant="outline" 
               size="lg" 
@@ -126,12 +126,19 @@ const Hero = () => {
                 Say Hi
               </Link>
             </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-full border-foreground/30 hover:bg-secondary/30 hover:text-foreground"
+              asChild
+            >
+              <Link to="/experiments">
+                Explore Mindverse
+              </Link>
+            </Button>
           </div>
           
-          {/* P.S. note with cheeky message */}
-          <div className="mt-8 text-sm text-muted-foreground italic flex items-center gap-2 opacity-0 animate-slide-up delay-400">
-            Touch me to read my mind <Code className="h-4 w-4 inline ml-1 animate-pulse text-primary" /> 
-          </div>
+          
         </div>
         
         {/* Image content - spans 2 columns on larger screens with sphere hover effect */}
@@ -161,7 +168,9 @@ const Hero = () => {
                     { src: '/beyond-case/xpertpool-ui.webp' },
                     { src: '/beyond-case/xpertpool-logo.webp' },
                     { src: '/beyond-case/gw-logo.webp' },
-                    { src: '/beyond-case/cinqsnipe.jpg' }
+                    { src: '/beyond-case/cinqsnipe.webp' },
+                    { src: '/beyond-case/ambigram.gif' },
+                    { src: '/beyond-case/low-poly.webp' }
                   ]}
                   speed={2.9}
                   boost={2.9}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
@@ -13,14 +13,26 @@ import {
 } from '@/components/ui/dialog';
 import { X } from 'lucide-react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { useIsMobile } from '@/hooks/use-mobile';
 
-const experiments = [
+type Experiment = {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  image: string;
+  video?: string;
+  link: string;
+  category: string;
+};
+
+const experiments: Experiment[] = [
   {
     id: 'qeleo-1',
     label: 'GLT PRFL',
     title: 'Qeleo AI ecosystem',
     description: 'Four connected AI products designed for experimentation, conversation, model discovery, and developer integration.',
-    image: '/qeleo-case-study/image1.png',
+    image: '/mind/travel.gif',
     link: '/project/qeleo',
     category: 'AI Product Design',
   },
@@ -29,7 +41,7 @@ const experiments = [
     label: 'CHT WKSP',
     title: 'Qeleo Chat',
     description: 'Keep different forms of AI interaction inside a familiar conversation workspace.',
-    image: '/qeleo-case-study/image2.png',
+    image: '/mind/sketch.gif',
     link: '/project/qeleo',
     category: 'AI Product Design',
   },
@@ -38,7 +50,7 @@ const experiments = [
     label: 'DEV HUB',
     title: 'Developer Hub',
     description: 'Give developers a clear starting point for understanding their workspace and operations.',
-    image: '/qeleo-case-study/image4.png',
+    image: '/mind/car.gif',
     link: '/project/qeleo',
     category: 'AI Product Design',
   },
@@ -47,7 +59,8 @@ const experiments = [
     label: 'API EXPL',
     title: 'API Explorer',
     description: 'Support different ways of exploring an API in the same workspace.',
-    image: '/qeleo-case-study/image6.png',
+    video: '/mind/volleyball.mp4',
+    image: "",
     link: '/project/qeleo',
     category: 'AI Product Design',
   },
@@ -56,7 +69,8 @@ const experiments = [
     label: 'IA STRCT',
     title: 'Information Architecture',
     description: 'Organize learning around the student\'s goal with a structured five-branch system.',
-    image: '/dg-case-study/information-architecture.png',
+    video: '/mind/logo-sketch.mp4',
+    image: '',
     link: '/project/dg-learning',
     category: 'EdTech · E-learning',
   },
@@ -65,7 +79,8 @@ const experiments = [
     label: 'USR JRNY',
     title: 'User Journey',
     description: 'Map the complete student learning path from discovery to completion.',
-    image: '/dg-case-study/user-journey.png',
+    video: '/mind/futsal.mp4',
+    image: '',
     link: '/project/dg-learning',
     category: 'EdTech · E-learning',
   },
@@ -74,7 +89,7 @@ const experiments = [
     label: 'PRS PING',
     title: 'Persona Research',
     description: 'Understanding the diverse learner types and their unique needs.',
-    image: '/dg-case-study/persona.png',
+    image: '/mind/food.gif',
     link: '/project/dg-learning',
     category: 'EdTech · E-learning',
   },
@@ -83,14 +98,201 @@ const experiments = [
     label: 'AGN PLAT',
     title: '7en.ai Platform',
     description: 'Multi-agent AI orchestration transformed into an intuitive control system.',
-    image: '/7en-case-study/banner.png',
+    video: '/mind/gym.mp4',
+    image: '',
+    link: '/project/7en',
+    category: 'AI UX · Agentic AI',
+  },
+  {
+    id: '7en-2',
+    label: 'AGN PLAT',
+    title: '7en.ai Platform',
+    description: 'Multi-agent AI orchestration transformed into an intuitive control system.',
+    video: '/mind/peace.mp4',
+    image: '',
+    link: '/project/7en',
+    category: 'AI UX · Agentic AI',
+  },
+  {
+    id: '7en-3',
+    label: 'AGN PLAT',
+    title: '7en.ai Platform',
+    description: 'Multi-agent AI orchestration transformed into an intuitive control system.',
+    video: '/mind/make-over.mp4',
+    image: '',
+    link: '/project/7en',
+    category: 'AI UX · Agentic AI',
+  },
+  {
+    id: '7en-4',
+    label: 'AGN PLAT',
+    title: '7en.ai Platform',
+    description: 'Multi-agent AI orchestration transformed into an intuitive control system.',
+    image: '/mind/quotes.gif',
+    link: '/project/7en',
+    category: 'AI UX · Agentic AI',
+  },
+   {
+    id: '7en-5',
+    label: 'AGN PLAT',
+    title: '7en.ai Platform',
+    description: 'Multi-agent AI orchestration transformed into an intuitive control system.',
+    video: '/mind/logo.mp4',
+    image: '',
     link: '/project/7en',
     category: 'AI UX · Agentic AI',
   },
 ];
 
+function FeedMedia({ experiment, active }: { experiment: Experiment; active: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const updatePlayback = () => {
+      if (!active || document.hidden) {
+        video.pause();
+        return;
+      }
+      video.play().catch((reason: unknown) => {
+        if (reason instanceof DOMException && reason.name === 'AbortError') return;
+        console.error('Could not play experiment video:', reason);
+        setError(true);
+      });
+    };
+    updatePlayback();
+    document.addEventListener('visibilitychange', updatePlayback);
+    return () => {
+      video.pause();
+      document.removeEventListener('visibilitychange', updatePlayback);
+    };
+  }, [active]);
+
+  return (
+    <>
+      {experiment.video ? (
+        <video
+          ref={videoRef}
+          src={experiment.video}
+          poster={experiment.image || undefined}
+          aria-label={experiment.title}
+          className="h-full w-full object-contain"
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onError={() => setError(true)}
+        />
+      ) : (
+        <img
+          src={experiment.image}
+          alt={experiment.title}
+          className="h-full w-full object-contain"
+          onError={() => setError(true)}
+        />
+      )}
+      {error && (
+        <p role="status" className="absolute inset-x-6 top-1/2 text-center text-sm text-white">
+          This media could not be played or loaded. Swipe to the next experiment.
+        </p>
+      )}
+    </>
+  );
+}
+
+function MobileExperimentFeed() {
+  const feedRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(experiments.length);
+  const [active, setActive] = useState(experiments.length);
+
+  useLayoutEffect(() => {
+    const feed = feedRef.current;
+    if (!feed) return;
+    let settleTimer: ReturnType<typeof setTimeout>;
+    const resize = () => {
+      feed.scrollTop = activeRef.current * feed.clientHeight;
+    };
+    const onScroll = () => {
+      const index = Math.round(feed.scrollTop / feed.clientHeight);
+      activeRef.current = index;
+      setActive(index);
+      clearTimeout(settleTimer);
+      // Recenter identical copies only after scrolling settles, keeping the DOM bounded.
+      settleTimer = setTimeout(() => {
+        const centered = experiments.length + index % experiments.length;
+        if (centered !== index) {
+          activeRef.current = centered;
+          setActive(centered);
+          feed.scrollTop = centered * feed.clientHeight;
+        }
+      }, 160);
+    };
+    resize();
+    feed.addEventListener('scroll', onScroll, { passive: true });
+    const observer = new ResizeObserver(resize);
+    observer.observe(feed);
+    return () => {
+      clearTimeout(settleTimer);
+      observer.disconnect();
+      feed.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return (
+    <div className="relative bg-black text-white">
+      <div
+        ref={feedRef}
+        role="region"
+        aria-label="Experiments feed"
+        tabIndex={0}
+        className="h-[100dvh] overflow-y-auto overscroll-y-contain snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        onKeyDown={(event) => {
+          if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key)) return;
+          event.preventDefault();
+          const direction = ['ArrowDown', 'PageDown'].includes(event.key) ? 1 : -1;
+          const feed = event.currentTarget;
+          feed.scrollTo({
+            top: (activeRef.current + direction) * feed.clientHeight,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          });
+        }}
+      >
+        {Array.from({ length: experiments.length * 3 }, (_, index) => {
+          const experiment = experiments[index % experiments.length];
+          return (
+            <article
+              key={`${index}-${experiment.id}`}
+              aria-label={experiment.title}
+              aria-hidden={index !== active}
+              className="relative h-full w-full snap-start snap-always overflow-hidden"
+            >
+              {Math.abs(index - active) <= 1 && (
+                <FeedMedia experiment={experiment} active={index === active} />
+              )}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/30" />
+              <div className="absolute inset-x-0 bottom-0 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8">
+                <p className="mb-3 text-xs uppercase tracking-widest text-white/70">{experiment.category}</p>
+                <h2 className="font-playfair text-3xl leading-tight">{experiment.title}</h2>
+                <p className="mt-3 max-w-lg text-sm leading-6 text-white/90">{experiment.description}</p>
+                <p className="mt-6 text-xs text-white/60">Swipe up to explore more</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-center justify-between gap-4 text-xs text-white/80">
+        <h1 className="font-mono">Welcome to my mindverse.</h1>
+        <span>{active % experiments.length + 1} / {experiments.length}</span>
+      </div>
+    </div>
+  );
+}
+
 function CardDeck() {
-  const [selectedExperiment, setSelectedExperiment] = useState<typeof experiments[0] | null>(null);
+  const isMobile = useIsMobile();
+  const [selectedExperiment, setSelectedExperiment] = useState<Experiment | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const closePreview = () => {
@@ -99,6 +301,7 @@ function CardDeck() {
 
   const tiles = experiments.map(exp => ({
     src: exp.image,
+    video: exp.video,
     experiment: exp
   }));
 
@@ -107,35 +310,38 @@ function CardDeck() {
       <NavBarDemo />
 
       <main className="relative">
-        {/* Closing Tiles Section with Experiments - clickable tiles open modal */}
-        <ClosingTiles
-          title="Design in my Mind"
-          ctaLabel=""
-          ctaSub=""
-          speed={1.3}
-          boost={2.5}
-          rows={13}
-          fov={52}
-          fill={1}
-          background=""
-          height="100vh"
-          avatar={
-            <div className="w-full h-full rounded-full overflow-hidden border border-white/20">
-              <img 
-                src="/lovable-uploads/pujan.png" 
-                alt="Pujan Adhikary" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-          }
-          tiles={tiles}
-          onTileClick={(experiment) => {
-            if (experiment) {
-              setSelectedExperiment(experiment);
-              setPreviewOpen(true);
+        {isMobile ? <MobileExperimentFeed /> : (
+          <ClosingTiles
+            title="Welcome to my mindverse."
+            ctaLabel=""
+            ctaSub=""
+            speed={1.3}
+            boost={2.5}
+            rows={13}
+            fov={52}
+            fill={1}
+            shuffleTiles
+            smoothDrag
+            background=""
+            height="100vh"
+            avatar={
+              <div className="w-full h-full rounded-full overflow-hidden border border-white/20">
+                <img
+                  src="/lovable-uploads/pujan.png"
+                  alt="Pujan Adhikary"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             }
-          }}
-        />
+            tiles={tiles}
+            onTileClick={(experiment) => {
+              if (experiment) {
+                setSelectedExperiment(experiment);
+                setPreviewOpen(true);
+              }
+            }}
+          />
+        )}
       </main>
 
       {/* Modal Preview */}
@@ -170,12 +376,25 @@ function CardDeck() {
                     transition={{ duration: 0.3 }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="max-h-[60vh] overflow-hidden bg-secondary/50">
-                      <img
-                        src={selectedExperiment.image}
-                        alt={selectedExperiment.title}
-                        className="w-full h-full object-contain"
-                      />
+                    <div className="h-[548px] max-h-[50vh] overflow-hidden bg-secondary/50">
+                      {selectedExperiment.video ? (
+                        <video
+                          src={selectedExperiment.video}
+                          poster={selectedExperiment.image || undefined}
+                          aria-label={selectedExperiment.title}
+                          className="w-full h-full object-contain"
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                        />
+                      ) : (
+                        <img
+                          src={selectedExperiment.image}
+                          alt={selectedExperiment.title}
+                          className="w-full h-full object-contain"
+                        />
+                      )}
                     </div>
 
                     <div className="p-6 md:p-8 overflow-y-auto max-h-[30vh]">
@@ -210,7 +429,7 @@ function CardDeck() {
         </DialogPrimitive.Portal>
       </Dialog>
 
-      <Footer />
+      {!isMobile && <Footer />}
     </div>
   );
 }

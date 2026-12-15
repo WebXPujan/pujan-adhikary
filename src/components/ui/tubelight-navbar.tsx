@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useId, useState } from "react"
 import { motion } from "framer-motion"
 import { Link, useLocation } from "react-router-dom"
 import { LucideIcon } from "lucide-react"
@@ -19,6 +19,7 @@ interface NavBarProps {
 
 export function NavBar({ items, className }: NavBarProps) {
   const location = useLocation()
+  const filterId = useId()
   const [activeTab, setActiveTab] = useState("")
   const [isMobile, setIsMobile] = useState(false)
 
@@ -55,7 +56,21 @@ export function NavBar({ items, className }: NavBarProps) {
         className,
       )}
     >
-      <div className="flex items-center justify-center gap-1 md:gap-3 bg-background/90 border border-border backdrop-blur-lg py-3 px-3 md:px-5 rounded-full shadow-lg">
+      <svg className="absolute h-0 w-0" aria-hidden="true" focusable="false">
+        <filter id={filterId} x="-20%" y="-50%" width="140%" height="200%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.035" numOctaves="2" seed="8" result="ripples" />
+          <feDisplacementMap in="SourceGraphic" in2="ripples" scale="24" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <div className="liquid-nav relative flex items-center justify-center gap-1 md:gap-3 py-3 px-3 md:px-5 rounded-full">
+        <div
+          aria-hidden="true"
+          className="liquid-nav__glass"
+          style={{
+            backdropFilter: `blur(10px) url("#${filterId}")`,
+            WebkitBackdropFilter: `blur(10px) url("#${filterId}")`,
+          }}
+        />
         {/* Navigation items */}
         {items.map((item) => {
           const Icon = item.icon

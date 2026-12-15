@@ -10,7 +10,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-export type ClosingTile = { src: string; title?: string; tag?: string; experiment?: any };
+export type ClosingTile = { src: string; video?: string; title?: string; tag?: string; experiment?: any };
 
 export type ClosingTilesProps = {
   title?: string;
@@ -32,6 +32,10 @@ export type ClosingTilesProps = {
   fov?: number;
   /** How much of each cell a tile fills (0.4 to 0.9). */
   fill?: number;
+  /** Mix tile order independently in each row. */
+  shuffleTiles?: boolean;
+  /** Smooth the sphere's response to pointer movement. */
+  smoothDrag?: boolean;
   /** Scene background. */
   background?: string;
   /** Section height, any CSS length. */
@@ -42,53 +46,7 @@ export type ClosingTilesProps = {
 // Work tiles: floo.design shots. Add `title` and `tag` to show a caption when a tile is opened.
 export const CLOSING_TILES: ClosingTile[] = [
   { src: "https://cdn.21st.dev/assets/mirror/30/30553e75bffdba3e04bfddae9195bf5b5854ada404db645a8441e651c9955c0f.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/6d/6df651c6b211688ff468f22e38dc8dac70f20e606eb2dea5a2bdd220f28294ec.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/10/10c6ef76f217e0c8a6ec6ec5c3787d83d111102c455ac53b4e7d28b60a9f9d9e.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/73/73b819883cd9b0142f0aae74d5674c454c326a712212750f94907352a48c919b.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/15/156103c4b4927419a20ff6ddad3c025124069561703dab6602947ad2df2eb3e9.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/c0/c02c7671bf257262842d646c8182f6848597ed8edab7b9eeaff6197e3f678451.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/8c/8c24b116e147bf44da1377cf4972668ee0f328614d27b58b01306003f16bb0a5.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/5d/5d8f20d041686bfc44ab0740ede7f53b76918877415d4b4a0a135a1a0b61ce33.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/23/231a111196714299dba063c36baffc7e22094dd00a0d6c8ad38c177be38a8a8d.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/b6/b624398db0320209a173bf69a22c3d9a85d25bddd7f33861058c7861c8f34627.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/76/769a53fb87805fae5d32e6fd5beb6362863b3a48f3f3cec5d83ed4a3cf665a11.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/d9/d9602c490cd42b482a399aca330053cf9fb460cf0048a16aef0130700653980a.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/fb/fb6d5f4783bc0c7140e5e69f37b7a49d7059c13485c5e62c4a88f37c7d35c540.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/4e/4e2b8ed1b9132af7254537bf9071e438854690f185fe0b4efc185976d2db30d1.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/0e/0e66f104407f3a3ec8e11dc9bf7b9d7601f849729c5f594aaab3d7828fd637a7.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/3e/3e3ecc530575270cc9c37e386f32637c919f46a118ef1344e33525069610cb77.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/6b/6bd9fd4a575ded478c1e3efb9b3736b7a62ea32ad14745e1a2eb51dacf7ce177.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/21/21db85691875b2494813e6278ce00c0751ccd6dbba6e52170eb9ab9f97d20259.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/42/4230e97fdc18603f68ab50fcda0c4d5714c78d9f7201b67020af5804b1a3d109.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/9f/9f16dbe69fb4a83c9f0c69c3d2157ecfe94119774b86e327292be98780cbfb48.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/b7/b7ef1c0d8d0f198f4d80e7f6e023a0a1187e9c357c93e5947e222269cec43e16.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/21/21294639a93e1d813dde02d090615d3b1afd1cc6156ba74712899f7def8155e2.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/05/059897033f9a3b8d0cf00df29372569c7afdb4e85671ec0fa3759f983b3776d2.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/7d/7d3d4d8c8bc67d61483842a6a5f460aca5b6548f5f9d301e791765afe0b08040.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/46/46dd33283e8298467d1477643338f0bc360245c7a9c9d49c7cd2ef7cca46b596.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/0b/0bab0196a600723399f134342e4595c34ef0dd61f0ceb3d914b4aaaa94256c5f.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/a8/a857f5a44201aff6d16fb4cba72135f3b8c2308200f0cd7901f72037014834a2.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/3b/3b33d35bd23402116f62bc048adddc1c9b1d9a1f9350cb2dc1c5e937c6f5fea6.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/41/41be714c6e30d51b15b10db6b8e431a0984280ad8b45f930b590dea2c29e07c4.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/a6/a62852251e0cc2ca3345356ac09f7f4e82924238b470c48b910f4356a8efacbc.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/d1/d12cefd4bd70c0bac986fce02478bd51f8abf9f92851c7a60c10cb05971619b8.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/f8/f8bb98726d45424ce6fa70ae34938b362096b942fe1b8c574f3a834f1fdc641a.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/82/8225d2858503b78ecc1e93f93b051d7833df25ca782857848a6f520859aff8b1.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/c1/c1d8f1f5c9d3fbf3dacf72b6ddeb38a76df1b5a42df2e3db693d362991c4419f.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/0c/0c2077904a4d3d3c176f1acca11aab93fb9f2ce68ab3dd8a6862a94ad2721d53.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/7c/7c46a6c3b661da0934a570c5b25be88aa927cc901c010e7504de62c7529a4bb0.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/b8/b895ba01a09cda7c971352e7801b2c5c995db370233b9e2e46aa993dc46805b9.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/47/4724dfcdd32e281282c212021671dd06fbf15a02c44dcbd87045d5a02188e4ca.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/c9/c9cd6b8457155c320c11c252a6a617ec37bc83a3b0e4bd8916220c58a250edc9.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/f6/f6a77ab7281322e5ef8068c8f0a0d48c8aea42b0252e5eb54d10f0d18b8324d9.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/61/613eaae9120b1383d2876de68ada447c81829241676707f0fc4a9db849ba547d.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/7e/7e841bf1a3531b5a353425f520797f486c5163a9b132c0fcf2bfbca7be186506.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/4e/4e683c71edac18da3dcc38c8b22804438730296b97a3aba7751d5e6587ca26d6.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/6b/6b290d17a45ed34de727327e4f1e824e2c26ccdf3799ea125d362ef2be802b9b.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/93/9350dc3900295c43cef226f9b23e3ee509ad5090f3157f2c19a453d989bbd619.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/f8/f8754da606a7e1aa05271ad317409b06a547de4ca192cc577d46e5cc430c2ce4.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/91/919df7f8ff7eb41f305935a30dbca40c15ee866d1ebf874a971c42c3bff7a000.webp" },
-  { src: "https://cdn.21st.dev/assets/mirror/59/59ba9985d6d965f51f5f7df26bb2d0bfaa108e5da924d085cf89615d9f81827e.webp" },
+  { src: "https://cdn.21st.dev/assets/mirror/6d/6df651c6b211688ff468f22e38dc8dac70f20e606eb2dea5a2bdd220f28294ec.webp" }
 ];
 
 const RAD = Math.PI / 180;
@@ -103,7 +61,7 @@ type Rect = { x0: number; y0: number; x1: number; y1: number };
 type Layout = { F: number; w: number; h: number; W: number; H: number; safe: Rect; lat: number[]; lon: number[]; img: number[] };
 
 // Same grid as the original: a chessboard of cells on a sphere around the camera.
-function layout(W: number, H: number, safe: Rect, rows: number, fov: number, fill: number, nImg: number): Layout {
+function layout(W: number, H: number, safe: Rect, rows: number, fov: number, fill: number, nImg: number, shuffleTiles: boolean): Layout {
   const F = Math.max(W, H * 1.2, 560) / 2 / Math.tan(clamp(25, fov, 65) * RAD);
   const span = 2 * Math.atan(Math.sqrt(W * H) / 2 / F);
   const l = clamp(0.7, Math.sqrt(W * H) / 1138, 1);
@@ -125,12 +83,20 @@ function layout(W: number, H: number, safe: Rect, rows: number, fov: number, fil
   const lat: number[] = [];
   const lon: number[] = [];
   const img: number[] = [];
-  for (let V = -I; V <= I; V++)
+  for (let V = -I; V <= I; V++) {
+    const order = shuffleTiles ? Array.from({ length: nImg }, (_, index) => index) : [];
+    let seed = Math.imul(V + I + 1, 2654435761) >>> 0;
+    for (let index = order.length - 1; index > 0; index--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const other = Math.floor((seed / 4294967296) * (index + 1));
+      [order[index], order[other]] = [order[other], order[index]];
+    }
     for (let L = V & 1; L < D; L += 2) {
       lat.push(V * m);
       lon.push(L * j);
-      img.push((((L >> 1) + (V + I) * 5) % nImg + nImg) % nImg);
+      img.push(shuffleTiles ? order[(L >> 1) % nImg] : (((L >> 1) + (V + I) * 5) % nImg + nImg) % nImg);
     }
+  }
   return { F, w, h, W, H, safe, lat, lon, img };
 }
 
@@ -265,7 +231,7 @@ transition:background-color .28s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-b
 @property --a{syntax:"<color>";inherits:true;initial-value:#fff}
 @property --b{syntax:"<color>";inherits:true;initial-value:#f3f4f7}
 .ct-tile{position:absolute;overflow:hidden;border-radius:6px;background:#111;backface-visibility:hidden;will-change:transform,opacity}
-.ct-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.ct-tile img,.ct-tile video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 @keyframes ct-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 `;
 
@@ -283,6 +249,8 @@ export function ClosingTiles({
   rows = 10,
   fov = 47,
   fill = 0.9,
+  shuffleTiles = false,
+  smoothDrag = false,
   background = "#050505",
   height = "100svh",
   className = "",
@@ -312,14 +280,14 @@ export function ClosingTiles({
       const cy = r.top + r.height / 2;
       const mg = r.width < 768 ? 32 / 3 : 16;
       const safe = { x0: c.left - cx - mg, y0: c.top - cy - mg, x1: c.right - cx + mg, y1: c.bottom - cy + mg };
-      setLay(layout(r.width, r.height, safe, rows, fov, fill, tiles.length));
+      setLay(layout(r.width, r.height, safe, rows, fov, fill, tiles.length, shuffleTiles));
     };
     run();
     const ro = new ResizeObserver(run);
     ro.observe(root);
     ro.observe(copy);
     return () => ro.disconnect();
-  }, [rows, fov, fill, tiles.length]);
+  }, [rows, fov, fill, tiles.length, shuffleTiles]);
 
   // Turn the sphere: autoplay spin, drag with inertia, boost while the button is hovered.
   useEffect(() => {
@@ -328,24 +296,27 @@ export function ClosingTiles({
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let t = 0;
     let drag = 0;
+    let targetDrag = 0;
     let vel = 0;
-    let push = 0;
     let rate = reduce ? 1 : live.current.boost;
     let last = performance.now();
     let raf = 0;
-    let down: { x: number; id: number; moved: boolean } | null = null;
+    let down: { x: number; id: number; moved: boolean; lastMove: number; velocity: number } | null = null;
 
     const frame = (now: number) => {
       const dt = Math.min(0.034, (now - last) / 1000);
       last = now;
       const target = live.current.hot ? live.current.boost : 1;
       rate += (target - rate) * (1 - Math.exp(-dt / (target > rate ? 0.23 : 1.17)));
-      if (!reduce && live.current.focus < 0) t += dt * live.current.speed * rate;
+      if (!reduce && !down && live.current.focus < 0) t += dt * live.current.speed * rate;
       if (!down) {
-        vel = reduce ? 0 : (vel + push) * 0.972;
-        push *= 0.965;
-        drag += vel * dt * 60;
+        const decay = Math.exp(-5 * dt);
+        targetDrag += vel * (1 - decay) / 5;
+        vel *= decay;
       }
+      drag = smoothDrag && !reduce
+        ? drag + (targetDrag - drag) * (1 - Math.exp(-dt / 0.04))
+        : targetDrag;
       for (let i = 0; i < lay.lat.length; i++) {
         const el = tileEls.current[i];
         if (!el) continue;
@@ -355,10 +326,23 @@ export function ClosingTiles({
         const lat = lay.lat[i];
         const wsh = Math.abs(lon) > 1.45 ? 1 : wash(lay, lat, lon);
         if (wsh >= 0.995) {
-          if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
+          if (el.style.visibility !== "hidden") {
+            el.style.visibility = "hidden";
+            el.querySelector("video")?.pause();
+          }
           continue;
         }
-        el.style.visibility = "visible";
+        if (el.style.visibility === "hidden") {
+          el.style.visibility = "visible";
+          const video = el.querySelector("video");
+          if (video) {
+            video.play().catch((error: unknown) => {
+              if (!(error instanceof DOMException && error.name === "AbortError")) {
+                console.error("Could not play sphere tile video:", error);
+              }
+            });
+          }
+        }
         el.style.opacity = (1 - wsh).toFixed(3);
         el.style.pointerEvents = wsh > 0.6 ? "none" : "auto";
         el.style.transform = `translateZ(${lay.F}px) rotateY(${-lon}rad) rotateX(${-lat}rad) translateZ(${-lay.F}px)`;
@@ -369,8 +353,8 @@ export function ClosingTiles({
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      down = { x: e.clientX, id: e.pointerId, moved: false };
-      vel = push = 0;
+      down = { x: e.clientX, id: e.pointerId, moved: false, lastMove: e.timeStamp, velocity: 0 };
+      vel = 0;
     };
     const onMove = (e: PointerEvent) => {
       if (!down || e.pointerId !== down.id) return;
@@ -381,13 +365,18 @@ export function ClosingTiles({
         field.setPointerCapture(e.pointerId);
         field.style.cursor = "grabbing";
       }
+      const elapsed = Math.max((e.timeStamp - down.lastMove) / 1000, 1 / 120);
+      down.velocity = clamp(-2.5, (dx / lay.F) / elapsed, 2.5);
       down.x = e.clientX;
-      drag += dx / lay.F;
-      push += ((dx / lay.F) * 0.24 - push) * 0.36;
+      down.lastMove = e.timeStamp;
+      targetDrag += dx / lay.F;
     };
     const onUp = (e: PointerEvent) => {
       if (!down || e.pointerId !== down.id) return;
       const moved = down.moved;
+      vel = !reduce && moved && e.type === "pointerup" && e.timeStamp - down.lastMove < 100
+        ? down.velocity
+        : 0;
       down = null;
       field.style.cursor = "";
       if (field.hasPointerCapture(e.pointerId)) field.releasePointerCapture(e.pointerId);
@@ -412,7 +401,7 @@ export function ClosingTiles({
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [lay]);
+  }, [lay, smoothDrag]);
 
   useEffect(() => {
     if (focus < 0) return;
@@ -559,7 +548,11 @@ export function ClosingTiles({
                 onClick={() => onTileClick?.(tile.experiment)}
                 style={{ width: lay.w, height: lay.h, left: -lay.w / 2, top: -lay.h / 2, visibility: "hidden", cursor: "pointer" }}
               >
-                <img src={tile.src} alt="" draggable={false} decoding="async" />
+                {tile.video ? (
+                  <video src={tile.video} poster={tile.src || undefined} preload="none" muted loop playsInline />
+                ) : (
+                  <img src={tile.src} alt="" draggable={false} decoding="async" />
+                )}
               </div>
             );
           })}
@@ -573,12 +566,23 @@ export function ClosingTiles({
           role="dialog"
           aria-label={focused.title || "Work preview"}
         >
-          <img
-            src={focused.src}
-            alt={focused.title || ""}
-            className="w-[min(720px,86vw)] rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)]"
-            style={{ animation: "ct-in .42s cubic-bezier(.22,1,.36,1) both" }}
-          />
+          {focused.video ? (
+            <video
+              src={focused.video}
+              poster={focused.src || undefined}
+              aria-label={focused.title || "Work preview"}
+              className="w-[min(720px,86vw)] rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)]"
+              style={{ animation: "ct-in .42s cubic-bezier(.22,1,.36,1) both" }}
+              autoPlay muted loop playsInline
+            />
+          ) : (
+            <img
+              src={focused.src}
+              alt={focused.title || ""}
+              className="w-[min(720px,86vw)] rounded-xl shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)]"
+              style={{ animation: "ct-in .42s cubic-bezier(.22,1,.36,1) both" }}
+            />
+          )}
           {(focused.title || focused.tag) && (
             <div className="text-center" style={{ animation: "ct-in .42s cubic-bezier(.22,1,.36,1) .06s both" }}>
               {focused.title && <div className="text-[15px] font-medium text-white">{focused.title}</div>}

@@ -1,5 +1,15 @@
 # Welcome to your Lovable project
 
+## Experiments on mobile
+
+Below 768px, `/experiments` uses a full-height, vertically snapping feed instead
+of the desktop sphere. Images, GIFs, and videos share the existing experiments
+array in `src/pages/Experiments.tsx`, with title and description overlays.
+Swipe vertically (or use arrow/Page Up/Page Down keys while the feed is focused)
+to browse endlessly in either direction. Only nearby media is mounted, and only
+the current video plays, muted and looping. Videos pause when the tab is hidden.
+The desktop sphere and its modal remain unchanged.
+
 ## About page theme
 
 The About route always uses dark mode and hides the theme toggle. It does not
