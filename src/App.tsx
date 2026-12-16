@@ -10,7 +10,6 @@ import Index from "./pages/Index";
 import Projects from "./pages/Projects";
 import Experiments from "./pages/Experiments";
 import ProjectDetail from "./pages/ProjectDetail";
-import Contact from "./pages/Contact";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import Blog from "./pages/Blog";
@@ -74,7 +73,6 @@ function App() {
             <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
             <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
             <Route path="/project/:id" element={<PageTransition fadeOnly><ProjectDetail /></PageTransition>} />
-            <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
             <Route path="/portfolio" element={<Navigate to="/projects" />} />
             <Route path="/experience" element={<Navigate to="/#experience" />} />

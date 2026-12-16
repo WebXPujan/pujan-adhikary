@@ -273,18 +273,14 @@ function MobileExperimentFeed() {
               )}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/30" />
               <div className="absolute inset-x-0 bottom-0 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8">
-                <p className="mb-3 text-xs uppercase tracking-widest text-white/70">{experiment.category}</p>
-                <h2 className="font-playfair text-3xl leading-tight">{experiment.title}</h2>
-                <p className="mt-3 max-w-lg text-sm leading-6 text-white/90">{experiment.description}</p>
+                <p className="mb-3 text-[10px] uppercase tracking-widest text-white/70">My mindverse</p>
+                <h2 className="font-playfair text-l leading-tight">{experiment.title}</h2>
+                <p className="mt-3 max-w-lg text-sm leading-2 text-white/90">{experiment.description}</p>
                 <p className="mt-6 text-xs text-white/60">Swipe up to explore more</p>
               </div>
             </article>
           );
         })}
-      </div>
-      <div className="pointer-events-none absolute inset-x-6 top-28 flex items-center justify-between gap-4 text-xs text-white/80">
-        <h1 className="font-mono">Welcome to my mindverse.</h1>
-        <span>{active % experiments.length + 1} / {experiments.length}</span>
       </div>
     </div>
   );

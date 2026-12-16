@@ -1,19 +1,9 @@
 import React, { useEffect } from 'react';
 import Hero from '@/components/Hero';
-import Experience from '@/components/Experience';
 import Portfolio from '@/components/Portfolio';
 import Skills from '@/components/Skills';
 import ValuePropositions from '@/components/ValuePropositions';
-import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
-import Features from '@/components/Features';
-import { ArrowRightIcon, Users, Award, MessageSquare, BookOpen, Globe, Brain } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { cn } from '@/lib/utils';
-import ProfessionalJourney from '@/components/ProfessionalJourney';
-import AchievementsMetrics from '@/components/AchievementsMetrics';
-import Testimonials from '@/components/Testimonials';
-import LanguageSkills from '@/components/LanguageSkills';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import SelectedWork from '@/components/SelectedWork';
 
@@ -50,9 +40,6 @@ const Index = () => {
       
       {/* Hero Section */}
       <Hero />
-      
-      
-      
       
       <SelectedWork />
       

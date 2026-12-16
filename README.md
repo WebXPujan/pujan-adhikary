@@ -1,5 +1,18 @@
 # Welcome to your Lovable project
 
+## 404 page
+
+Unknown routes show two draggable, autoplaying ArcGallery strips with artwork
+from `public/mind/` and `public/beyond-case/`. The strips move in opposite
+directions and have separate pause controls; reduced motion stops autoplay.
+
+## Hero gallery media
+
+The `galleryItems` array in `src/components/Hero.tsx` accepts image URLs and
+`.mp4` URLs in the `image` field. MP4s play muted and loop while the gallery is
+visible; the video button pauses or resumes them. Reduced motion keeps videos
+still. With WebGL unavailable, videos use native controls.
+
 ## Experiments on mobile
 
 Below 768px, `/experiments` uses a full-height, vertically snapping feed instead

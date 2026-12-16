@@ -1,12 +1,20 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { ArrowDownIcon, Code } from 'lucide-react';
+import { ArrowDownIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
-import { Button } from './ui/button';
-import { ClosingTiles } from './ui/closing-tiles-sphere';
+import { ArcGallery, type ArcItem } from './ui/arc-gallery';
+
+const galleryItems: ArcItem[] = [
+  { image: '/mind/car.gif', title: 'Travel', href: '/experiments' },
+  { image: '/mind/food.gif', title: 'Food', href: '/experiments' },
+  { image: '/mind/logo-sketch.mp4', title: 'Sketch', href: '/experiments' },
+  { image: '/mind/travel.gif', title: 'Explore', href: '/experiments' },
+  { image: '/mind/peace.mp4', title: 'Peace', href: '/experiments' },
+  { image: '/mind/gym.mp4', title: 'Gym', href: '/experiments' },
+  { image: '/mind/futsal.mp4', title: 'Futsal', href: '/experiments' },
+];
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -79,7 +87,7 @@ const Hero = () => {
   return (
     <div 
       ref={heroRef}
-      className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-24"
+      className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-24 pb-20 md:pb-0"
     >
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-background to-background/95 pointer-events-none" />
@@ -97,11 +105,11 @@ const Hero = () => {
       </div>
       
       {/* Hero content with two-column layout on larger screens */}
-      <div className="max-w-screen-xl w-full mx-auto grid md:grid-cols-5 gap-12 items-center z-10">
+      <div className="max-w-screen-xl w-full mx-auto grid md:grid-cols-5 gap-12 items-center z-10 pointer-events-none">
         {/* Text content - spans 3 columns on larger screens */}
         <div 
           ref={textRef}
-          className="md:col-span-3 transform"
+          className="md:col-span-3 transform pointer-events-auto"
         >
           {/* Updated hero text with typewriter effect in a single pill */}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
@@ -116,73 +124,23 @@ const Hero = () => {
           </h1>
           
           <div className="flex flex-wrap items-center gap-3 opacity-0 animate-slide-up delay-300">
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="rounded-full border-foreground/30 hover:bg-secondary/30 hover:text-foreground"
-              asChild
-            >
-              <Link to="/contact">
-                Say Hi
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full border-foreground/30 hover:bg-secondary/30 hover:text-foreground"
-              asChild
-            >
-              <Link to="/experiments">
-                Explore Mindverse
-              </Link>
-            </Button>
+            <p>Designing AI products for everyday life, with <br /> 
+            <Link to="/project/qeleo" className='inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary'>Qeleo</Link> and <Link to="/project/7en" className='inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary'>7en</Link> shaping my journey.
+            </p>
           </div>
           
           
         </div>
         
-        {/* Image content - spans 2 columns on larger screens with sphere hover effect */}
+        {/* Portrait */}
         <motion.div 
           ref={imageRef}
-          className="md:col-span-2 relative hidden md:flex items-center justify-center cursor-pointer"
+          className="md:col-span-2 relative hidden md:flex items-center justify-center cursor-pointer pointer-events-auto"
           onClick={handleImageClick}
           onHoverStart={() => setIsHovered(true)}
           onHoverEnd={() => setIsHovered(false)}
         >
           <div className="relative w-full h-96 flex items-center justify-center">
-            {/* Revolving tiles sphere effect container - positioned around the image */}
-            <motion.div
-              className="absolute inset-0 w-full h-full z-0 flex items-center justify-center overflow-visible"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isHovered ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-              transition={{ duration: 0.5 }}
-              style={{ pointerEvents: isHovered ? 'auto' : 'none' }}
-            >
-              <div className="w-full h-full relative" style={{ transform: 'scale(1.2) translateY(-250px)' }}>
-                <ClosingTiles
-                  title=""
-                  ctaLabel=""
-                  ctaSub=""
-                  href="/experiments"
-                  tiles={[
-                    { src: '/beyond-case/xpertpool-ui.webp' },
-                    { src: '/beyond-case/xpertpool-logo.webp' },
-                    { src: '/beyond-case/gw-logo.webp' },
-                    { src: '/beyond-case/cinqsnipe.webp' },
-                    { src: '/beyond-case/ambigram.gif' },
-                    { src: '/beyond-case/low-poly.webp' }
-                  ]}
-                  speed={2.9}
-                  boost={2.9}
-                  rows={15}
-                  fov={36}
-                  fill={0.7}
-                  background="transparent"
-                  height="100%"
-                />
-              </div>
-            </motion.div>
-
             {/* Hero image - positioned on top */}
             <div className="relative z-10 w-full h-full max-w-sm flex items-center justify-center">
               <div className="relative w-full aspect-[3/4] overflow-hidden rounded-2xl">
@@ -195,11 +153,17 @@ const Hero = () => {
                     className="w-full h-full object-cover"
                   />
                 </div>
+
               </div>
             </div>
           </div>
         </motion.div>
       </div>
+
+      <ArcGallery
+        items={galleryItems}
+        className="relative w-full h-80 mt-8 md:absolute md:inset-y-0 md:right-0 md:w-[70%] md:h-full md:mt-0"
+      />
       
       {/* Scroll indicator */}
       <motion.div 

@@ -13,8 +13,7 @@ export function NavBarDemo() {
     { name: 'Home', url: '/', icon: Home },
     { name: 'About', url: '/about', icon: User },
     { name: 'Projects', url: '/projects', icon: Briefcase },
-    { name: 'Blog', url: '/blog', icon: BookOpen },
-    { name: 'Contact', url: '/contact', icon: FileText }
+    { name: 'Blog', url: '/blog', icon: BookOpen }
   ]
 
   useEffect(() => {
