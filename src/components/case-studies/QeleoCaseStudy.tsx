@@ -357,15 +357,7 @@ export default function QeleoCaseStudy() {
               onInspect={setSelectedScreen}
             />
 
-            <nav aria-label="Case study sections" className="mb-12 flex flex-wrap items-center gap-2 py-4 text-sm">
-              <span className="mr-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Jump to</span>
-              <a href="#background" className="rounded-full border border-border px-4 py-2 transition-colors hover:bg-secondary">Background</a>
-              <a href="#prompt-ide" className="rounded-full border border-border px-4 py-2 transition-colors hover:bg-secondary">Products</a>
-              <a href="#design-system" className="rounded-full border border-border px-4 py-2 transition-colors hover:bg-secondary">Design system</a>
-              <a href="#outcomes" className="rounded-full border border-border px-4 py-2 transition-colors hover:bg-secondary">Outcomes</a>
-            </nav>
-
-          <StorySection number="00" label="Background" title="Creating a connected AI ecosystem">
+          <StorySection label="Background" title="Creating a connected AI ecosystem">
             <p>
               Qeleo connects AI experimentation, interaction, model discovery, and developer integration. As the sole designer, I led design across all four products, from research and information architecture to prototyping, visual design, and developer handoff.
             </p>
@@ -380,7 +372,7 @@ export default function QeleoCaseStudy() {
             </p>
           </StorySection>
 
-          <StorySection number="01" label="Prompt IDE" title="A structured workspace for prompt development">
+          <StorySection label="Prompt IDE" title="A structured workspace for prompt development">
             <p>
               Prompt IDE supports prompt configuration, experimentation, and output inspection in one consistent workflow. I placed configuration and output side by side so users could iterate without switching screens.
             </p>
@@ -393,7 +385,7 @@ export default function QeleoCaseStudy() {
             <ScreenshotFrame screen={screens.prompt} onInspect={setSelectedScreen} />
           </StorySection>
 
-          <StorySection number="02" label="Qeleo Chat" title="Multimodal AI in a familiar conversational flow">
+          <StorySection label="Qeleo Chat" title="Multimodal AI in a familiar conversational flow">
             <p>
               Qeleo Chat brings text, speech-to-text, image generation, code, and audio files into a conversational workspace with model access, chat history, a prompt composer, and response feedback.
             </p>
@@ -407,7 +399,7 @@ export default function QeleoCaseStudy() {
             />
           </StorySection>
 
-          <StorySection number="03" label="Developer Hub" title="Simplifying the developer experience">
+          <StorySection label="Developer Hub" title="Simplifying the developer experience">
             <p>
               I worked with product managers and engineers to organize monitoring, troubleshooting, API testing, and documentation into four functional areas.
             </p>
@@ -424,7 +416,7 @@ export default function QeleoCaseStudy() {
             />
           </StorySection>
 
-          <StorySection number="04" label="Qeleo Cloud" title="Connecting model discovery with the wider ecosystem">
+          <StorySection label="Qeleo Cloud" title="Connecting model discovery with the wider ecosystem">
             <p>
               Qeleo Cloud provides a searchable, sortable model catalog with identifiers, categories, providers, and price per second. Total Thinktime—the cumulative model processing time consumed by a user—makes usage information visible alongside model details.
             </p>
@@ -434,7 +426,7 @@ export default function QeleoCaseStudy() {
             <ScreenshotFrame screen={screens.cloud} onInspect={setSelectedScreen} />
           </StorySection>
 
-          <StorySection number="05" label="Design system" title="One design foundation for four products">
+          <StorySection label="Design system" title="One design foundation for four products">
             <p>
               I created the shared design system from scratch to support consistency, scalability, and developer handoff across distinct workflows. It combined Atomic Design methodology with foundations for color, typography, spacing, layout, and iconography.
             </p>
@@ -480,7 +472,7 @@ export default function QeleoCaseStudy() {
             </div>
           </StorySection>
 
-          <StorySection number="06" label="Outcomes" title="From initial concepts to soft launch">
+          <StorySection label="Outcomes" title="From initial concepts to soft launch">
             <p>
               Four interconnected products progressed from initial concepts to soft launch. The work established a shared design system, connected product navigation, and reusable frontend components implemented with the development team.
             </p>

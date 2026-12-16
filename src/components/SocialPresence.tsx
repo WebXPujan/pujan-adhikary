@@ -35,6 +35,12 @@ const platforms: SocialPlatform[] = [
         image: "https://i.ytimg.com/vi/BINj_fM8bXc/hqdefault.jpg",
         video: true,
       },
+      {
+        title: "Logo Design Process",
+        href: "https://www.youtube.com/watch?v=-yYlPPk7UnU",
+        image: "https://i.ytimg.com/vi/-yYlPPk7UnU/hqdefault.jpg",
+        video: true 
+      }
     ],
   },
   {
@@ -104,7 +110,7 @@ function StackedSocialCard({ platform, index, animate }: { platform: SocialPlatf
         >
           <div className="flex items-start justify-between gap-4 border-b-2 border-foreground/60 px-6 py-4 text-sm md:px-8">
             <span className="font-medium">{platform.name}</span>
-            <span className="text-muted-foreground">Social presence <span aria-hidden="true" className="ml-3 font-playfair text-lg italic text-primary">{String(index + 1).padStart(2, "0")}</span></span>
+            
           </div>
           <div className="grid md:grid-cols-2 md:overflow-hidden">
             <div className="flex flex-col items-start p-6 md:p-8">
@@ -180,7 +186,6 @@ export default function SocialPresence() {
       <div className="mx-auto max-w-screen-xl">
         <div className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-primary">Beyond the timeline</p>
             <h2 id="social-presence-heading" className="max-w-2xl text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">
               Creating, sharing,<br />{" "}and <span className="font-playfair italic">connecting</span>.
             </h2>

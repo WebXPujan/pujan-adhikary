@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
+import ProximitySidebar, { type ProximitySection } from '@/components/ProximitySidebar';
 import QeleoCaseStudy from '@/components/case-studies/QeleoCaseStudy';
 import SevenCaseStudy from '@/components/case-studies/SevenCaseStudy';
 import DgLearningCaseStudy from '@/components/case-studies/DgLearningCaseStudy';
@@ -71,8 +72,35 @@ export default function ProjectDetail() {
     ? caseStudies[id as keyof typeof caseStudies]
     : undefined;
   const accent = useImageAccent(study?.image);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [sections, setSections] = useState<ProximitySection[]>([]);
+  const [showNavigation, setShowNavigation] = useState(false);
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const elements = Array.from(content.querySelectorAll<HTMLElement>('[data-case-section]'));
+    setSections(elements.map(element => ({
+      id: element.id,
+      label: element.dataset.caseSection || '',
+    })));
+
+    const updateVisibility = () => {
+      const bounds = content.getBoundingClientRect();
+      setShowNavigation(bounds.top < window.innerHeight && bounds.bottom > window.innerHeight * 0.3);
+    };
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility);
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, [id, study]);
 
   if (!study) return <NotFound />;
   const { Content } = study;
@@ -102,8 +130,19 @@ export default function ProjectDetail() {
             </CaseStudyHeroText>
           </div>
         </div>
-        <div className="mx-auto max-w-[1200px] px-6">
-          <Content />
+        <div className="mx-auto max-w-[1000px] px-6 pr-16 md:pr-36 xl:px-8">
+          <div ref={contentRef} className="min-w-0">
+            <Content />
+          </div>
+          {sections.length > 0 && showNavigation && (
+            <div className="pointer-events-none fixed right-0 top-1/2 z-40 -translate-y-1/2">
+              <ProximitySidebar
+                sections={sections}
+                side="right"
+                className="pointer-events-auto h-auto"
+              />
+            </div>
+          )}
         </div>
       </main>
       <div className="[&>footer]:bg-transparent">

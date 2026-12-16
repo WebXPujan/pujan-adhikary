@@ -78,7 +78,7 @@ export default function DgLearningCaseStudy() {
       </header>
 
       <article id="overview" className="scroll-mt-24">
-        <Section number="01" label="Project overview" title="From a course catalog to a learning environment.">
+        <Section label="Project overview" title="From a course catalog to a learning environment.">
           <p>
             Digital Gurkha grew from a digital marketing agency into one of Nepal&apos;s largest upskilling institutes, with more than 45,000 learners trained and 30+ expert-led courses. The learning product had not kept pace with that growth.
           </p>
@@ -100,7 +100,7 @@ export default function DgLearningCaseStudy() {
           </div>
         </Section>
 
-        <Section number="02" label="The challenge" title="Students wanted job-ready skills, but the platform did not guide them.">
+        <Section label="The challenge" title="Students wanted job-ready skills, but the platform did not guide them.">
           <p>
             Students expected the polish of global learning platforms, while navigating local realities: price sensitivity, mobile-first use, busy schedules, Nepali Rupee pricing, and local payment methods.
           </p>
@@ -116,7 +116,7 @@ export default function DgLearningCaseStudy() {
           </div>
         </Section>
 
-        <Section number="03" label="Research" title="Listen to students before choosing what to redesign.">
+        <Section label="Research" title="Listen to students before choosing what to redesign.">
           <p>
             I interviewed 14 first-time buyers, repeat learners, and students who had dropped off. I paired the interviews with a survey of 86 past learners, support-ticket themes, and course completion data.
           </p>
@@ -142,7 +142,7 @@ export default function DgLearningCaseStudy() {
           </div>
         </Section>
 
-        <Section number="04" label="Information architecture" title="Organize learning around the student's goal.">
+        <Section label="Information architecture" title="Organize learning around the student's goal.">
           <p>
             I rebuilt the structure around what students wanted to achieve, rather than the company&apos;s course list. The new architecture organized five primary branches—Explore Courses, Free Short Courses, Live & Coaching, Instructor Portal, and Course & Support—each serving different learning paths and user roles. Course details made level, duration, instructor credibility, curriculum, certificate, and outcomes easy to scan on mobile.
           </p>
@@ -159,7 +159,7 @@ export default function DgLearningCaseStudy() {
           <img src="/dg-case-study/information-architecture.png" alt="information architecture" />
         </Section>
 
-        <Section number="05" label="Core journeys" title="Make the next step clear at every stage.">
+        <Section label="Core journeys" title="Make the next step clear at every stage.">
           <p>
             I took three high-impact flows from low-fidelity wireframes through interactive prototypes tested with students.
           </p>
@@ -186,7 +186,7 @@ export default function DgLearningCaseStudy() {
           </div>
         </Section>
 
-        <Section number="06" label="Design system" title="Make consistency a foundation for growth.">
+        <Section label="Design system" title="Make consistency a foundation for growth.">
           <p>
             Course pages had drifted visually, slowing design and development. I created a Figma component library covering typography, color, spacing, buttons, forms, cards, course tiles, progress, and empty and error states, with documented rules mapped to developer components.
           </p>
@@ -198,7 +198,7 @@ export default function DgLearningCaseStudy() {
           </div>
         </Section>
 
-        <Section number="07" label="Outcomes" title="A more supportive learning journey, with measurable gains.">
+        <Section label="Outcomes" title="A more supportive learning journey, with measurable gains.">
           <p>
             The redesign helped learners discover courses with confidence, complete checkout on mobile, and maintain momentum after enrolling. The shared design system also gave the team a faster, more consistent way to launch new courses.
           </p>
@@ -252,7 +252,7 @@ export default function DgLearningCaseStudy() {
           </p>
         </Section>
 
-        <Section number="08" label="Reflection" title="The most valuable work often happens before the pixels.">
+        <Section label="Reflection" title="The most valuable work often happens before the pixels.">
           <div className="space-y-4">
             {[
               ['Follow the evidence.', 'The brief was to redesign a catalog; research showed that the bigger leak was after purchase.'],

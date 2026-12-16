@@ -1,10 +1,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowDownIcon } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowDownIcon, ArrowUpRight, Copy, Linkedin, Mail } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import { ArcGallery, type ArcItem } from './ui/arc-gallery';
+
+const email = 'pujan.adhikary55@gmail.com';
 
 const galleryItems: ArcItem[] = [
   { image: '/mind/car.gif', title: 'Travel', href: '/experiments' },
@@ -14,18 +16,23 @@ const galleryItems: ArcItem[] = [
   { image: '/mind/peace.mp4', title: 'Peace', href: '/experiments' },
   { image: '/mind/gym.mp4', title: 'Gym', href: '/experiments' },
   { image: '/mind/futsal.mp4', title: 'Futsal', href: '/experiments' },
+  { image: '/mind/0.0-44.0.mp4', title: 'Work', href: '/experiments' }
 ];
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const navigate = useNavigate();
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
   
   const phrases = [
     'Design architect.',
@@ -84,24 +91,26 @@ const Hero = () => {
     navigate('/experiments');
   };
 
+  const handleCopyEmail = async () => {
+    clearTimeout(copyTimerRef.current);
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyStatus('copied');
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 1000);
+    } catch (error) {
+      console.error('Failed to copy email address:', error);
+      setCopyStatus('error');
+    }
+  };
+
   return (
     <div 
       ref={heroRef}
       className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-24 pb-20 md:pb-0"
     >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background to-background/95 pointer-events-none" />
-      
-      {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120,120,120,0.05)_0.5px,transparent_1px)] bg-[length:24px_24px] pointer-events-none opacity-50" />
-      
-      {/* Decorative elements inspired by moodboards */}
-      <div className="absolute top-[20%] right-[10%] w-32 h-32 rounded-full bg-secondary/50 blur-3xl"></div>
-      <div className="absolute bottom-[20%] left-[10%] w-40 h-40 rounded-full bg-secondary/50 blur-3xl"></div>
-      
       {/* Logo watermark */}
-      <div className="absolute top-[15%] left-[15%] opacity-5 rotate-12">
-        <Logo size="lg" />
+      <div className="relative top-[-150px] left-[0%] opacity-10">
+        <Logo size="lg" className='scale-[400%]' />
       </div>
       
       {/* Hero content with two-column layout on larger screens */}
@@ -111,11 +120,40 @@ const Hero = () => {
           ref={textRef}
           className="md:col-span-3 transform pointer-events-auto"
         >
+          <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              aria-label={`Copy email address ${email}`}
+              className="inline-flex items-center gap-2 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              Email
+            </button>
+            <a
+              href="https://www.linkedin.com/in/webxpujan/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            >
+              LinkedIn
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </a>
+            <span role="status" className={copyStatus === 'error' ? 'text-destructive' : 'text-primary'}>
+              <AnimatePresence>
+                {copyStatus === 'copied' && (
+                  <motion.span exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                    Copied!
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              {copyStatus === 'error' && `Copy failed. Please copy ${email} manually.`}
+            </span>
+          </div>
           {/* Updated hero text with typewriter effect in a single pill */}
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-light tracking-tight mb-16 opacity-0 animate-slide-up delay-100">
             I'm Pujan,{' '}
             <span className="block my-3">
-              <span className="border border-foreground/30 px-5 py-2 rounded-full text-2xl md:text-3xl lg:text-4xl inline-flex min-w-60 h-16 items-center justify-center font-playfair text-primary">
+              <span className="border border-foreground/30 px-5 py-2 rounded-full text-2xl md:text-3xl lg:text-4xl inline-flex min-w-60 h-[82px] items-center justify-center font-playfair text-primary">
                 {displayText}
                 <span className="ml-0.5 h-8 w-1 bg-primary animate-pulse" />
               </span>

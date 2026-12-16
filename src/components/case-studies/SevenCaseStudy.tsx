@@ -1,164 +1,206 @@
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { CaseStudySection as Section } from '@/components/case-studies/CaseStudySection';
 import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
 
 const principles = [
   ['Clarity', 'Make technical concepts understandable.'],
-  ['Control', 'Give users meaningful influence over AI behaviour.'],
+  ['Control', 'Give businesses meaningful influence over agent behaviour.'],
   ['Confidence', 'Help users evaluate AI before deployment.'],
 ];
 
-const translations = [
-  ['Agent architecture', 'Modular Agent Builder'],
-  ['Prompt instructions', 'Structured dos and don’ts'],
-  ['Conditional logic', 'Node-based visual workflows'],
-  ['Multi-agent orchestration', 'Configurable handover rules'],
-  ['Human intervention', 'Escalation settings'],
-  ['LLM parameters', 'Side-by-side AI Playground'],
-  ['Knowledge retrieval', 'Familiar document management'],
-  ['API requests', 'Structured tool configuration'],
-];
-
-function ConceptLabel() {
-  return <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Illustrative concept · not a product screenshot</p>;
-}
+const lifecycle = ['Build', 'Connect knowledge', 'Orchestrate', 'Test', 'Deploy', 'Monitor'];
 
 export default function SevenCaseStudy() {
   return (
     <>
-          <header className="pb-16 pt-16 md:pb-24 md:pt-24">
-            <div className="max-w-4xl mb-12">
-              <CaseStudyHeroText>
-                <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI UX · Agentic AI · SaaS</p>
-                <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing clarity in complex AI systems<span className="text-primary">.</span></h1>
-                <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">How I translated multi-agent orchestration, behavioural rules, and complex AI configurations into an intuitive product experience.</p>
-                <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
-              </CaseStudyHeroText>
+      <header className="pb-16 pt-16 md:pb-24 md:pt-24">
+        <div className="mb-12 max-w-4xl">
+          <CaseStudyHeroText>
+            <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI UX · Agentic AI · SaaS</p>
+            <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing for agentic AI<span className="text-primary">.</span></h1>
+            <p className="mt-8  text-lg leading-8 text-muted-foreground md:text-xl">How I made complex AI configuration, multi-agent orchestration and behavioural control approachable for businesses.</p>
+            <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+          </CaseStudyHeroText>
+        </div>
+        <figure>
+          <img src="/7en-case-study/banner.png" alt="7en dashboard showing conversations, reply credits and customer satisfaction" className="w-full rounded-3xl" />
+          <figcaption className="mt-4 text-sm text-muted-foreground">7en dashboard design. The figures shown are interface content, not verified project outcomes.</figcaption>
+        </figure>
+      </header>
+
+      <article>
+        <section id="overview" data-case-section="Overview" className="grid scroll-mt-24 gap-6 border-t border-border py-16 md:py-24">
+          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Overview</div>
+          <div className="min-w-0">
+            <h2 className=" font-playfair text-3xl font-light leading-[1.12] tracking-tight text-foreground md:text-5xl">Making powerful AI approachable.</h2>
+            <div className="mt-7 space-y-5 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
+              <p>7en.ai is a multi-agent AI platform that enables businesses to build, configure, orchestrate, test and manage intelligent agents. I focused on turning the underlying technical capabilities into a cohesive experience that gives businesses control without requiring them to navigate unnecessary complexity.</p>
+              <div className="max-w-2xl m-auto border-t border-border pt-6">
+                <h3 className="text-xl font-medium text-foreground">My role</h3>
+                <dl className="mt-5 grid grid-cols-2 gap-5 text-sm leading-6">
+                  <div><dt>Role</dt><dd className="mt-1 font-medium text-foreground">Design strategy, UI, UX, User Research.</dd></div>
+                  <div><dt>Timeline</dt><dd className="mt-1 font-medium text-foreground">2024-2026</dd></div>
+                  <div><dt>Team</dt><dd className="mt-1 font-medium text-foreground">Product Manager, 2 FE, 2 BE, 1 UI Designer & me</dd></div>
+                  <div className="col-span-2"><dt>Scope</dt><dd className="mt-1 text-foreground">Agent configuration, behavioural rules, orchestration, experimentation and operational management.</dd></div>
+                </dl>
+              </div>
+              <div className="max-w-2xl m-auto border-t border-border pt-6">
+                <h3 className="text-xl font-medium text-foreground">Impact at a glance</h3>
+                <p className="mt-3 text-sm leading-6">A connected design for the agent lifecycle, with structured configuration, visual automation and comparative model testing. These are design deliverables, not measured improvements.</p>
+                <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+                  {[
+                    ['Agent setup time', '[Verified result]'],
+                    ['Workflow completion', '[Verified result]'],
+                    ['Configuration errors / handover accuracy', '[Verified results]'],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-xl bg-secondary p-4 text-sm leading-6">
+                      <dt>{label}</dt>
+                      <dd className="mt-2 font-medium text-foreground">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </div>
-            <div className="relative z-10">
-              <img
-                src="/7en-case-study/banner.png"
-                alt="7en overview"
-                className="w-full rounded-3xl"
-              />
-              
-            </div>
-            <p className="mt-6 border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">Case study draft: role, ownership, timeline, design rationale, and outcomes require confirmation. Product visuals are pending.</p>
-          </header>
-
-          <article id="overview" className="scroll-mt-24">
-            <Section number="01" label="Project overview" title="Making powerful AI approachable.">
-              <p>7en.ai is a multi-agent AI platform that enables businesses to build, configure, orchestrate, test, and manage intelligent AI agents.</p>
-              <p>I focused on translating complex technical capabilities — including multiple language models, agent-to-agent orchestration, conditional workflows, behavioural rules, and escalation mechanisms — into a cohesive and approachable product experience. My goal was to make powerful AI technology accessible without compromising the flexibility and control businesses need.</p>
-              <dl className="grid grid-cols-2 gap-6 border-t border-border pt-6 text-sm sm:grid-cols-3">
-                <div><dt className="text-muted-foreground">Industry</dt><dd className="mt-1 font-medium text-foreground">Artificial Intelligence / SaaS</dd></div>
-                <div><dt className="text-muted-foreground">Platform</dt><dd className="mt-1 font-medium text-foreground">Web application</dd></div>
-                <div><dt className="text-muted-foreground">Role & timeline</dt><dd className="mt-1 font-medium text-foreground">To be confirmed</dd></div>
-              </dl>
-            </Section>
-
-            <Section number="02" label="The challenge" title="Powerful technology. Overwhelming complexity.">
-              <p>Building an AI agent involves much more than writing a prompt. Businesses need to configure knowledge sources, select language models, define behavioural boundaries, establish conversation rules, and determine how agents collaborate.</p>
-              <p>As these capabilities grow, so does the complexity of the user experience. The challenge was making these interconnected systems understandable to users with different levels of technical expertise. Rather than removing advanced functionality, I wanted to organize complexity around meaningful user decisions.</p>
-              <div className="grid gap-3 pt-4 sm:grid-cols-2">
-                {['Multi-agent complexity', 'Technical workflows', 'AI behaviour & control', 'Model uncertainty'].map((item, i) => <div key={item} className="rounded-xl bg-secondary p-5 text-sm font-medium text-foreground"><span className="mr-3 text-primary">0{i + 1}</span>{item}</div>)}
-              </div>
-            </Section>
-
-            <Section number="03" label="Design approach" title="Understand the system before designing the screen.">
-              <p>I approached 7en.ai as an interconnected ecosystem rather than a collection of individual features. Organizing the experience around the AI agent lifecycle helped establish a clearer relationship between configuration, knowledge, behavioural rules, orchestration, testing, deployment, and monitoring.</p>
-              <div className="grid gap-3 pt-3 sm:grid-cols-3">
-                {principles.map(([title, description]) => <div key={title} className="rounded-xl bg-secondary p-5"><h3 className="font-medium text-foreground">{title}</h3><p className="mt-2 text-sm leading-6">{description}</p></div>)}
-              </div>
-              <div className="rounded-xl border border-border p-5">
-                <ConceptLabel />
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-                  {['Build', 'Connect knowledge', 'Orchestrate', 'Test', 'Deploy', 'Monitor'].map((step, i) => <span key={step} className="inline-flex items-center gap-2">{i > 0 && <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />}<span className="rounded-full bg-secondary px-3 py-1">{step}</span></span>)}
-                </div>
-              </div>
-            </Section>
-
-            <Section number="04" label="The translation" title="From technical complexity to human experiences.">
-              <p>My role was not to hide every technical concept. It was to understand which concepts users genuinely needed to interact with and translate them into meaningful visual experiences.</p>
-              <div className="overflow-hidden rounded-xl border border-border text-sm">
-                <div className="grid grid-cols-2 bg-[#202020] px-5 py-3 text-xs uppercase tracking-wider text-white/70"><span>Technical concept</span><span>Design solution</span></div>
-                {translations.map(([concept, solution]) => <div key={concept} className="grid grid-cols-2 gap-3 border-t border-border px-5 py-3"><span>{concept}</span><span className="font-medium text-foreground">{solution}</span></div>)}
-              </div>
-            </Section>
-
-            <Section number="05" label="Agent builder" title="Making complex configuration manageable.">
-              <p>I designed the Agent Builder around a modular, three-panel workspace that separates navigation, configuration, and testing. Instead of overwhelming users with every setting, I organized focused sections for identity, knowledge, behaviour, language models, escalation, conversation flows, and deployment.</p>
-              <p>An integrated testing panel lets users evaluate responses without leaving the configuration environment. This applies progressive disclosure while preserving access to advanced capabilities.</p>
-              <div className="grid gap-3 pt-3 sm:grid-cols-3">{[['Navigate', 'Focused sections'], ['Configure', 'Contextual controls'], ['Evaluate', 'Integrated testing']].map(([title, detail]) => <div key={title} className="border-t-2 border-primary pt-4"><h3 className="font-medium text-foreground">{title}</h3><p className="text-sm">{detail}</p></div>)}</div>
-            </Section>
-
-            <Section number="06" label="Behaviour & boundaries" title="Giving businesses control over AI behaviour.">
-              <p>Generative AI introduces uncertainty into interactions. Businesses need to define not only what agents can do, but also how they should behave and when they should stop acting independently.</p>
-              <p>I translated these requirements into structured behavioural instructions, dos and don’ts, and configurable escalation rules. Instead of relying entirely on lengthy system prompts, users can define expectations and boundaries through understandable controls.</p>
-              <p>Behavioural instructions guide responses; they are not guarantees of model compliance. Stronger safeguards can require system-level enforcement.</p>
-            </Section>
-
-            <Section number="07" label="Orchestration" title="From individual agents to intelligent ecosystems.">
-              <p>Each specialized agent can have its own knowledge, instructions, responsibilities, and language model. Businesses can establish rules that determine when a conversation should be transferred from one agent to another.</p>
-              <p>I focused on making these relationships understandable through configurable handover mechanisms and visual conversation workflows, helping administrators manage the system while supporting a coherent customer experience.</p>
-              <div className="rounded-xl bg-secondary p-6">
-                <ConceptLabel />
-                <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium text-foreground">
-                  {['Customer inquiry', 'Concierge agent', 'Insurance specialist', 'Human escalation if needed'].map((step, i) => <span key={step} className="inline-flex items-center gap-3">{i > 0 && <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />}<span className="rounded-lg bg-background px-3 py-2">{step}</span></span>)}
-                </div>
-              </div>
-            </Section>
-
-            <Section number="08" label="Visual workflows" title="Translating technical logic into visual decisions.">
-              <p>Conversation automation involves triggers, conditions, actions, branching logic, tool calls, and handovers. I approached this complexity through a node-based visual editor, allowing users to construct and understand conversation logic without writing the underlying code.</p>
-              <p>Natural-language triggers describe business situations in familiar terms, while configurable nodes represent the actions that follow. Flow navigation, a visual canvas, and contextual node settings help users understand the broader workflow while focusing on individual decisions.</p>
-            </Section>
-
-            <Section number="09" label="AI playground" title="Helping users make informed AI decisions.">
-              <p>Different language models offer different strengths in reasoning, response quality, speed, and operational cost. I designed the Playground around a side-by-side comparison experience, enabling users to test multiple models, system prompts, and temperature settings using the same input.</p>
-              <p>Rather than relying solely on model specifications, users can directly observe how different configurations respond to a particular question. This turns AI experimentation into a structured and more understandable experience.</p>
-            </Section>
-
-            <Section number="10" label="Connected capabilities" title="Making advanced capabilities approachable.">
-              <p>AI agents need relevant information and the ability to interact with external systems. I used familiar document management patterns for knowledge, structured forms for API requests, and purpose-based categories for third-party integrations.</p>
-              <p>For API tools, I also considered permissions, confirmation requirements, and failure handling to help businesses maintain appropriate control over external actions. The aim was to reduce unnecessary technical friction without removing essential functionality.</p>
-            </Section>
-
-            <Section number="11" label="Managing at scale" title="Designing for operational transparency.">
-              <p>Deploying an AI agent is only the beginning of its lifecycle. I designed the dashboard to provide visibility into workspace activity, agent performance, customer satisfaction, and message consumption. Billing complements this with subscription details, usage limits, and operational costs.</p>
-              <p>Together, these experiences help businesses monitor their AI ecosystem and make informed operational decisions.</p>
-            </Section>
-
-            <Section number="12" label="Design system" title="Consistency without uniformity.">
-              <p>A visual workflow editor, an AI Playground, a document manager, and a dashboard have fundamentally different interaction requirements. I focused on a shared visual language while allowing each workspace to adapt to its purpose.</p>
-              <p>Consistent navigation, typography, spacing, form controls, status indicators, and feedback patterns establish familiarity. The goal was not to make every screen look the same, but to make the overall experience feel predictable and connected.</p>
-            </Section>
-
-            <Section number="13" label="Impact & outcomes" title="A foundation for managing complex AI systems.">
-              <p>The design brings agent configuration, orchestration, behavioural control, visual automation, model experimentation, and operational monitoring into a connected experience.</p>
-              <p>Rather than measuring success by the number of features designed, I would evaluate how effectively users can configure, understand, and manage their AI systems. Potential measures include agent setup time, workflow completion, configuration errors, and handover accuracy.</p>
-              <p className="text-sm">Verified results and stakeholder or user feedback are pending.</p>
-            </Section>
-
-            <Section number="14" label="Reflection" title="What designing for AI taught me.">
-              <p>Designing 7en.ai reinforced my belief that the role of a product designer extends beyond creating interfaces. As AI products become more sophisticated, designers need to understand how intelligent systems interpret information, make decisions, delegate responsibilities, and interact with people.</p>
-              <p>The most valuable lesson was learning to translate technical complexity into meaningful visual experiences while preserving human control.</p>
-              <div className="space-y-4 pt-3">
-                {[
-                  ['Understand the system before designing the screen.', 'Understand the relationships between models, agents, knowledge, rules, and actions.'],
-                  ['Make intelligence understandable.', 'Visual workflows, structured configuration, and comparative testing make sophisticated technology approachable.'],
-                  ['Design for control, not just capability.', 'Help users establish boundaries, evaluate behaviour, and determine when human intervention is necessary.'],
-                ].map(([title, detail]) => <div key={title} className="border-t border-border pt-4"><h3 className="font-medium text-foreground">{title}</h3><p className="mt-1 text-sm leading-6">{detail}</p></div>)}
-              </div>
-            </Section>
-          </article>
-          <div className="rounded-3xl bg-[#202020] p-8 text-white md:p-14">
-            <p className="text-xs uppercase tracking-[0.18em] text-primary">My design philosophy</p>
-            <p className="mt-6 max-w-3xl font-playfair text-3xl font-light leading-tight tracking-tight md:text-5xl">The future of AI UX is not just about designing conversations. It is about designing how intelligence is configured, coordinated, controlled, and experienced.</p>
-            <Link to="/contact" className="mt-8 inline-flex items-center gap-2 text-sm text-white/75 hover:text-white">Let’s work together <ArrowUpRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
-          <Link to="/projects" className="mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All projects</Link>
+        </section>
+
+        <Section wide label="Framing the problem" title="Powerful technology, difficult decisions.">
+          <p>Building an AI agent is not just about writing a prompt. Businesses must decide what an agent knows, which language model it uses, how it behaves, when it delegates a conversation and when a human should intervene. Each decision affects the others.</p>
+          <p>The design challenge was to make these relationships understandable to people with different levels of technical expertise. Removing advanced settings would reduce complexity, but it would also limit the control businesses need. I instead organized the experience around meaningful decisions.</p>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">Understanding the system before designing screens</h3>
+            <p>I approached the product as an interconnected ecosystem. Mapping the agent lifecycle helped me connect configuration, knowledge, behaviour, orchestration, testing, deployment and monitoring rather than treating them as separate features.</p>
+            <img
+              src="/7en-case-study/lifecycle.jpeg"
+              alt="Illustrative agent lifecycle"
+              className="w-full rounded-xl"
+            />
+          </div>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">Three principles guided my approach</h3>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {principles.map(([title, description]) => <div key={title} className="rounded-xl bg-secondary p-5"><h4 className="font-medium text-foreground">{title}</h4><p className="mt-2 text-sm leading-6">{description}</p></div>)}
+            </div>
+          </div>
+        </Section>
+
+        <Section wide label="Simplifying agent configuration" title="One workspace, three distinct responsibilities.">
+          <p>An agent has many configurable parts, from its identity and knowledge to its language model and conversation rules. Presenting all of these at once would make it difficult to know where to start or how a change affects the agent.</p>
+          <p>I designed a modular three-panel Agent Builder that separates navigation, configuration and testing. Users can focus on a specific setting while retaining access to the broader agent structure. The integrated testing panel lets them evaluate responses without leaving the workspace.</p>
+          <p>The design uses progressive disclosure to keep advanced functionality available without making every decision compete for attention.</p>
+          <img
+            src="/7en-case-study/workspace.png"
+            alt="Modular three-panel Agent Builder"
+            className="w-full rounded-xl"
+          />
+        </Section>
+
+        <Section wide label="Designing behaviour and boundaries" title="Giving businesses control over AI behaviour.">
+          <p>Generative AI introduces uncertainty. Businesses need to specify not only what an agent should do, but also what it should avoid and when it should stop acting independently.</p>
+          <p>I translated these requirements into structured instructions, dos and don’ts, and escalation settings. Rather than relying entirely on a long system prompt, users can review and refine specific behavioural expectations through dedicated controls.</p>
+          <p>These controls make intentions explicit; they do not guarantee model compliance. Testing remains essential.</p>
+          <img
+            src="/7en-case-study/escalation.png"
+            alt="Illustrative escalation rule"
+            className="w-full rounded-xl"
+          />
+        </Section>
+
+        <Section wide label="Multi-agent orchestration" title="From individual agents to coordinated systems.">
+          <p>One of the most significant challenges was designing for multiple specialised agents. Each can have its own knowledge, instructions, responsibilities and language model. Businesses need to define when one agent should hand a conversation to another.</p>
+          <p>I focused on making those relationships explicit through configurable handover rules and visual conversation workflows. This lets administrators reason about the system as a whole, rather than treating every agent as an isolated chatbot.</p>
+          <img
+            src="/7en-case-study/transfer.jpg"
+            alt="Illustrative handover"
+            className="w-full rounded-xl"
+          />
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">Turning conditional logic into visual decisions</h3>
+            <p>Conversation automation involves triggers, conditions, actions, branching, tool calls and handovers. I designed a node-based editor that represents these decisions visually, with natural-language triggers and configurable actions.</p>
+            <p>I separated flow navigation, the canvas and contextual node settings so users can inspect the overall sequence while concentrating on a single decision. The intent was to preserve the flexibility of automation without requiring users to write the underlying code.</p>
+            <img
+              src="/7en-case-study/node.png"
+              alt="Visual representation of conditional logic"
+              className="w-full rounded-xl"
+            />
+            <img
+              src="/7en-case-study/node-ask.png"
+              alt="Another visual representation of conditional logic"
+              className="w-full rounded-xl"
+            />
+          </div>
+        </Section>
+
+        <Section wide label="AI experimentation" title="Making AI experimentation intuitive.">
+          <p>Different language models have different strengths in response quality, reasoning, speed and cost. Choosing a model based only on its specifications makes it difficult to understand how it will behave in a particular business context.</p>
+          <p>I designed the Playground around side-by-side comparison. Users can test different models, system prompts and temperature settings with the same input, then inspect the resulting responses. This turns an abstract configuration choice into a more concrete evaluation task.</p>
+          <img
+            src="/7en-case-study/playground.png"
+            alt="AI experimentation playground"
+            className="w-full rounded-xl"
+          />
+        </Section>
+
+        <Section wide label="Beyond agent creation" title="Connecting the wider product experience.">
+          <div className="max-w-2xl m-auto space-y-5">
+            <h3 className="text-xl font-medium text-foreground">Connecting knowledge and tools</h3>
+            <p>I used familiar document management patterns for knowledge sources, structured forms for API requests and purpose-based categories for integrations. For API tools, I also considered permissions, confirmation and failure handling.</p>
+          </div>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">Managing AI after deployment</h3>
+            <p>The dashboard and billing experience were designed to make workspace activity, agent performance, customer satisfaction, message consumption and subscription limits visible.</p>
+          </div>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">A cohesive product experience</h3>
+            <p>I established a shared visual language across workspaces with different interaction needs. Consistent navigation, typography, spacing, controls and feedback patterns create familiarity without forcing every workspace into the same layout.</p>
+            <img
+              src="/7en-case-study/screens.jpg"
+              alt="A cohesive product experience"
+              className="w-full rounded-xl"
+            />
+            <img
+              src="/7en-case-study/sb-1.jpg"
+              alt="A cohesive product experience"
+              className="w-full rounded-xl"
+            />
+            <img
+              src="/7en-case-study/sb-2.jpg"
+              alt="A cohesive product experience"
+              className="w-full rounded-xl"
+            />
+            <img
+              src="/7en-case-study/sb-3.jpg"
+              alt="A cohesive product experience"
+              className="w-full rounded-xl"
+            />
+            <img
+              src="/7en-case-study/sb-4.jpg"
+              alt="A cohesive product experience"
+              className="w-full rounded-xl"
+            />
+          </div>
+        </Section>
+
+        <Section wide label="Outcomes and reflection" title="A connected experience, from configuration to monitoring.">
+          <p>The resulting design connects agent configuration, behavioural control, orchestration, experimentation and monitoring in one product experience. The intended value is a clearer way for businesses to configure and manage AI systems while retaining control over important decisions.</p>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">How I would evaluate success</h3>
+            <p>I would measure agent setup time, workflow completion, configuration errors and handover accuracy. These measures would help establish whether the design improves the experience beyond its visual presentation.</p>
+          </div>
+          <div className="max-w-2xl m-auto space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">What designing for AI taught me</h3>
+            <p>Designing 7en.ai reinforced the importance of understanding how a system works before deciding how it should look. In agentic AI, the relationships between models, knowledge, rules and actions are as important as the interface itself.</p>
+            <p>My biggest learning was that making intelligence understandable does not mean hiding every technical concept. It means giving people the right level of visibility and control at the right moment.</p>
+          </div>
+        </Section>
+      </article>
+
+      <div className="rounded-3xl bg-[#202020] p-8 text-white md:p-14">
+        <p className="text-xs uppercase tracking-[0.18em] text-primary">My design philosophy</p>
+        <p className="mt-6  font-playfair text-3xl font-light leading-tight tracking-tight md:text-5xl">The future of AI UX is not just about designing conversations. It is also about designing how intelligence is configured, coordinated and controlled.</p>
+      </div>
+      <Link to="/projects" className="mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-20"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All projects</Link>
     </>
   );
 }

@@ -453,7 +453,6 @@ export default function TunnelTimeline({
       <div className="journey-viewport">
         <header className="journey-header mb-6 flex flex-wrap items-end justify-between gap-4 px-[6vw]">
           <div>
-            <p className="mb-2 text-xs uppercase tracking-[0.25em]" style={{ color: mutedTextColor }}>Life, one chapter at a time</p>
             <h2 className="font-playfair text-3xl sm:text-5xl">{title}</h2>
           </div>
           <p className="shrink-0 text-sm" style={{ color: mutedTextColor }}>{resolvedPeriod}</p>
