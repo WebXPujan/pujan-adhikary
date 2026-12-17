@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
-import { ClosingTiles } from '@/components/ui/closing-tiles-sphere';
+import ExperimentMarqueeCanvas from '@/components/ExperimentMarqueeCanvas';
 import {
   Dialog,
   DialogDescription,
@@ -143,6 +143,100 @@ const experiments: Experiment[] = [
     category: 'AI UX · Agentic AI',
   },
 ];
+
+function MarqueeItem({ experiment, duplicate, paused, onSelect }: { experiment: Experiment; duplicate: boolean; paused: boolean; onSelect: (experiment: Experiment) => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [inView, setInView] = useState(false);
+  const [error, setError] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const updatePlayback = () => {
+      if (!inView || paused || reducedMotion || document.hidden) {
+        video.pause();
+        return;
+      }
+      video.play().catch((reason: unknown) => {
+        if (reason instanceof DOMException && reason.name === 'AbortError') return;
+        console.error('Could not play experiment marquee video:', reason);
+        setError(true);
+      });
+    };
+    updatePlayback();
+    document.addEventListener('visibilitychange', updatePlayback);
+    return () => {
+      video.pause();
+      document.removeEventListener('visibilitychange', updatePlayback);
+    };
+  }, [inView, paused, reducedMotion]);
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      tabIndex={duplicate ? -1 : undefined}
+      aria-label={`Open ${experiment.title} preview`}
+      className="experiment-marquee__card"
+      onClick={() => onSelect(experiment)}
+    >
+      {experiment.video ? (
+        <video ref={videoRef} src={experiment.video} muted loop playsInline preload="metadata" aria-hidden="true" onError={() => setError(true)} />
+      ) : (
+        <img src={experiment.image} alt="" draggable={false} onError={() => setError(true)} />
+      )}
+      {error && <span className="experiment-marquee__error">Media unavailable</span>}
+    </button>
+  );
+}
+
+function DesktopExperimentMarquee({ paused, onSelect }: { paused: boolean; onSelect: (experiment: Experiment) => void }) {
+  const [unavailable, setUnavailable] = useState(false);
+  const showFallback = useCallback(() => setUnavailable(true), []);
+  const rows = [experiments.slice(0, 4), experiments.slice(4, 8), experiments.slice(8, 12)];
+
+  return (
+    <section className={`experiment-marquee${paused ? ' experiment-marquee--paused' : ''}`} aria-label="Experiments">
+      {unavailable ? <div className="experiment-marquee__rows">
+        {rows.map((row, rowIndex) => (
+          <div className="experiment-marquee__row" key={rowIndex}>
+            <div className="experiment-marquee__track">
+              {[false, true].map(duplicate => (
+                <div className="experiment-marquee__group" aria-hidden={duplicate || undefined} key={String(duplicate)}>
+                  {row.map(experiment => (
+                    <MarqueeItem
+                      key={experiment.id}
+                      experiment={experiment}
+                      duplicate={duplicate}
+                      paused={paused}
+                      onSelect={onSelect}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div> : (
+        <ExperimentMarqueeCanvas items={experiments} paused={paused} onSelect={onSelect} onUnavailable={showFallback} />
+      )}
+      <div className="experiment-marquee__heading">
+        <h1 className="font-playfair text-4xl font-light tracking-tight lg:text-5xl">Welcome to my mindverse.</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Select an experiment to explore.</p>
+      </div>
+    </section>
+  );
+}
 
 function FeedMedia({ experiment, active }: { experiment: Experiment; active: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -293,7 +387,7 @@ function MobileExperimentFeed({ onNavigationVisibilityChange }: { onNavigationVi
 }
 
 function CardDeck() {
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile() || (typeof window !== 'undefined' && window.innerWidth < 768);
   const [mobileNavVisible, setMobileNavVisible] = useState(false);
   const [selectedExperiment, setSelectedExperiment] = useState<Experiment | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -302,46 +396,17 @@ function CardDeck() {
     setPreviewOpen(false);
   };
 
-  const tiles = experiments.map(exp => ({
-    src: exp.image,
-    video: exp.video,
-    experiment: exp
-  }));
-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NavBarDemo mobileVisible={mobileNavVisible} />
 
       <main className="relative">
         {isMobile ? <MobileExperimentFeed onNavigationVisibilityChange={setMobileNavVisible} /> : (
-          <ClosingTiles
-            title="Welcome to my mindverse."
-            ctaLabel=""
-            ctaSub=""
-            speed={1.3}
-            boost={2.5}
-            rows={13}
-            fov={52}
-            fill={1}
-            shuffleTiles
-            smoothDrag
-            background=""
-            height="100vh"
-            avatar={
-              <div className="w-full h-full rounded-full overflow-hidden border border-white/20">
-                <img
-                  src="/lovable-uploads/pujan.png"
-                  alt="Pujan Adhikary"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            }
-            tiles={tiles}
-            onTileClick={(experiment) => {
-              if (experiment) {
-                setSelectedExperiment(experiment);
-                setPreviewOpen(true);
-              }
+          <DesktopExperimentMarquee
+            paused={previewOpen}
+            onSelect={(experiment) => {
+              setSelectedExperiment(experiment);
+              setPreviewOpen(true);
             }}
           />
         )}
@@ -372,14 +437,14 @@ function CardDeck() {
                   onClick={closePreview}
                 >
                   <motion.div
-                    className="relative w-full max-w-4xl max-h-[90vh] bg-card rounded-xl border border-border overflow-hidden"
+                    className="relative flex w-[min(22rem,42dvh)] max-w-full max-h-[90dvh] flex-col bg-card rounded-xl border border-border overflow-hidden"
                     initial={{ scale: 0.95 }}
                     animate={{ scale: 1 }}
                     exit={{ scale: 0.95 }}
                     transition={{ duration: 0.3 }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="h-[548px] max-h-[50vh] overflow-hidden bg-secondary/50">
+                    <div className="aspect-[9/16] w-full shrink-0 overflow-hidden bg-secondary/50">
                       {selectedExperiment.video ? (
                         <video
                           src={selectedExperiment.video}
@@ -400,18 +465,18 @@ function CardDeck() {
                       )}
                     </div>
 
-                    <div className="p-6 md:p-8 overflow-y-auto max-h-[30vh]">
-                      <DialogHeader className="gap-3 text-left mb-4">
-                        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    <div className="min-h-0 overflow-y-auto p-4">
+                      <DialogHeader className="gap-2 text-left">
+                        <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
                           {selectedExperiment.label}
                         </p>
-                        <DialogTitle className="font-playfair text-2xl font-light leading-tight sm:text-3xl">
+                        <DialogTitle className="font-playfair text-xl font-light leading-tight">
                           {selectedExperiment.title}
                         </DialogTitle>
-                        <DialogDescription className="max-w-3xl text-base leading-7 text-foreground">
+                        <DialogDescription className="text-sm leading-5 text-foreground">
                           {selectedExperiment.description}
                         </DialogDescription>
-                        <p className="text-xs text-muted-foreground pt-2">
+                        <p className="text-xs text-muted-foreground">
                           {selectedExperiment.category}
                         </p>
                       </DialogHeader>
@@ -419,9 +484,9 @@ function CardDeck() {
 
                     <DialogPrimitive.Close
                       onClick={closePreview}
-                      className="absolute right-5 top-5 p-3 hover:bg-secondary rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="absolute right-3 top-3 p-2 hover:bg-secondary rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="h-6 w-6" aria-hidden="true" />
+                      <X className="h-5 w-5" aria-hidden="true" />
                       <span className="sr-only">Close preview</span>
                     </DialogPrimitive.Close>
                   </motion.div>

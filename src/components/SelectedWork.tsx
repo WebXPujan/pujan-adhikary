@@ -36,12 +36,14 @@ const caseStudies: CaseStudy[] = [
   {
     title: '7en',
     category: 'Multi-agent AI',
-    period: 'Case study',
+    period: '2024-2026',
     description: 'Making multi-agent orchestration, AI behaviour, and visual automation easier to understand and control.',
     link: '/project/7en',
     stickyClass: 'md:top-32',
     stickyOffset: 128,
-    stackWidth: 'md:w-[calc(100%-20px)]',
+    stackWidth: 'md:w-[calc(100%-20px)]',    
+    imageFolder: '/7en-case-study',
+    imageCount: 3,
   },
   {
     title: 'DG Learning',
@@ -96,6 +98,13 @@ function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?
         `${imageFolder}/information-architecture.png`,
       ];
     }
+    if (imageFolder === '/7en-case-study') {
+      return [
+        `${imageFolder}/escalation.png`,
+        `${imageFolder}/sb-3.jpg`,
+        `${imageFolder}/playground.png`,
+      ];
+    }
     return [];
   };
 
@@ -114,7 +123,7 @@ function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?
         {imagePaths.map((src, index) => (
           <motion.div
             key={src}
-            className="absolute rounded-xl overflow-hidden border border-border shadow-lg"
+            className="absolute rounded-xl overflow-hidden shadow-2xl"
             style={{
               width: '90%',
               height: '85%',
@@ -122,8 +131,7 @@ function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?
               right: index * 24,
             }}
             animate={{
-              rotate: index === 0 ? -12 : index === 1 ? 0 : 12,
-              y: index * 12,
+              y: index * 100,
               x: index * -10,
               zIndex: imagePaths.length - index,
             }}
@@ -135,7 +143,7 @@ function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?
             <img
               src={src}
               alt={`Project image ${index + 1}`}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-coverrounded-xl"
               loading="lazy"
             />
           </motion.div>
@@ -167,7 +175,7 @@ function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: 
       >
         <div className="flex items-center justify-between gap-4 border-b-2 border-foreground/60 px-6 py-4 text-sm md:px-8">
           <span className="font-medium">{study.category}</span>
-          <span className="text-muted-foreground">{study.period} <span aria-hidden="true" className="ml-3 font-playfair text-lg italic text-primary">0{index + 1}</span></span>
+          <span className="text-muted-foreground">{study.period}</span>
         </div>
         <div className="grid md:grid-cols-2 md:overflow-hidden">
           <div className="items-start p-6 md:p-8 flex flex-col">
