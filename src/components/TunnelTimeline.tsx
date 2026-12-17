@@ -4,6 +4,7 @@ import { type CSSProperties, useLayoutEffect, useMemo, useRef, useState, useSync
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import JourneyVideoMontage from "./JourneyVideoMontage";
+import SectionHeading from "./SectionHeading";
 import { toast } from "@/hooks/use-toast";
 
 if (typeof window !== "undefined") {
@@ -255,7 +256,7 @@ export default function TunnelTimeline({
     Number(a.year) - Number(b.year) || monthOrder[a.month] - monthOrder[b.month],
   ), [milestones]);
   const normalizedDuration = Math.max(0.2, duration ?? scrollDuration);
-  const resolvedPeriod = periodLabel ?? (items.length ? `${items[0].year}-${items[items.length - 1].year}` : "");
+  const resolvedPeriod = periodLabel ?? (items.length ? `${items[0].year}-Present` : "");
   const sectionStyle: CSSProperties = { color: textColor, backgroundColor};
 
   useLayoutEffect(() => () => {
@@ -451,12 +452,13 @@ export default function TunnelTimeline({
         />
       </div>
       <div className="journey-viewport">
-        <header className="journey-header mb-6 flex flex-wrap items-end justify-between gap-4 px-[6vw]">
-          <div>
-            <h2 className="font-playfair text-3xl sm:text-5xl">{title}</h2>
-          </div>
-          <p className="shrink-0 text-sm" style={{ color: mutedTextColor }}>{resolvedPeriod}</p>
-        </header>
+        <SectionHeading
+          className="journey-header mb-6"
+          title={title}
+          description={resolvedPeriod}
+          descriptionColor={mutedTextColor}
+          accentColor={activeColor}
+        />
         <div className="journey-rail">
           <div
             ref={wholeSliderRef}

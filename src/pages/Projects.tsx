@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
 import { gsap } from 'gsap';
@@ -6,7 +6,9 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import Footer from '@/components/Footer';
 import ProjectPaper, { type PaperProject } from '@/components/ProjectPaper';
+import SectionHeading from '@/components/SectionHeading';
 import './Projects.css';
+import PanoramicGallery from '@/components/PanoramicGallery';
 
 const projects: PaperProject[] = [
   {
@@ -14,9 +16,10 @@ const projects: PaperProject[] = [
     period: '2021',
     title: 'DG Learning',
     category: 'EdTech · E-learning',
-    summary: 'A more intuitive learning journey, from discovery to certification.',
+    summary: 'Designed and launched the DG Learning platform, improving course discoverability and student onboarding, driving a 20% increase in sales.',
     link: '/project/dg-learning',
     image: '/dg-case-study/banner.png',
+    video:'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/dg.mp4',
     color: '#dce5d8',
   },
   {
@@ -24,9 +27,10 @@ const projects: PaperProject[] = [
     period: '2022 – 2024',
     title: 'Qeleo AI ecosystem',
     category: 'AI Product Design',
-    summary: 'Four connected products for exploring and building with AI.',
+    summary: 'Designed and launched a new AI platforms called Qeleo Prompt IDE, Developer Hub and Qeleo Chat under the QELEO umbrella to elevate the experience of LLM User Experience',
     link: '/project/qeleo',
     image: '/qeleo-case-study/image8.png',
+    video: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/qeleo.mp4',
     color: '#dce3f3',
   },
   {
@@ -34,9 +38,10 @@ const projects: PaperProject[] = [
     period: '2024 – 2026',
     title: '7en.ai — Designing for Agentic AI',
     category: 'AI UX · Agentic AI',
-    summary: 'Making multi-agent orchestration feel intuitive and controllable.',
+    summary: 'How I made complex AI configuration, multi-agent orchestration and behavioural control approachable for businesses.',
     link: '/project/7en',
     image: '/7en-case-study/banner.png',
+    video: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/7en.mp4',
     color: '#e8dcd4',
   },
 ];
@@ -58,33 +63,33 @@ function viewAt(year: number) {
   return { index: projects.length - 1, crumple: 0 };
 }
 
-function positionAt(year: number) {
-  for (let i = 0; i < projects.length - 1; i++) {
-    if (year <= projects[i + 1].year) {
-      return i + (year - projects[i].year) / (projects[i + 1].year - projects[i].year);
-    }
-  }
-  return projects.length - 1;
-}
-
-function yearAt(position: number) {
-  const clamped = Math.max(0, Math.min(projects.length - 1, position));
-  const lower = Math.floor(clamped);
-  if (lower === projects.length - 1) return lastYear;
-  return projects[lower].year + (projects[lower + 1].year - projects[lower].year) * (clamped - lower);
+function ProjectMetadata({ project, sizing = false }: { project: PaperProject; sizing?: boolean }) {
+  return (
+    <div className="projects-meta" aria-live={sizing ? undefined : 'polite'} aria-atomic={sizing ? undefined : true}>
+      <div className="text-left">
+        <span className="projects-meta__pill">{project.period}</span>
+        <h2 className="font-playfair">{project.title}</h2>
+        <p className=" max-w-[80%] md:max-w-80">{project.summary}</p>
+      </div>
+      {sizing ? (
+        <span className="projects-meta__arrow"><ArrowUpRight size={34} aria-hidden="true" /></span>
+      ) : (
+        <Link className="projects-meta__arrow" to={project.link} aria-label={`View ${project.title} project`}><ArrowUpRight size={34} aria-hidden="true" /></Link>
+      )}
+    </div>
+  );
 }
 
 export default function Projects() {
   const [year, setYear] = useState(lastYear);
   const [playing, setPlaying] = useState(false);
-  const [intro, setIntro] = useState(0);
   const [hover, setHover] = useState<[number, number]>([-2, -2]);
+  const [desktopTimeline, setDesktopTimeline] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const reducedMotion = useReducedMotion();
   const yearRef = useRef(lastYear);
   const playingRef = useRef(false);
   const tween = useRef<gsap.core.Tween | null>(null);
   const timer = useRef<gsap.core.Tween | null>(null);
-  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gesture = useRef<{ id: number; x: number; y: number; year: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const audioContext = useRef<AudioContext | null>(null);
@@ -137,8 +142,6 @@ export default function Projects() {
     setPlaying(false);
     timer.current?.kill();
     timer.current = null;
-    if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
-    scrollTimer.current = null;
   }, []);
   const moveTo = useCallback((target: number, done?: () => void) => {
     tween.current?.kill();
@@ -181,8 +184,6 @@ export default function Projects() {
       snap();
       return;
     }
-    if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
-    scrollTimer.current = null;
     playingRef.current = true;
     setPlaying(true);
     if (index === projects.length - 1) {
@@ -191,54 +192,20 @@ export default function Projects() {
   };
 
   useEffect(() => {
-    if (reducedMotion) return;
-    const state = { value: 1 };
-    setIntro(1);
-    const entrance = gsap.to(state, {
-      value: 0,
-      duration: 1.4,
-      ease: 'power3.out',
-      delay: 0.25,
-      onUpdate: () => setIntro(state.value),
-    });
-    return () => { entrance.kill(); };
-  }, [reducedMotion]);
+    const media = window.matchMedia('(min-width: 768px)');
+    const update = () => setDesktopTimeline(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => () => {
     tween.current?.kill();
     timer.current?.kill();
-    if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
     if (audioContext.current && audioContext.current.state !== 'closed') {
       void audioContext.current.close().catch(error => console.error('Could not close timeline sound:', error));
       audioContext.current = null;
     }
   }, []);
-
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 768px) and (any-pointer: fine)');
-    const onWheel = (event: WheelEvent) => {
-      if (!desktop.matches || window.scrollY > 0 || event.defaultPrevented || event.ctrlKey || event.metaKey) return;
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!delta) return;
-      const pixels = delta * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? window.innerHeight : 1);
-      const next = yearAt(positionAt(yearRef.current) - pixels / 160);
-      if (next === yearRef.current) return;
-      event.preventDefault();
-      stopPlaying();
-      tween.current?.kill();
-      updateYear(next);
-      scrollTimer.current = setTimeout(() => {
-        scrollTimer.current = null;
-        snap();
-      }, 180);
-    };
-    window.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
-      scrollTimer.current = null;
-    };
-  }, [snap, stopPlaying, updateYear]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     let next = index;
@@ -250,13 +217,13 @@ export default function Projects() {
     event.preventDefault();
     select(next);
   };
+
   const onPosterMove = (event: PointerEvent<HTMLButtonElement>) => {
     const start = gesture.current;
     if (!start) {
       if (event.pointerType === 'mouse') {
         const bounds = event.currentTarget.getBoundingClientRect();
-        const paperWidth = Math.min(bounds.width * 0.82, bounds.height * 0.75 / 1.25);
-        setHover([(event.clientX - bounds.left - bounds.width / 2) / paperWidth, -(event.clientY - bounds.top - bounds.height / 2) / paperWidth]);
+        setHover([(event.clientX - bounds.left - bounds.width / 2) / bounds.width, -(event.clientY - bounds.top - bounds.height / 2) / bounds.width]);
       }
       return;
     }
@@ -281,60 +248,62 @@ export default function Projects() {
     <div className="projects-page bg-background text-foreground">
       <NavBarDemo />
       <main className="projects-experience">
-        <h1 className="sr-only">Projects</h1>
+        <SectionHeading level="h1" title="Projects" description="See how I turn messy product problems into shipped experiences." />
 
         <section className="projects-showcase" aria-label="Projects timeline">
-          <div className="project-paper-stage">
-            <div className="project-paper__shadow" style={{ transform: `translate(-50%, -50%) scale(${1 - Math.max(crumple, intro) * 0.45})` }} aria-hidden="true" />
-            <ProjectPaper projects={projects} index={index} crumple={reducedMotion ? 0 : Math.max(crumple, intro)} hover={hover} />
-            <button
-              type="button"
-              className="project-paper__hit"
-              aria-label={`${project.title}. Swipe or click for the next project.`}
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
-                scrollTimer.current = null;
-                suppressClick.current = false;
-                gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, year: yearRef.current, moved: false };
-              }}
-              onPointerMove={onPosterMove}
-              onPointerLeave={() => setHover([-2, -2])}
-              onPointerUp={(event) => {
-                const start = gesture.current;
-                if (!start || start.id !== event.pointerId) return;
-                gesture.current = null;
-                if (start.moved) {
-                  suppressClick.current = true;
-                  snap();
-                }
-              }}
-              onPointerCancel={() => { gesture.current = null; snap(); }}
-              onClick={() => {
-                if (suppressClick.current) { suppressClick.current = false; return; }
-                select(index === projects.length - 1 ? 0 : index + 1);
-              }}
-            />
-          </div>
-
-          <div className="projects-meta" aria-live="polite" aria-atomic="true">
-            <span className="projects-meta__pill">{project.period} · {project.category}</span>
-            <h2>{project.title}</h2>
-            <p>{project.summary}</p>
-            <Link to={project.link}>View case study <ArrowUpRight size={14} aria-hidden="true" /></Link>
+          <div className="project-card">
+            <div className="project-card__media">
+              <ProjectPaper projects={projects} index={index} crumple={reducedMotion ? 0 : crumple} hover={hover} fillCard />
+              <button
+                type="button"
+                className="project-paper__hit"
+                aria-label={`${project.title}. Swipe or click for the next project.`}
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  suppressClick.current = false;
+                  gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, year: yearRef.current, moved: false };
+                }}
+                onPointerMove={onPosterMove}
+                onPointerLeave={() => setHover([-2, -2])}
+                onPointerUp={(event) => {
+                  const start = gesture.current;
+                  if (!start || start.id !== event.pointerId) return;
+                  gesture.current = null;
+                  if (start.moved) {
+                    suppressClick.current = true;
+                    snap();
+                  }
+                }}
+                onPointerCancel={() => { gesture.current = null; snap(); }}
+                onClick={() => {
+                  if (suppressClick.current) { suppressClick.current = false; return; }
+                  select(index === projects.length - 1 ? 0 : index + 1);
+                }}
+              />
+            </div>
+            <div className="projects-meta-stack">
+              <div className="projects-meta-sizer" aria-hidden="true">
+                {projects.map(item => <ProjectMetadata key={item.link} project={item} sizing />)}
+              </div>
+              <ProjectMetadata project={project} />
+            </div>
           </div>
 
           <div className="project-timeline">
+            <div className="project-timeline__heading" aria-hidden="true">
+              <span>&nbsp;</span>
+              <span>&nbsp;</span>
+            </div>
             <div className="project-timeline__track">
               <div className="project-timeline__ticks" aria-hidden="true">
                 {Array.from({ length: timelineTicks + 1 }, (_, i) => {
                   const position = i / timelineTicks;
                   const current = (year - firstYear) / (lastYear - firstYear);
                   const proximity = Math.exp(-Math.pow((position - current) * 11, 2));
-                  return <span key={i} style={{ height: `${8 + proximity * 21 + (i % 6 === 0 ? 6 : 0)}px`, opacity: 0.3 + proximity * 0.65 }} />;
+                  return <span key={i} style={{ '--tick-size': `${8 + proximity * 21 + (i % 6 === 0 ? 6 : 0)}px`, opacity: 0.3 + proximity * 0.65 } as CSSProperties} />;
                 })}
               </div>
-              <div className="project-timeline__knob" style={{ left: `${(year - firstYear) / (lastYear - firstYear) * 100}%` }} aria-hidden="true"><span>◀ ▶</span></div>
+              <div className="project-timeline__knob" style={{ '--position': `${(year - firstYear) / (lastYear - firstYear) * 100}%` } as CSSProperties} aria-hidden="true"><span>◀ ▶</span></div>
               <input
                 type="range"
                 min={firstYear}
@@ -342,6 +311,7 @@ export default function Projects() {
                 step="0.01"
                 value={year}
                 aria-label="Project timeline"
+                aria-orientation={desktopTimeline ? 'vertical' : 'horizontal'}
                 aria-valuetext={`${project.period}: ${project.title}`}
                 onPointerDown={(event) => {
                   if (event.button !== 0) return;
@@ -369,8 +339,8 @@ export default function Projects() {
               />
             </div>
             <div className="project-timeline__labels">
-              {projects.map((item, i) => (
-                <button key={item.link} type="button" onClick={() => select(i)} aria-current={index === i ? 'true' : undefined} style={{ left: `${(item.year - firstYear) / (lastYear - firstYear) * 100}%` }}>
+              {(desktopTimeline ? [...projects].reverse() : projects).map((item) => (
+                <button key={item.link} type="button" onClick={() => select(projects.indexOf(item))} aria-current={project === item ? 'true' : undefined} style={{ '--position': `${(item.year - firstYear) / (lastYear - firstYear) * 100}%` } as CSSProperties}>
                   {item.year}
                 </button>
               ))}
@@ -382,7 +352,7 @@ export default function Projects() {
               {playing ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
               {playing ? 'Pause' : index === projects.length - 1 ? 'Play from the beginning' : 'Play projects'}
             </button>
-            <span className="projects-controls__hint">Scroll through projects · continue for footer</span>
+            <span className="projects-controls__hint">Drag the timeline to explore projects</span>
             <div className="projects-controls__arrows">
               <button type="button" onClick={() => select(index - 1)} disabled={index === 0} aria-label="Previous project"><ArrowLeft size={16} /></button>
               <button type="button" onClick={() => select(index + 1)} disabled={index === projects.length - 1} aria-label="Next project"><ArrowRight size={16} /></button>
@@ -390,6 +360,15 @@ export default function Projects() {
           </div> */}
         </section>
       </main>
+      <div className="mt-20 pt-10 md:mt-28">
+        <div className="mb-8 flex flex-wrap items-end justify-center gap-4">
+          <div>
+            <h2 className="text-3xl font-light tracking-tight md:text-5xl">Beyond the <span className="font-playfair italic">case study.</span></h2>
+          </div>
+          
+        </div>
+        <PanoramicGallery />
+      </div>
       <Footer />
     </div>
   );

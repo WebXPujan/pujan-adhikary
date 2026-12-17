@@ -1,545 +1,204 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Expand, Pause, Play, Moon, Sun } from 'lucide-react';
-import { CaseStudySection as StorySection } from '@/components/case-studies/CaseStudySection';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { CaseStudySection as Section } from '@/components/case-studies/CaseStudySection';
 import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 
 type CaseScreen = {
   src: string;
-  title: string;
   alt: string;
   caption: string;
 };
 
-type CarouselSlide = {
-  screen: CaseScreen;
-  label: string;
-  summary: string;
-};
-
 const screens: Record<string, CaseScreen> = {
   prompt: {
-    src: '/qeleo-case-study/image1.png',
-    title: 'Prompt IDE — Configuration and output workspace',
+    src: '/qeleo-case-study/qeleo-ide.jpg',
     alt: 'Qeleo Prompt IDE with prompt configuration and output side by side',
-    caption: 'Split-panel layout with structured inputs, variant tabs, output views, and token telemetry.',
+    caption: 'Experiment and evaluate without losing context: configuration, variant tabs, output views and token telemetry.',
   },
   chat: {
     src: '/qeleo-case-study/image2.png',
-    title: 'Qeleo Chat — Multimodal conversation',
     alt: 'Qeleo Chat conversation with generated images',
-    caption: 'Image generation inside a familiar conversational workspace.',
+    caption: 'A familiar conversational flow, with generated imagery in the conversation.',
   },
   usage: {
     src: '/qeleo-case-study/image3.png',
-    title: 'Qeleo Chat — Usage dashboard',
     alt: 'Qeleo Chat usage dashboard with a model-consumption chart',
-    caption: 'Usage overview, time-range filters, and comparative model consumption.',
+    caption: 'Usage information when needed: model consumption, time-range filters and remaining limits.',
   },
   overview: {
     src: '/qeleo-case-study/image4.png',
-    title: 'Developer Hub — Operational overview',
     alt: 'Developer Hub overview with operational status and API request analytics',
-    caption: 'A modular view of operational status, API requests, credentials, and developer resources.',
-  },
-  errors: {
-    src: '/qeleo-case-study/image5.png',
-    title: 'Developer Hub — Error investigation',
-    alt: 'Developer Hub error investigation with diagnostics and request logs',
-    caption: 'Recent errors, diagnostic context, and request details arranged for investigation.',
-  },
-  api: {
-    src: '/qeleo-case-study/image6.png',
-    title: 'Developer Hub — Shell and API Explorer',
-    alt: 'Developer Hub Shell and visual API Explorer',
-    caption: 'Two ways to explore and test APIs in one workspace.',
-  },
-  docs: {
-    src: '/qeleo-case-study/image7.png',
-    title: 'Developer Hub — Integrated documentation',
-    alt: 'Developer Hub documentation with topic navigation and supporting resources',
-    caption: 'Topic navigation, primary documentation, and supporting resources.',
+    caption: 'Operational status, request analytics and developer resources at a glance.',
   },
   cloud: {
-    src: '/qeleo-case-study/image8.png',
-    title: 'Qeleo Cloud — Model catalog',
+    src: '/qeleo-case-study/qeleo-cloud.jpg',
     alt: 'Qeleo Cloud model catalog with pricing, Total Thinktime, and workspace links',
-    caption: 'Model catalog with contextual links to Prompt IDE, Chat, and Developer Hub.',
+    caption: 'Model discovery becomes an entry point into connected workspaces, with model metadata, pricing, Total Thinktime and product links.',
   },
 };
 
-const showcaseSlides: CarouselSlide[] = [
-  {
-    screen: screens.prompt,
-    label: '01 / PROMPT IDE',
-    summary: 'A structured space for prompt configuration, experimentation, and output inspection.',
-  },
-  {
-    screen: screens.chat,
-    label: '02 / QELEO CHAT',
-    summary: 'A multimodal chat workspace for conversations, generated media, and code.',
-  },
-  {
-    screen: screens.overview,
-    label: '03 / DEVELOPER HUB',
-    summary: 'Operational monitoring, troubleshooting, API exploration, and documentation.',
-  },
-  {
-    screen: screens.cloud,
-    label: '04 / QELEO CLOUD',
-    summary: 'Model discovery connected directly to the rest of the product ecosystem.',
-  },
-];
-
-const chatSlides: CarouselSlide[] = [
-  {
-    screen: screens.chat,
-    label: '01 / CONVERSATIONAL WORKSPACE',
-    summary: 'Text, voice input, image generation, code, and audio in one familiar flow.',
-  },
-  {
-    screen: screens.usage,
-    label: '02 / USAGE MANAGEMENT',
-    summary: 'A dedicated view for exploring consumption and remaining usage limits.',
-  },
-];
-
-const developerSlides: CarouselSlide[] = [
-  {
-    screen: screens.overview,
-    label: '01 / OPERATIONAL OVERVIEW',
-    summary: 'Status, API requests, credentials, recent errors, and resources at a glance.',
-  },
-  {
-    screen: screens.errors,
-    label: '02 / ERROR INVESTIGATION',
-    summary: 'Keep recent issues, diagnostic context, and request logs in view together.',
-  },
-  {
-    screen: screens.api,
-    label: '03 / API EXPLORATION',
-    summary: 'A command-line Shell alongside a guided visual API Explorer.',
-  },
-  {
-    screen: screens.docs,
-    label: '04 / INTEGRATED DOCUMENTATION',
-    summary: 'Reference material connected to the implementation workflow.',
-  },
-];
-
-function ContentBlock({ title, children }: { title: string; children: ReactNode }) {
+function ScreenshotFrame({ screen }: { screen: CaseScreen }) {
   return (
-    <div className="rounded-2xl border border-border bg-secondary/40 p-5 md:p-6">
-      <h3 className="mb-2 flex items-center gap-2 text-base font-medium text-foreground">
-        <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-primary" />{title}
-      </h3>
-      <p>{children}</p>
-    </div>
-  );
-}
-
-function ScreenshotFrame({
-  screen,
-  onInspect,
-}: {
-  screen: CaseScreen;
-  onInspect: (screen: CaseScreen) => void;
-}) {
-  return (
-    <figure className="my-10">
-      <button
-        type="button"
-        onClick={() => onInspect(screen)}
-        className="block w-full overflow-hidden rounded-[1.5rem] border border-primary/20 bg-primary/10 p-3 text-left transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:p-5"
-        aria-label={`Zoom in: ${screen.title}`}
-      >
-        <img src={screen.src} alt={screen.alt} className="block h-auto w-full rounded-lg shadow-lg" />
-      </button>
-      <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm text-muted-foreground">
-        <span>{screen.caption}</span>
-        <button
-          type="button"
-          onClick={() => onInspect(screen)}
-          className="inline-flex shrink-0 items-center gap-1 text-foreground transition-colors hover:text-primary"
-        >
-          Zoom <Expand className="h-4 w-4" />
-        </button>
-      </figcaption>
+    <figure className="mb-4">
+      <img src={screen.src} alt={screen.alt} className="block h-auto w-full rounded-xl" />
+      <figcaption className="mt-4 text-center text-sm text-muted-foreground">{screen.caption}</figcaption>
     </figure>
   );
 }
 
-function ScreenshotCarousel({
-  label,
-  slides,
-  onInspect,
-}: {
-  label: string;
-  slides: CarouselSlide[];
-  onInspect: (screen: CaseScreen) => void;
-}) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ pointerId: number; x: number; scrollLeft: number } | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    setIsPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }, []);
-
-  useEffect(() => {
-    if (!isPlaying || isPaused) return;
-
-    const intervalId = window.setInterval(() => {
-      const track = trackRef.current;
-      const firstSlide = track?.firstElementChild as HTMLElement | null;
-      if (!track || !firstSlide) return;
-
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      const nextScroll = track.scrollLeft + firstSlide.getBoundingClientRect().width + 16;
-      track.scrollTo({
-        left: track.scrollLeft >= maxScroll - 8 ? 0 : Math.min(nextScroll, maxScroll),
-        behavior: 'smooth',
-      });
-    }, 5000);
-
-    return () => window.clearInterval(intervalId);
-  }, [isPaused, isPlaying]);
-
-  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest('button')) return;
-    const track = event.currentTarget;
-    dragRef.current = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      scrollLeft: track.scrollLeft,
-    };
-    track.setPointerCapture(event.pointerId);
-    setIsPaused(true);
-  };
-
-  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
-    event.preventDefault();
-    event.currentTarget.scrollLeft =
-      dragRef.current.scrollLeft - (event.clientX - dragRef.current.x);
-  };
-
-  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    setIsPaused(false);
-  };
-
+function ImagePlaceholder({ label, description }: { label: string; description: string }) {
   return (
-    <div className="my-10 rounded-[1.75rem] border border-border bg-secondary/40 p-4 md:p-6">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</p>
-        <button
-          type="button"
-          onClick={() => setIsPlaying((playing) => !playing)}
-          aria-pressed={isPlaying}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          {isPlaying ? 'Pause' : 'Play'} slideshow
-        </button>
+    <figure className="mb-4">
+      <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 p-8 text-center">
+        <div>
+          <p className="text-sm font-medium text-foreground">{label}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+        </div>
       </div>
-
-      <div
-        ref={trackRef}
-        role="region"
-        aria-label={label}
-        aria-roledescription="carousel"
-        className="scroll-container cursor-grab select-none active:cursor-grabbing"
-        onPointerDown={startDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-      >
-        {slides.map(({ screen, label: slideLabel, summary }) => (
-          <article
-            key={`${screen.src}-${slideLabel}`}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={slideLabel}
-            className="w-[80vw] max-w-[820px] overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:w-[62vw] lg:w-[56vw]"
-          >
-            <button
-              type="button"
-              onClick={() => onInspect(screen)}
-              className="block w-full border-b border-border bg-secondary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-              aria-label={`Zoom in: ${screen.title}`}
-            >
-              <img src={screen.src} alt={screen.alt} draggable="false" className="block h-auto w-full" />
-            </button>
-            <div className="flex flex-wrap items-center justify-between gap-4 p-4 md:p-5">
-              <div className="flex max-w-2xl flex-col gap-1">
-                <span className="text-xs font-semibold uppercase tracking-wide text-foreground">{slideLabel}</span>
-                <p className="text-sm leading-6 text-muted-foreground">{summary}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onInspect(screen)}
-                className="rounded-full border border-border px-4 py-2 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                Zoom
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
+      <figcaption className="mt-4 text-center text-sm text-muted-foreground">Image placeholder</figcaption>
+    </figure>
   );
 }
 
 export default function QeleoCaseStudy() {
-  const [selectedScreen, setSelectedScreen] = useState<CaseScreen | null>(null);
   const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light');
   const isDarkPreview = previewTheme === 'dark';
 
   return (
     <>
-        <header className="pb-16 pt-16 md:pb-24 md:pt-24">
-          <div className="max-w-4xl">
-            <CaseStudyHeroText>
-              <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI product design · Design systems · SaaS</p>
-              <h1 className="font-playfair text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl sm:leading-[1.05] md:text-7xl lg:text-[80px]">Designing a connected AI ecosystem<span className="text-primary">.</span></h1>
-              <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
-                Led the end-to-end design of four interconnected AI products—Prompt IDE, Qeleo Chat, Developer Hub, and Qeleo Cloud—from initial concepts to soft launch, backed by a shared design system.
-              </p>
-              <a href="#background" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
-            </CaseStudyHeroText>
-          </div>
-          <div className="relative z-10 mt-14 overflow-hidden rounded-3xl bg-[#202020] p-6 text-white md:mt-20 md:p-12">
-            <p className="mb-6 text-xs uppercase tracking-[0.2em] text-white/50">Qeleo / A connected AI ecosystem</p>
-            <button
-              type="button"
-              onClick={() => setSelectedScreen(screens.cloud)}
-              aria-label={`Zoom in: ${screens.cloud.title}`}
-              className="block w-full overflow-hidden rounded-xl border border-white/15 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <img src={screens.cloud.src} alt={screens.cloud.alt} className="block h-auto w-full" />
-            </button>
-            <p className="mt-5 text-xs text-white/60">Qeleo Cloud · Model catalog</p>
-          </div>
-          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-4">
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Role</dt>
-              <dd className="mt-2 text-sm">Lead Product Designer</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Company</dt>
-              <dd className="mt-2 text-sm">Qeleo Inc.</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Timeline</dt>
-              <dd className="mt-2 text-sm">April 2022–2024</dd>
-            </div>
-            <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Launch</dt>
-              <dd className="mt-2 text-sm">Soft-launched</dd>
-            </div>
+      <header className="relative z-10 pb-16 pt-16 md:pb-24 md:pt-24">
+        <div className="max-w-4xl md:mb-12">
+          <CaseStudyHeroText>
+            <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI product design · Systems thinking · Zero to one</p>
+            <h1 className="font-playfair text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl sm:leading-[1.05] md:max-w-[80%] md:text-7xl lg:text-[80px]">Four products. One connected AI ecosystem<span className="text-primary">.</span></h1>
+            <p className="mt-8 text-lg leading-8 text-muted-foreground md:max-w-[80%] md:text-xl">How I led the design of Qeleo from concept to soft launch, making diverse AI workflows feel like part of one coherent experience.</p>
+            <a href="#impact-at-a-glance" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+          </CaseStudyHeroText>
+        </div>
+      </header>
+
+      <article className="relative z-20">
+        <figure className="mb-4">
+          <img src={`/qeleo-case-study/banner.jpg`} alt={`One design system`} className="h-full w-full rounded-xl object-cover object-top" />
+          <figcaption className="mt-4 text-center text-sm text-muted-foreground">Four products, one design foundation.</figcaption>
+        </figure>
+
+        <div className="mt-10 space-y-5 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
+          <p>Qeleo brings AI model discovery, prompt development, everyday interaction and developer integration into a connected ecosystem. As the sole designer, I owned the end-to-end experience across its four web applications, from research and information architecture to prototyping, visual design and developer handoff.</p>
+          <dl className="grid grid-cols-2 gap-6 border-t border-border pt-6 sm:grid-cols-4">
+            <div><dt className="text-xs uppercase tracking-wide">Role</dt><dd className="mt-2 text-sm text-foreground">Lead Product Designer</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide">Company</dt><dd className="mt-2 text-sm text-foreground">Qeleo Inc.</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide">Timeline</dt><dd className="mt-2 text-sm text-foreground">April 2022–2024</dd></div>
+            <div><dt className="text-xs uppercase tracking-wide">Team &amp; status</dt><dd className="mt-2 text-sm text-foreground">Sole designer; PMs and engineers · Soft-launched</dd></div>
           </dl>
-        </header>
+        </div>
 
-          <article>
-            <ScreenshotCarousel
-              label="Ecosystem overview · Drag to explore all 4 products"
-              slides={showcaseSlides}
-              onInspect={setSelectedScreen}
-            />
+        <Section wide label="Impact at a glance" title="Four products, one shared foundation.">
+          <p>Four interconnected AI products progressed from initial concepts to soft launch. I created one shared Atomic Design system from scratch, established connected product navigation, and worked with engineers who implemented reusable frontend components.</p>
+          <p>The value of this work was not simply the number of interfaces delivered. It was establishing an experience that could accommodate different user needs without becoming four disconnected products.</p>
+          <figure className="mb-4">
+            <img src={`/qeleo-case-study/qeleo-unified.jpg`} alt={`unified system`} className="h-full w-full rounded-xl object-cover object-top" />
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">Unified Design System.</figcaption>
+          </figure>
+        </Section>
 
-          <StorySection label="Background" title="Creating a connected AI ecosystem">
-            <p>
-              Qeleo connects AI experimentation, interaction, model discovery, and developer integration. As the sole designer, I led design across all four products, from research and information architecture to prototyping, visual design, and developer handoff.
-            </p>
-            <ContentBlock title="Ecosystem architecture">
-              Qeleo Cloud connects model discovery directly with Prompt IDE, Qeleo Chat, and Developer Hub.
-            </ContentBlock>
-            <ContentBlock title="Design strategy">
-              Simplify technical information, reduce unnecessary navigation, and establish reusable foundations across products.
-            </ContentBlock>
-            <p>
-              The work spanned four interconnected AI web apps and one shared Atomic Design system—from initial concept to soft launch, with sole product design ownership.
-            </p>
-          </StorySection>
-
-          <StorySection label="Prompt IDE" title="A structured workspace for prompt development">
-            <p>
-              Prompt IDE supports prompt configuration, experimentation, and output inspection in one consistent workflow. I placed configuration and output side by side so users could iterate without switching screens.
-            </p>
-            <ContentBlock title="What I did">
-              Designed split-panel controls for model selection, variables, media, system messages, and structured inputs. Variant tabs support comparing prompt versions, while Rendered, Text, Machine, and Raw output views support different inspection needs.
-            </ContentBlock>
-            <ContentBlock title="Outcome">
-              Input and output tokens, tokens per second, and time to first token stay visible in the workspace alongside the output.
-            </ContentBlock>
-            <ScreenshotFrame screen={screens.prompt} onInspect={setSelectedScreen} />
-          </StorySection>
-
-          <StorySection label="Qeleo Chat" title="Multimodal AI in a familiar conversational flow">
-            <p>
-              Qeleo Chat brings text, speech-to-text, image generation, code, and audio files into a conversational workspace with model access, chat history, a prompt composer, and response feedback.
-            </p>
-            <ContentBlock title="Usage management">
-              A dedicated dashboard helps people understand their AI consumption and remaining limits, with time-range filters and comparisons across models. Shared color tokens support both light and dark themes.
-            </ContentBlock>
-            <ScreenshotCarousel
-              label="Qeleo Chat · Drag to explore 2 screens"
-              slides={chatSlides}
-              onInspect={setSelectedScreen}
-            />
-          </StorySection>
-
-          <StorySection label="Developer Hub" title="Simplifying the developer experience">
-            <p>
-              I worked with product managers and engineers to organize monitoring, troubleshooting, API testing, and documentation into four functional areas.
-            </p>
-            <ContentBlock title="Investigation and API exploration">
-              The overview consolidates operational status, API requests, credentials, version information, recent errors, and developer resources. Error investigation keeps recent issues, diagnostics, and request logs visible together. A command-line Shell and visual API Explorer support different levels of familiarity.
-            </ContentBlock>
-            <ContentBlock title="Integrated documentation">
-              A three-column layout separates topic navigation, primary reading content, and supporting resources, keeping reference material close to implementation.
-            </ContentBlock>
-            <ScreenshotCarousel
-              label="Developer Hub · Drag to explore 4 screens"
-              slides={developerSlides}
-              onInspect={setSelectedScreen}
-            />
-          </StorySection>
-
-          <StorySection label="Qeleo Cloud" title="Connecting model discovery with the wider ecosystem">
-            <p>
-              Qeleo Cloud provides a searchable, sortable model catalog with identifiers, categories, providers, and price per second. Total Thinktime—the cumulative model processing time consumed by a user—makes usage information visible alongside model details.
-            </p>
-            <ContentBlock title="Contextual navigation">
-              Direct links to Developer Hub, Prompt IDE, and Chat within model rows connect discovery to the product workspaces.
-            </ContentBlock>
-            <ScreenshotFrame screen={screens.cloud} onInspect={setSelectedScreen} />
-          </StorySection>
-
-          <StorySection label="Design system" title="One design foundation for four products">
-            <p>
-              I created the shared design system from scratch to support consistency, scalability, and developer handoff across distinct workflows. It combined Atomic Design methodology with foundations for color, typography, spacing, layout, and iconography.
-            </p>
-            <ContentBlock title="Components and handoff">
-              The reusable library includes components, variants, states, and guidance. Developers implemented reusable frontend components based on the system.
-            </ContentBlock>
-            <ContentBlock title="Theme tokens">
-              Shared components use different color tokens for light and dark themes, allowing visual adaptation without duplicating the component library.
-            </ContentBlock>
-
-            <div className="my-8 rounded-[1.5rem] border border-primary/20 bg-primary/10 p-5 md:p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-                <h3 className="text-base font-medium">Theme token preview</h3>
-                <div className="inline-flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTheme('light')}
-                    aria-pressed={!isDarkPreview}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                      !isDarkPreview ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-secondary'
-                    }`}
-                  >
-                    <Sun className="h-4 w-4" /> Light
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTheme('dark')}
-                    aria-pressed={isDarkPreview}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                      isDarkPreview ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-secondary'
-                    }`}
-                  >
-                    <Moon className="h-4 w-4" /> Dark
-                  </button>
-                </div>
-              </div>
-              <div className={`rounded-lg border p-5 transition-colors ${isDarkPreview ? 'border-zinc-700 bg-zinc-950 text-white' : 'border-border bg-secondary/30 text-foreground'}`}>
-                <p className="font-medium">Reusable interface component</p>
-                <p className={`mt-2 text-sm ${isDarkPreview ? 'text-zinc-400' : 'text-muted-foreground'}`}>
-                  Shared components adapt through color tokens, not duplicated libraries.
-                </p>
-              </div>
-            </div>
-          </StorySection>
-
-          <StorySection label="Outcomes" title="From initial concepts to soft launch">
-            <p>
-              Four interconnected products progressed from initial concepts to soft launch. The work established a shared design system, connected product navigation, and reusable frontend components implemented with the development team.
-            </p>
-            <ContentBlock title="Key learning — organize complexity, don't erase it">
-              Make complex tasks easier to navigate while preserving the depth and flexibility technical users need.
-            </ContentBlock>
-            <ContentBlock title="Challenges as sole designer">
-              Understanding complex AI and technical concepts, maintaining consistency across products, and collaborating closely with developers were central challenges.
-            </ContentBlock>
-            <ContentBlock title="What I would do differently">
-              Establish design-system foundations earlier, prioritize accessibility throughout the process, and collect more product analytics.
-            </ContentBlock>
-            <p>
-              Qeleo reinforced the importance of designing coherent systems rather than isolated screens—and of connecting user needs, technical requirements, and scalable design foundations.
-            </p>
-          </StorySection>
-
-          <section className="relative mt-8 overflow-hidden rounded-3xl bg-[#202020] p-8 text-white md:p-14">
-            <div className="relative flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="max-w-2xl font-playfair text-3xl font-light tracking-tight md:text-5xl">Thanks for exploring the ecosystem.</h2>
-                <p className="mt-4 opacity-75">Interested in working together?</p>
-              </div>
-              <Link
-                to="/contact"
-                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 py-3 text-sm text-[#202020] transition-opacity hover:opacity-80 sm:self-auto"
-              >
-                Get in touch <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </section>
-
-          <div className="mt-12 flex justify-between border-t border-border pt-6 text-sm mb-20">
-            <Link to="/projects" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4" /> All projects
-            </Link>
-            <Link to="/project/7en" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
-              7en Case Study <ArrowRight className="h-4 w-4" />
-            </Link>
+        <Section wide label="The challenge" title="Different workflows, one ecosystem.">
+          <p>The central challenge was designing for people with different goals and levels of technical familiarity. Someone experimenting with a prompt needs control over model inputs and outputs. Someone using AI conversationally needs a straightforward way to ask questions or generate content. Developers need operational visibility, API tools and documentation. Model discovery must support all of these paths.</p>
+          <p>As the sole designer, I needed to translate complex AI concepts into understandable interfaces while balancing product requirements and engineering feasibility. Making everything look the same would not solve this problem. I needed to establish consistency where it helped users and allow each workspace to adapt to its purpose.</p>
+          <div className="mx-auto max-w-2xl space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">Research and discovery</h3>
+            <p>I conducted user interviews and research as part of the early design work, alongside collaboration with product managers and developers. My focus was to connect user needs with the technical requirements of each product and determine where shared patterns would be useful.</p>
+            <figure className="mb-4">
+            <img src={`/qeleo-case-study/qeleo-research.jpg`} alt={`Interviews`} className="h-full w-full rounded-xl object-cover object-top" />
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">Research and discovery.</figcaption>
+          </figure>
           </div>
-          </article>
-      <Dialog
-        open={selectedScreen !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedScreen(null);
-        }}
-      >
-        <DialogContent className="max-h-[92vh] max-w-6xl gap-0 overflow-y-auto p-0">
-          <DialogHeader className="border-b border-border px-6 py-4 pr-12 text-left">
-            <DialogTitle className="text-base font-medium">
-              {selectedScreen?.title ?? 'Product screen'}
-            </DialogTitle>
-            <DialogDescription>
-              {selectedScreen?.caption ?? 'Original supplied product UI'}
-            </DialogDescription>
-          </DialogHeader>
-          {selectedScreen && (
-            <div className="bg-secondary/30 p-4 md:p-6">
-              <img
-                src={selectedScreen.src}
-                alt={selectedScreen.alt}
-                className="block h-auto max-h-[72vh] w-full rounded border border-border object-contain"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          <div className="mx-auto max-w-2xl space-y-5 pt-4">
+            <h3 className="text-xl font-medium text-foreground">My strategy: connect discovery with action</h3>
+            <p>I organized the ecosystem around four complementary activities: discover a model, experiment with it, interact with it and integrate it into an application. Qeleo Cloud acts as a discovery point, while Prompt IDE, Chat and Developer Hub provide purpose-built environments for the next task.</p>
+            <p>I treated the distinction between these activities as a way to decide when to reuse an interaction and when to design a specialized one. The model catalog could use a common discovery pattern, but experimentation and conversational interaction needed fundamentally different workspaces. This was a product-level information architecture decision, not merely a navigation decision. By connecting the workspaces at relevant points and establishing common design foundations, I aimed to reduce unnecessary navigation and preserve familiarity as users moved between tools.</p>
+            <figure className="mb-4">
+            <img src={`/qeleo-case-study/product-relation.jpg`} alt={`Product relationship diagram`} className="h-full w-full rounded-xl object-cover object-top" />
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">Qeleo Cloud connects to Prompt IDE, Qeleo Chat and Developer Hub, with a shared design system beneath all four.</figcaption>
+          </figure>
+          </div>
+        </Section>
+
+        <Section wide label="Design decision 01 / Prompt IDE" title="Reducing friction in AI experimentation.">
+          <p>Prompt development is iterative: users configure a model, adjust instructions, run a prompt and inspect the output before making another change. A workflow that separates these activities across screens can interrupt that cycle.</p>
+          <p>I designed a split-panel workspace that keeps configuration and output visible side by side. Structured controls accommodate models, variables, media, system messages and other inputs, while variant tabs help users organize and compare prompt versions.</p>
+          <p>I also supported different levels of output inspection through Rendered, Text, Machine and Raw views. Token counts, tokens per second and time to first token are visible alongside the response, connecting the quality of the output with its performance characteristics.</p>
+          <p>The resulting experience preserves technical depth while keeping the process of configuring, running and evaluating a prompt in one continuous workspace.</p>
+          <ScreenshotFrame screen={screens.prompt} />
+        </Section>
+
+        <Section wide label="Design decision 02 / Qeleo Chat" title="Making powerful AI feel familiar.">
+          <p>Multimodal AI introduces multiple ways to interact with a model, but exposing each capability as a separate tool can make everyday tasks feel unnecessarily complicated. I chose a familiar conversational workspace as the foundation.</p>
+          <p>The prompt composer, model access, chat history and response feedback support a consistent interaction pattern across text, speech-to-text input, image generation, code and audio files. I separated usage management from the main conversation, giving users a dedicated view of consumption and remaining limits without crowding the chat experience.</p>
+          <p>Time-range filters and model comparisons make usage easier to inspect. Shared theme tokens support light and dark appearances while keeping the underlying interaction patterns consistent.</p>
+          <ScreenshotFrame screen={screens.chat} />
+          <ScreenshotFrame screen={screens.usage} />
+        </Section>
+
+        <Section wide label="Design decision 03 / Developer Hub" title="Designing for different technical needs.">
+          <p>Developers need different kinds of information depending on whether they are monitoring a system, investigating an error, testing an API or reading documentation. My challenge was to organize these activities without losing the connection between them.</p>
+          <p>Working with product managers and engineers, I structured the Hub around four functional areas. The overview consolidates operational status, request analytics, credentials, versions, recent errors and developer resources. The investigation view brings diagnostic context and request logs together so users can inspect an issue without treating each piece of information as an isolated destination.</p>
+          <p>For API exploration, I provided both a command-line Shell and a visual API Explorer. This supports different levels of familiarity while preserving access to the same underlying workflow. Integrated documentation uses a three-column layout, separating topics, reading content and supporting resources to keep reference material close to implementation.</p>
+          <figure className="mb-4">
+            <video
+              src="https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/qeleo-dev.mp4"
+              poster={screens.overview.src}
+              aria-label="Qeleo Developer Hub demonstration"
+              className="block h-auto w-full rounded-xl"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            >
+              Your browser does not support video playback.
+            </video>
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">Qeleo Developer Hub demonstration.</figcaption>
+          </figure>
+        </Section>
+
+        <Section wide label="Design decision 04 / Qeleo Cloud" title="Turning model discovery into meaningful action.">
+          <p>A catalog is useful only if users can decide what to do with what they discover. I designed Qeleo Cloud as a searchable, sortable model catalog with structured identifiers, categories, providers and price-per-second information.</p>
+          <p>I surfaced Total Thinktime, the cumulative model processing time consumed by a user, alongside the model information. Contextual links within model rows connect users directly to Prompt IDE, Chat and Developer Hub.</p>
+          <p>Rather than making discovery a disconnected browsing experience, this approach connects model selection with the next relevant task. It makes the relationship between the four products tangible within the interface.</p>
+          <ScreenshotFrame screen={screens.cloud} />
+        </Section>
+
+        <Section wide label="Design decision 05 / Atomic Design System" title="Scaling four products without scaling inconsistency.">
+          <p>As the sole designer, I needed a repeatable way to maintain quality across four products with very different interaction requirements. I created a shared design system from scratch, using Atomic Design methodology to organize reusable interface elements into a consistent foundation.</p>
+          <p>The system brought together color, typography, spacing, layout and iconography, alongside components, variants, states and usage guidance. Instead of forcing a conversational interface, developer dashboard and prompt workspace into the same layout, I maintained a common visual language and allowed their structures to reflect their specific tasks.</p>
+          <p>Shared components use different color tokens for light and dark themes, avoiding the need to duplicate the component library. Engineers implemented reusable frontend components based on the system, connecting the design foundation with development.</p>
+         
+          <figure className="mb-4">
+            <img src={`/qeleo-case-study/qeleo-ds.jpg`} alt={`Design system image`} className="h-full w-full rounded-xl object-cover object-top" />
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">A component-library or token</figcaption>
+          </figure>
+        </Section>
+
+        <Section wide label="Outcomes and reflection" title="A foundation for a connected ecosystem.">
+          <p>Qeleo progressed from concept to soft launch across four interconnected products. The shared design system, connected navigation and implemented reusable frontend components established a foundation for future development.</p>
+          <p>I would evaluate the user experience through cross-product task completion, prompt iteration efficiency and developer task success. For the design system, I would track component adoption and the effort required to deliver consistent interfaces.</p>
+          <figure className="mb-4">
+            <img src={`https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/promptIDE-1.jpg`} alt={`Devtool`} className="h-full w-full rounded-xl object-cover object-top" />
+            <figcaption className="mt-4 text-center text-sm text-muted-foreground">Prompt iteration time, developer task success</figcaption>
+          </figure>
+          <p>Qeleo taught me to organize complexity rather than erase it. If I were approaching the project again, I would establish the design-system foundations earlier, embed accessibility more intentionally throughout the process and collect more product analytics.</p>
+          <p>My biggest takeaway is that designing an ecosystem means thinking beyond individual screens. The real challenge is connecting user needs, technical constraints and reusable design decisions into an experience that can grow coherently.</p>
+        </Section>
+
+        
+        <div className="mb-20 mt-12 flex justify-between border-t border-border pt-6 text-sm">
+          <Link to="/projects" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All projects</Link>
+          <Link to="/project/7en" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">7en Case Study <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </article>
+
     </>
   );
 }

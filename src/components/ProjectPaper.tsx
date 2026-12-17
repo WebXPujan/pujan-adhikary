@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { PAPER_ASPECT_RATIO, paperWidth } from './projectPaperGeometry';
 
 export type PaperProject = {
   year: number;
@@ -8,6 +10,7 @@ export type PaperProject = {
   summary: string;
   link: string;
   image: string;
+  video?: string;
   color: string;
 };
 
@@ -30,13 +33,13 @@ void main() {
   float c = clamp(uC, 0.0, 1.0);
   float bend = sin(3.14159265 * c);
   float r = length(p);
-  float edge = r / 0.8004;
+  float edge = r / 0.625;
   float angle = atan(p.y + 0.00001, p.x + 0.00001);
   float shrink = 1.0 - 0.17 * smoothstep(0.0, 0.7, c);
   float wrap = max(mix(0.0, 2.8, smoothstep(0.04, 0.9, c)), 0.0015);
   float lump = 1.0 + c * (0.09 * sin(3.0 * angle + uSeed * 6.283) + 0.06 * sin(5.0 * angle - uSeed * 17.0));
   float phi = wrap * edge * lump;
-  float radius = 0.8004 * shrink / wrap;
+  float radius = 0.625 * shrink / wrap;
   float twist = (uSeed - 0.5) * 2.6 * bend * edge;
   vec2 turned = vec2(p.x * cos(twist) - p.y * sin(twist), p.x * sin(twist) + p.y * cos(twist));
   vec2 dir = turned / max(r, 0.00001);
@@ -96,67 +99,34 @@ function shader(gl: WebGLRenderingContext, type: number, source: string) {
   return result;
 }
 
-function drawPoster(project: PaperProject, index: number, image: HTMLImageElement | undefined) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 800;
-  canvas.height = 1000;
+const isVideoFile = (src: string) => /\.(?:mp4|webm|ogv)(?:[?#]|$)/i.test(src);
+const isAnimatedImage = (src: string) => /\.(?:gif|webp)(?:[?#]|$)/i.test(src);
+
+function drawPoster(project: PaperProject, media: HTMLImageElement | HTMLVideoElement | undefined, canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not create project artwork.');
   ctx.fillStyle = project.color;
-  ctx.fillRect(0, 0, 800, 1000);
-  ctx.fillStyle = '#292929';
-  ctx.font = '600 19px sans-serif';
-  ctx.fillText('SELECTED WORK', 55, 66);
-  ctx.fillText('PUJAN ADHIKARY', 55, 91);
-  ctx.textAlign = 'right';
-  ctx.fillText(project.period, 745, 66);
-  ctx.textAlign = 'left';
-  ctx.font = '600 18px sans-serif';
-  ctx.fillText(project.category.toUpperCase(), 55, 208, 690);
-  ctx.font = '96px Georgia, serif';
-  const lines: string[] = [];
-  let line = '';
-  for (const word of project.title.split(' ')) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > 690) {
-      lines.push(line);
-      line = word;
-    } else line = next;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const mediaWidth = media instanceof HTMLVideoElement ? media.videoWidth : media?.naturalWidth;
+  const mediaHeight = media instanceof HTMLVideoElement ? media.videoHeight : media?.naturalHeight;
+  if (media && mediaWidth && mediaHeight) {
+    const scale = Math.max(canvas.width / mediaWidth, canvas.height / mediaHeight);
+    const w = mediaWidth * scale;
+    const h = mediaHeight * scale;
+    ctx.drawImage(media, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
   }
-  if (line) lines.push(line);
-  lines.forEach((text, i) => ctx.fillText(text, 55, 300 + i * 95));
-  const imageTop = 570;
-  const imageHeight = 315;
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
-  ctx.fillRect(55, imageTop, 690, imageHeight);
-  if (image?.naturalWidth && image.naturalHeight) {
-    const scale = Math.max(690 / image.naturalWidth, imageHeight / image.naturalHeight);
-    const w = image.naturalWidth * scale;
-    const h = image.naturalHeight * scale;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(55, imageTop, 690, imageHeight);
-    ctx.clip();
-    ctx.drawImage(image, 55 + (690 - w) / 2, imageTop + (imageHeight - h) / 2, w, h);
-    ctx.restore();
-  }
-  ctx.fillStyle = '#292929';
-  ctx.font = '600 19px sans-serif';
-  ctx.fillText(`PROJECT ${String(index + 1).padStart(2, '0')}`, 55, 945);
-  ctx.textAlign = 'right';
-  ctx.fillText('DESIGN ARCHIVE', 745, 945);
   return canvas;
 }
 
-function mesh() {
+function mesh(aspectRatio: number) {
   const cols = 80;
-  const rows = 100;
+  const rows = 60;
   const data: number[] = [];
   const indices: number[] = [];
   for (let y = 0; y <= rows; y++) {
     for (let x = 0; x <= cols; x++) {
       const px = x / cols - 0.5;
-      const py = (y / rows - 0.5) * 1.25;
+      const py = (y / rows - 0.5) / aspectRatio;
       let fine = 0;
       let coarse = 0;
       for (let i = 0; i < 32; i++) {
@@ -182,14 +152,28 @@ type Props = {
   index: number;
   crumple: number;
   hover: [number, number];
+  fillCard?: boolean;
 };
 
-export default function ProjectPaper({ projects, index, crumple, hover }: Props) {
+export default function ProjectPaper({ projects, index, crumple, hover, fillCard = false }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const textureDirty = useRef(false);
   const stateRef = useRef({ index, crumple, hover });
   const renderRef = useRef<() => void>(() => {});
   const [fallback, setFallback] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const reducedMotion = useReducedMotion();
   stateRef.current = { index, crumple, hover };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -207,8 +191,13 @@ export default function ProjectPaper({ projects, index, crumple, hover }: Props)
     let indexBuffer: WebGLBuffer | null = null;
     let texture: WebGLTexture | null = null;
     const images: (HTMLImageElement | undefined)[] = [];
+    const poster = document.createElement('canvas');
+    poster.width = 800;
+    const aspectRatio = fillCard ? 16 / 10 : PAPER_ASPECT_RATIO;
+    poster.height = Math.round(poster.width / aspectRatio);
     let disposed = false;
     let uploadedIndex = -1;
+    let textureInitialized = false;
     const cleanup = () => {
       disposed = true;
       images.forEach(image => { if (image) { image.onload = null; image.onerror = null; } });
@@ -230,7 +219,7 @@ export default function ProjectPaper({ projects, index, crumple, hover }: Props)
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`Could not link paper program: ${gl.getProgramInfoLog(program)}`);
       gl.useProgram(program);
-      const geometry = mesh();
+      const geometry = mesh(aspectRatio);
       vertexBuffer = gl.createBuffer();
       indexBuffer = gl.createBuffer();
       texture = gl.createTexture();
@@ -267,16 +256,24 @@ export default function ProjectPaper({ projects, index, crumple, hover }: Props)
           canvas.height = pixelHeight;
         }
         const current = stateRef.current;
-        if (uploadedIndex !== current.index) {
+        if (uploadedIndex !== current.index || textureDirty.current) {
           gl.bindTexture(gl.TEXTURE_2D, texture);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawPoster(projects[current.index], current.index, images[current.index]));
+          const video = videoRef.current;
+          const media = video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA ? video : images[current.index];
+          const artwork = drawPoster(projects[current.index], media, poster);
+          if (textureInitialized) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, artwork);
+          else {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, artwork);
+            textureInitialized = true;
+          }
           uploadedIndex = current.index;
+          textureDirty.current = false;
         }
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform2f(viewport, canvas.width, canvas.height);
-        gl.uniform1f(width, Math.min(canvas.width * 0.82, canvas.height * 0.75 / 1.25));
+        gl.uniform1f(width, fillCard ? canvas.width : paperWidth(canvas.width, canvas.height));
         gl.uniform1f(amount, current.crumple);
         gl.uniform1f(seed, [0.27, 0.62, 0.84][current.index % 3]);
         gl.uniform2f(hoverPosition, current.hover[0], current.hover[1]);
@@ -284,8 +281,10 @@ export default function ProjectPaper({ projects, index, crumple, hover }: Props)
       };
       renderRef.current = render;
       projects.forEach((project, i) => {
+        if (isVideoFile(project.image)) return;
         const image = new Image();
         images[i] = image;
+        image.crossOrigin = 'anonymous';
         image.onload = () => { if (disposed) return; if (stateRef.current.index === i) { uploadedIndex = -1; render(); } };
         image.onerror = () => console.error(`Could not load project artwork: ${project.image}`);
         image.src = project.image;
@@ -310,20 +309,103 @@ export default function ProjectPaper({ projects, index, crumple, hover }: Props)
       cleanup();
       setFallback(true);
     }
-  }, [projects]);
+  }, [projects, fillCard]);
 
   useEffect(() => { renderRef.current(); }, [index, crumple, hover]);
 
   const project = projects[index];
+  const imageIsVideo = isVideoFile(project.image);
+  const videoSource = project.video || (imageIsVideo ? project.image : undefined);
+
+  useEffect(() => {
+    setVideoFailed(false);
+  }, [index]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const animatedImage = !imageIsVideo && isAnimatedImage(project.image);
+    if (!inView || reducedMotion || (!video && (!animatedImage || fallback))) return;
+    let disposed = false;
+    let frame = 0;
+    let lastUpdate = 0;
+    let lastVideoTime = -1;
+    const drawFrame = (time: number) => {
+      if (disposed || document.hidden) return;
+      const videoReady = video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+      const newVideoFrame = videoReady && video.currentTime !== lastVideoTime;
+      if (!fallback && time - lastUpdate >= 1000 / 24 && (newVideoFrame || (animatedImage && !videoReady))) {
+        lastUpdate = time;
+        if (videoReady) lastVideoTime = video.currentTime;
+        textureDirty.current = true;
+        renderRef.current();
+      }
+      frame = requestAnimationFrame(drawFrame);
+    };
+    const updatePlayback = () => {
+      cancelAnimationFrame(frame);
+      if (document.hidden) {
+        video?.pause();
+        return;
+      }
+      video?.play().catch((error: unknown) => {
+        if (disposed || (error instanceof DOMException && error.name === 'AbortError')) return;
+        console.error('Could not play project paper video:', error);
+        setVideoFailed(true);
+      });
+      if (!fallback) frame = requestAnimationFrame(drawFrame);
+    };
+    updatePlayback();
+    document.addEventListener('visibilitychange', updatePlayback);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      video?.pause();
+    };
+  }, [index, inView, fallback, reducedMotion, videoFailed, imageIsVideo, project.image, videoSource]);
+
+  useEffect(() => {
+    if (!videoFailed) return;
+    textureDirty.current = true;
+    renderRef.current();
+  }, [videoFailed]);
+
+  useEffect(() => {
+    if (!reducedMotion) return;
+    textureDirty.current = true;
+    renderRef.current();
+  }, [reducedMotion]);
+
+  const video = videoSource && (!reducedMotion || imageIsVideo) && !videoFailed && (
+    <video
+      ref={videoRef}
+      src={videoSource}
+      crossOrigin="anonymous"
+      muted
+      loop
+      playsInline
+      preload={reducedMotion ? 'auto' : 'metadata'}
+      className={fallback ? 'project-paper__fallback-media' : 'pointer-events-none absolute left-1/2 top-1/2 h-px w-px opacity-[0.001]'}
+      aria-hidden="true"
+      onLoadedData={() => {
+        textureDirty.current = true;
+        renderRef.current();
+      }}
+      onError={() => {
+        console.error(`Could not load project paper video: ${videoSource}`);
+        setVideoFailed(true);
+      }}
+    />
+  );
+
   return (
     <>
       <canvas ref={canvasRef} className="project-paper__canvas" aria-hidden="true" />
+      {!fallback && video}
+      {videoFailed && <p className="sr-only" role="status">{imageIsVideo ? 'Project video unavailable.' : 'Project video unavailable; showing the project image.'}</p>}
       {fallback && (
         <div className="project-paper__fallback" style={{ backgroundColor: project.color }} aria-hidden="true">
-          <div className="project-paper__fallback-meta"><span>Selected work<br />Pujan Adhikary</span><span>{project.period}</span></div>
-          <div><small>{project.category}</small><p>{project.title}</p></div>
-          <img src={project.image} alt="" />
-          <div className="project-paper__fallback-meta"><span>Project {String(index + 1).padStart(2, '0')}</span><span>Design archive</span></div>
+          {video || (!imageIsVideo && <img className="project-paper__fallback-media" src={project.image} alt="" />)}
         </div>
       )}
     </>

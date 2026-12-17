@@ -154,7 +154,7 @@ function Dash({
       type="button"
       aria-current={active ? 'location' : undefined}
       aria-label={`Go to ${section.label}`}
-      className="group relative flex h-7 w-11 items-center border-0 bg-transparent p-0 outline-none md:w-[110px]"
+      className="group relative flex h-3 w-11 items-center border-0 bg-transparent p-0 outline-none md:w-[110px]"
       onClick={() => onSelect(section.id)}
     >
       <span
@@ -342,7 +342,7 @@ export default function ProximitySidebar({
     >
       <div
         className={`flex touch-none flex-col rounded-l-lg bg-background/80 py-2 backdrop-blur-sm ${side === 'right' ? 'items-end' : 'items-start'}`}
-        style={{ gap: 4 }}
+        style={{ gap: 0 }}
         onPointerDown={(event) => {
           if (event.pointerType !== 'touch') {
             suppressClick.current = false;

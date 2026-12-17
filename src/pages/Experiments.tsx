@@ -231,8 +231,7 @@ function DesktopExperimentMarquee({ paused, onSelect }: { paused: boolean; onSel
         <ExperimentMarqueeCanvas items={experiments} paused={paused} onSelect={onSelect} onUnavailable={showFallback} />
       )}
       <div className="experiment-marquee__heading">
-        <h1 className="font-playfair text-4xl font-light tracking-tight lg:text-5xl">Welcome to my mindverse.</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Select an experiment to explore.</p>
+        <h1 className="font-playfair text-4xl font-light tracking-tight lg:text-5xl">Welcome to <br />my mindverse.</h1>
       </div>
     </section>
   );

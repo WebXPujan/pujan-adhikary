@@ -232,6 +232,8 @@
     top: 6rem;
     left: 0;
     right: 0;
+    --section-heading-width: min(88%, 1100px);
+    margin-inline: auto;
   }
 
   .tunnel-timeline .journey-rail {

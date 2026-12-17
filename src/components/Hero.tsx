@@ -109,7 +109,7 @@ const Hero = () => {
       className="relative min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden pt-24 pb-20 md:pb-0"
     >
       {/* Logo watermark */}
-      <div className="relative top-[-150px] left-[0%] opacity-10">
+      <div className="relative top-[-50px] md:top-[-150px] left-[0%] opacity-10">
         <Logo size="lg" className='scale-[400%]' />
       </div>
       

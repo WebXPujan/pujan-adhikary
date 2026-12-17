@@ -7,18 +7,46 @@ import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/componen
 const shots = [
   { src: '/beyond-case/qeleo.webp', alt: 'Qeleo Prompt IDE workspace', label: 'Design shot · Prompt IDE', design: true, description: 'Bring prompt configuration and output into one workspace. The split-panel layout keeps inputs, variants, and results in view together, making it easier to compare changes without losing context.' },
   { src: '/beyond-case/cinqsnipe.gif', alt: 'Cinqsnipe logo and branding', label: 'Logo · Branding', description: 'Logo Branding project for Cinqsnipe.' },
-  { src: '/qeleo-case-study/image2.png', alt: 'Qeleo Chat conversation', label: 'Design shot · Qeleo Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
+  { src: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/7en.mp4', alt: '7en walkthrough', label: 'Design shot · 7en', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
   { src: '/beyond-case/low-poly.gif', alt: 'Person using a virtual reality headset', label: 'Stock photo · Placeholder', description: 'A visual reference for immersive experiences and interfaces that extend beyond a flat screen. This stock photograph is a placeholder rather than a completed product concept.' },
-  { src: '/qeleo-case-study/image4.png', alt: 'Qeleo Developer Hub overview', label: 'Design shot · Developer Hub', design: true, description: 'Give developers a clear starting point for understanding their workspace. Operational status, API activity, credentials, and resources are grouped into a modular overview that supports scanning and investigation.' },
+  { src: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/dg.mp4', alt: 'Qeleo Developer Hub overview', label: 'Design shot · Developer Hub', design: true, description: 'Give developers a clear starting point for understanding their workspace. Operational status, API activity, credentials, and resources are grouped into a modular overview that supports scanning and investigation.' },
   { src: '/beyond-case/sunbi-tattoo.webp', alt: 'Data displayed on a screen', label: 'Stock photo · Placeholder', description: 'A visual reference for turning dense data into a readable hierarchy. This stock image illustrates the theme of analytics; it is not a screenshot of an original dashboard design.' },
   { src: '/qeleo-case-study/image8.png', alt: 'Qeleo Cloud model catalog', label: 'Design shot · Qeleo Cloud', design: true, description: 'Connect model discovery with the tools needed to use a model. The catalog brings model information, pricing, and contextual workspace links together, reducing the distance between exploration and experimentation.' },
   { src: '/beyond-case/xpertpool-logo.webp', alt: 'XpertsPool Logo', label: 'Logo', description: 'Xpertspool is a growing platform providing reliable and affordable tech Experts across the globe with more than 300+ Experts from Nepal, India, and Bangladesh.' },
   { src: '/beyond-case/gw-logo.webp', alt: 'Qeleo Shell and visual API Explorer', label: 'Design shot · API Explorer', design: true, description: 'Support different ways of exploring an API in the same workspace. A command-line Shell sits alongside a visual API Explorer, offering both direct commands and a more guided interaction.' },
-  { src: '/beyond-case/qeleo-chat.jpg', alt: 'Qeleo UI', label: 'Design shot · AI Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
+  { src: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/qeleo.mp4', alt: 'Qeleo UI', label: 'Design shot · AI Chat', design: true, description: 'Keep different forms of AI interaction inside a familiar conversation. Text, generated images, and code share a workspace so users can move between them without switching products.' },
   { src: '/beyond-case/ambigram.gif', alt: 'Pujan Ambigram calligraphy', label: 'Design shot · Calligraphy', description: 'Sometimes I do calligraphy as a creative outlet, exploring letterforms and artistic expression.' }
 ];
 
 const panoramicShots = [...shots, ...shots];
+
+function GalleryMedia({ shot, preview, reducedMotion }: { shot: typeof shots[number]; preview: boolean; reducedMotion: boolean | null }) {
+  const [failed, setFailed] = useState(false);
+  const className = `h-full w-full ${shot.design ? 'object-contain' : 'object-cover'}`;
+
+  if (!/\.(?:mp4|webm)(?:[?#]|$)/i.test(shot.src)) {
+    return <img src={shot.src} alt={preview ? shot.alt : ''} draggable={false} loading={preview ? undefined : 'lazy'} className={className} />;
+  }
+
+  return (
+    <>
+      <video
+        src={shot.src}
+        aria-label={preview ? shot.alt : undefined}
+        aria-hidden={preview ? undefined : true}
+        className={className}
+        autoPlay={!reducedMotion}
+        muted
+        loop
+        playsInline
+        controls={false}
+        preload="metadata"
+        onError={() => setFailed(true)}
+      />
+      {failed && <span role={preview ? 'status' : undefined} className="absolute inset-0 flex items-center justify-center bg-card p-4 text-center text-sm">Video unavailable</span>}
+    </>
+  );
+}
 
 type PreviewFrame = { left: number; top: number; width: number; height: number };
 
@@ -34,6 +62,7 @@ function getExpandedFrame(): PreviewFrame {
 }
 
 function GalleryCard({ index, progress, cardWidth, hidden, onSelect }: { index: number; progress: MotionValue<number>; cardWidth: number; hidden: boolean; onSelect: (button: HTMLButtonElement) => void }) {
+  const reducedMotion = useReducedMotion();
   const step = 2 * Math.PI / panoramicShots.length;
   const radius = cardWidth / (2 * Math.tan(step / 2));
   const angle = useTransform(progress, value => (index - value) * step);
@@ -57,7 +86,7 @@ function GalleryCard({ index, progress, cardWidth, hidden, onSelect }: { index: 
       style={{ x, z, rotateY, opacity, visibility: hidden ? 'hidden' : visibility, width: cardWidth, marginLeft: -cardWidth / 2, marginTop: -cardWidth * 3 / 8 }}
     >
       <span className="relative block h-full w-full overflow-hidden bg-card border border-border">
-        <img src={shot.src} alt="" draggable={false} loading="lazy" className={`h-full w-full ${shot.design ? 'object-contain' : 'object-cover'}`} />
+        <GalleryMedia shot={shot} preview={false} reducedMotion={reducedMotion} />
       </span>
     </motion.button>
   );
@@ -74,6 +103,7 @@ const PanoramicGallery = () => {
   const reducedMotion = useReducedMotion();
   const progress = useMotionValue(0);
   const [cardWidth, setCardWidth] = useState(160);
+  const [pageWidth, setPageWidth] = useState(() => document.documentElement.clientWidth);
   const radius = cardWidth / (2 * Math.tan(Math.PI / panoramicShots.length));
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -95,6 +125,7 @@ const PanoramicGallery = () => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const updateSpacing = () => {
+      setPageWidth(document.documentElement.clientWidth);
       const width = viewport.getBoundingClientRect().width;
       const step = 2 * Math.PI / panoramicShots.length;
       // Bisect the projected outer panels at the viewport edges.
@@ -106,6 +137,7 @@ const PanoramicGallery = () => {
     updateSpacing();
     const observer = new ResizeObserver(updateSpacing);
     observer.observe(viewport);
+    observer.observe(document.documentElement);
     return () => observer.disconnect();
   }, []);
 
@@ -204,7 +236,7 @@ const PanoramicGallery = () => {
   };
 
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 [overflow-x:clip] [overflow-y:visible]">
+    <div className="relative left-1/2 -translate-x-1/2 [overflow-x:clip] [overflow-y:visible]" style={{ width: pageWidth }}>
       <div role="region" aria-roledescription="carousel" aria-label="Design shots and photography">
         <div
           ref={viewportRef}
@@ -275,7 +307,7 @@ const PanoramicGallery = () => {
                       transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
                       onClick={event => event.stopPropagation()}
                     >
-                      <img src={selectedShot.src} alt={selectedShot.alt} className={`h-full w-full ${selectedShot.design ? 'object-contain' : 'object-cover'}`} />
+                      <GalleryMedia shot={selectedShot} preview reducedMotion={reducedMotion} />
                     </motion.div>
                     <motion.div
                       className="pointer-events-auto fixed overflow-y-auto"

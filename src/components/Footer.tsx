@@ -1,96 +1,60 @@
-
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Twitter, Mail } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import Logo from './Logo';
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
-  
+const pages = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+  { name: 'Projects', href: '/projects' },
+  { name: 'My mind', href: '/experiments' },
+  { name: 'Blog', href: '/blog' },
+];
+
+const socials = [
+  { name: 'GitHub', href: 'https://github.com' },
+  { name: 'LinkedIn', href: 'https://linkedin.com/in/webxpujan' },
+  { name: 'Behance', href: 'https://www.behance.net/WebXPujan' },
+  { name: 'Email', href: 'mailto:contact@pujan.design' },
+];
+
+const linkStyle = 'inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring';
+
+export default function Footer() {
   return (
-    <footer className="bg-background border-t border-border px-6 pt-16 pb-[calc(7rem+env(safe-area-inset-bottom))] md:py-16">
-      <div className="max-w-screen-xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          {/* Brand column */}
-          <div className="md:col-span-2">
-            <Link to="/" className="text-foreground font-medium text-lg inline-block mb-4">
-              <Logo size="md" />
-            </Link>
-            <p className="text-muted-foreground max-w-xs mt-4">
-              Crafting digital experiences that blend aesthetics with functionality, elevating user interactions.
-            </p>
-            
-            {/* Social links */}
-            <div className="flex space-x-5 mt-6">
-              {[
-                { icon: <Github className="h-5 w-5" />, href: "https://github.com", label: "GitHub" },
-                { icon: <Linkedin className="h-5 w-5" />, href: "https://linkedin.com/in/webxpujan", label: "LinkedIn" },
-                { icon: <Twitter className="h-5 w-5" />, href: "https://twitter.com", label: "Twitter" },
-                { icon: <Mail className="h-5 w-5" />, href: "mailto:contact@pujan.design", label: "Email" }
-              ].map((social, i) => (
-                <a 
-                  key={i}
+    <footer className="border-t border-border bg-background px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-10 md:py-12">
+      <div className="mx-auto grid max-w-[1100px] gap-8 md:grid-cols-[auto_1fr_1fr] md:gap-12">
+        <Link to="/" aria-label="Pujan Adhikary — Home" className="w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+          <Logo size="md" />
+        </Link>
+        <nav aria-label="Footer navigation">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground">Explore</h2>
+          <ul className="mt-2 flex flex-wrap gap-x-6">
+            {pages.map(page => (
+              <li key={page.href}><Link className={linkStyle} to={page.href}>{page.name}</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Social links">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground">Connect</h2>
+          <ul className="mt-2 flex flex-wrap gap-x-6">
+            {socials.map(social => (
+              <li key={social.href}>
+                <a
+                  className={linkStyle}
                   href={social.href}
-                  aria-label={social.label}
-                  className="p-2 text-muted-foreground hover:text-foreground transition-colors duration-300"
-                  target={social.href.startsWith('http') ? "_blank" : undefined}
-                  rel={social.href.startsWith('http') ? "noopener noreferrer" : undefined}
+                  target={social.href.startsWith('http') ? '_blank' : undefined}
+                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 >
-                  {social.icon}
+                  {social.name}<ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
-              ))}
-            </div>
-          </div>
-          
-          {/* Navigation columns */}
-          {[
-            {
-              title: "Navigation",
-              links: [
-                { name: "Home", href: "/" },
-                { name: "Projects", href: "/projects" },
-                { name: "Blog", href: "/blog" },
-                { name: "About", href: "/about" },
-                { name: "Contact", href: "/contact" }
-              ]
-            },
-            {
-              title: "Legal",
-              links: [
-                { name: "Privacy Policy", href: "/privacy" },
-                { name: "Terms", href: "/terms" },
-                { name: "Cookies", href: "/cookies" }
-              ]
-            }
-          ].map((column, i) => (
-            <div key={i}>
-              <h3 className="font-medium text-sm uppercase tracking-wide text-foreground mb-4">
-                {column.title}
-              </h3>
-              <ul className="space-y-3">
-                {column.links.map((link, j) => (
-                  <li key={j}>
-                    <Link 
-                      to={link.href}
-                      className="text-muted-foreground text-sm hover:text-foreground transition-colors duration-300"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        
-        {/* Bottom credits */}
-        <div className="border-t border-border mt-16 pt-8 flex flex-col sm:flex-row justify-between items-center text-sm text-muted-foreground">
-          <p>© {currentYear} Pujan Adhikary. All rights reserved.</p>
-          <p className="mt-2 sm:mt-0">Designed with precision and care.</p>
-        </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
+      <p className="mx-auto mt-8 max-w-[1100px] text-xs text-muted-foreground">
+        Design, writing, and code © 2026 Pujan Adhikary. All rights reserved.
+      </p>
     </footer>
   );
-};
-
-export default Footer;
+}
