@@ -8,7 +8,7 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
   
   return (
-    <footer className="bg-background border-t border-border py-16 px-6">
+    <footer className="bg-background border-t border-border px-6 pt-16 pb-[calc(7rem+env(safe-area-inset-bottom))] md:py-16">
       <div className="max-w-screen-xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand column */}

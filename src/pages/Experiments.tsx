@@ -202,7 +202,7 @@ function FeedMedia({ experiment, active }: { experiment: Experiment; active: boo
   );
 }
 
-function MobileExperimentFeed() {
+function MobileExperimentFeed({ onNavigationVisibilityChange }: { onNavigationVisibilityChange: (visible: boolean) => void }) {
   const feedRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(experiments.length);
   const [active, setActive] = useState(experiments.length);
@@ -211,10 +211,15 @@ function MobileExperimentFeed() {
     const feed = feedRef.current;
     if (!feed) return;
     let settleTimer: ReturnType<typeof setTimeout>;
+    let lastScrollTop = feed.scrollTop;
     const resize = () => {
-      feed.scrollTop = activeRef.current * feed.clientHeight;
+      lastScrollTop = activeRef.current * feed.clientHeight;
+      feed.scrollTop = lastScrollTop;
     };
     const onScroll = () => {
+      if (feed.scrollTop < lastScrollTop) onNavigationVisibilityChange(true);
+      else if (feed.scrollTop > lastScrollTop) onNavigationVisibilityChange(false);
+      lastScrollTop = feed.scrollTop;
       const index = Math.round(feed.scrollTop / feed.clientHeight);
       activeRef.current = index;
       setActive(index);
@@ -225,7 +230,8 @@ function MobileExperimentFeed() {
         if (centered !== index) {
           activeRef.current = centered;
           setActive(centered);
-          feed.scrollTop = centered * feed.clientHeight;
+          lastScrollTop = centered * feed.clientHeight;
+          feed.scrollTop = lastScrollTop;
         }
       }, 160);
     };
@@ -238,7 +244,7 @@ function MobileExperimentFeed() {
       observer.disconnect();
       feed.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [onNavigationVisibilityChange]);
 
   return (
     <div className="relative bg-black text-white">
@@ -288,6 +294,7 @@ function MobileExperimentFeed() {
 
 function CardDeck() {
   const isMobile = useIsMobile();
+  const [mobileNavVisible, setMobileNavVisible] = useState(false);
   const [selectedExperiment, setSelectedExperiment] = useState<Experiment | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -303,10 +310,10 @@ function CardDeck() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <NavBarDemo />
+      <NavBarDemo mobileVisible={mobileNavVisible} />
 
       <main className="relative">
-        {isMobile ? <MobileExperimentFeed /> : (
+        {isMobile ? <MobileExperimentFeed onNavigationVisibilityChange={setMobileNavVisible} /> : (
           <ClosingTiles
             title="Welcome to my mindverse."
             ctaLabel=""

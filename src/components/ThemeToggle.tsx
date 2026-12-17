@@ -12,7 +12,7 @@ export function ThemeToggle() {
   return (
     <Toggle
       aria-label="Toggle theme"
-      className="aspect-square h-10 w-10 rounded-full p-0 flex items-center justify-center"
+      className="aspect-square h-11 w-11 md:h-10 md:w-10 rounded-full p-0 flex items-center justify-center"
       onClick={() => setTheme(theme === "light" ? "dark" : "light")}
     >
       <motion.div

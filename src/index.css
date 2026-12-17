@@ -738,6 +738,7 @@
 
   .blog-article {
     @apply text-base leading-[1.85] text-foreground/80 md:text-lg;
+    overflow-wrap: anywhere;
   }
 
   .blog-article h2 {

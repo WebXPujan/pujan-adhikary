@@ -311,7 +311,7 @@ export default function QeleoCaseStudy() {
           <div className="max-w-4xl">
             <CaseStudyHeroText>
               <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI product design · Design systems · SaaS</p>
-              <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing a connected AI ecosystem<span className="text-primary">.</span></h1>
+              <h1 className="font-playfair text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl sm:leading-[1.05] md:text-7xl lg:text-[80px]">Designing a connected AI ecosystem<span className="text-primary">.</span></h1>
               <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
                 Led the end-to-end design of four interconnected AI products—Prompt IDE, Qeleo Chat, Developer Hub, and Qeleo Cloud—from initial concepts to soft launch, backed by a shared design system.
               </p>
@@ -505,12 +505,12 @@ export default function QeleoCaseStudy() {
             </div>
           </section>
 
-          <div className="mt-12 flex justify-between border-t border-border pt-6 text-sm">
+          <div className="mt-12 flex justify-between border-t border-border pt-6 text-sm mb-20">
             <Link to="/projects" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" /> All projects
             </Link>
-            <Link to="/projects" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
-              More projects <ArrowRight className="h-4 w-4" />
+            <Link to="/project/7en" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
+              7en Case Study <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           </article>

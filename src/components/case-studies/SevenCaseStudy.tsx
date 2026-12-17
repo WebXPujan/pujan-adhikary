@@ -18,7 +18,7 @@ export default function SevenCaseStudy() {
         <div className="mb-12 max-w-4xl">
           <CaseStudyHeroText>
             <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">AI UX · Agentic AI · SaaS</p>
-            <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">Designing for agentic AI<span className="text-primary">.</span></h1>
+            <h1 className="font-playfair text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl sm:leading-[1.05] md:text-7xl lg:text-[80px]">Designing for agentic AI<span className="text-primary">.</span></h1>
             <p className="mt-8  text-lg leading-8 text-muted-foreground md:text-xl">How I made complex AI configuration, multi-agent orchestration and behavioural control approachable for businesses.</p>
             <a href="#overview" className="mt-8 inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">Explore the case study <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
           </CaseStudyHeroText>
@@ -200,7 +200,14 @@ export default function SevenCaseStudy() {
         <p className="text-xs uppercase tracking-[0.18em] text-primary">My design philosophy</p>
         <p className="mt-6  font-playfair text-3xl font-light leading-tight tracking-tight md:text-5xl">The future of AI UX is not just about designing conversations. It is also about designing how intelligence is configured, coordinated and controlled.</p>
       </div>
-      <Link to="/projects" className="mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-20"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All projects</Link>
+      <div className="mt-12 flex justify-between border-t border-border pt-6 text-sm mb-20">
+        <Link to="/projects" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> All projects
+        </Link>
+        <Link to="/project/dg-learning" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
+          DG Case Study <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
     </>
   );
 }

@@ -41,7 +41,7 @@ export default function DgLearningCaseStudy() {
             <p className="mb-6 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium tracking-wide text-secondary-foreground">
               EdTech · E-learning · Product design
             </p>
-            <h1 className="font-playfair text-5xl font-light leading-[1.05] tracking-tight sm:text-6xl md:text-7xl lg:text-[80px]">
+            <h1 className="font-playfair text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl sm:leading-[1.05] md:text-7xl lg:text-[80px]">
               Designing a learning platform for Nepal&apos;s job-ready generation<span className="text-primary">.</span>
             </h1>
             <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">

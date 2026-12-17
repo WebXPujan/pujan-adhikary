@@ -18,17 +18,17 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NavBarDemo />
-      <main className="mx-auto max-w-6xl px-6 pb-28 pt-32 md:pt-40">
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-6 md:pb-28 md:pt-40">
         <Link to="/blog" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All stories
         </Link>
         <article>
-          <header className="mx-auto max-w-4xl pt-12 md:pt-20">
+          <header className="mx-auto max-w-4xl pt-8 md:pt-20">
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium uppercase tracking-[0.17em] text-muted-foreground">
               <span>{post.category}</span><span aria-hidden="true">/</span><span>{post.readingTime}</span>
               {post.draft && <><span aria-hidden="true">/</span><span>Draft</span></>}
             </div>
-            <h1 className="mt-6 font-playfair text-4xl leading-[1.1] md:text-6xl lg:text-7xl">{post.title}</h1>
+            <h1 className="mt-6 break-words font-playfair text-4xl leading-[1.1] md:text-6xl lg:text-7xl">{post.title}</h1>
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{post.description}</p>
             <div className="mt-10 border-t border-border pt-6 text-sm">
               <span className="font-medium">Pujan Adhikary</span>

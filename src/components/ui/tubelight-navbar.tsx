@@ -21,7 +21,6 @@ export function NavBar({ items, className }: NavBarProps) {
   const location = useLocation()
   const filterId = useId()
   const [activeTab, setActiveTab] = useState("")
-  const [isMobile, setIsMobile] = useState(false)
 
   // Update active tab based on current URL path
   useEffect(() => {
@@ -39,18 +38,9 @@ export function NavBar({ items, className }: NavBarProps) {
     }
   }, [location.pathname, items])
 
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-
-    handleResize()
-    window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
-  }, [])
-
   return (
-    <div
+    <nav
+      aria-label="Main navigation"
       className={cn(
         "mx-auto",
         className,
@@ -84,7 +74,7 @@ export function NavBar({ items, className }: NavBarProps) {
               aria-current={isActive ? "page" : undefined}
               onClick={() => setActiveTab(item.name)}
               className={cn(
-                "relative cursor-pointer text-sm font-medium px-3 md:px-6 py-2.5 rounded-full transition-colors",
+                "relative flex min-h-11 min-w-11 items-center justify-center cursor-pointer text-sm font-medium px-3 md:px-6 py-2.5 rounded-full transition-colors",
                 "text-foreground/80 hover:text-primary",
                 isActive && "bg-muted text-primary",
               )}
@@ -107,8 +97,8 @@ export function NavBar({ items, className }: NavBarProps) {
                   <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-1 bg-primary rounded-t-full">
                     <div className="absolute w-12 h-6 bg-primary/20 rounded-full blur-md -top-2 -left-2" />
                     <div className="absolute w-8 h-6 bg-primary/20 rounded-full blur-md -top-1" />
-                    <div className="absolute w-4 h-4 bg-primary/20 rounded-full blur-sm top-0 left-2" />
-                  </div>
+                                  <div className="absolute w-4 h-4 bg-primary/20 rounded-full blur-sm top-0 left-2" />
+                                </div>
                 </motion.div>
               )}
             </Link>
@@ -120,6 +110,6 @@ export function NavBar({ items, className }: NavBarProps) {
           <ThemeToggle />
         </div>
       </div>
-    </div>
+    </nav>
   )
 }

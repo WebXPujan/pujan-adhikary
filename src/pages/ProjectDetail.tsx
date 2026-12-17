@@ -119,7 +119,7 @@ export default function ProjectDetail() {
                 : 'radial-gradient(ellipse at 15% 15%, hsl(var(--primary) / 0.14), transparent 50%), radial-gradient(ellipse at 85% 70%, hsl(var(--primary) / 0.09), transparent 45%)',
             }}
           />
-          <div className="mx-auto max-w-[1200px] px-6 pb-24 pt-32 md:pt-40">
+          <div className="mx-auto max-w-[1200px] px-5 pb-4 pt-10 sm:px-6 md:pb-24 md:pt-40">
             <CaseStudyHeroText>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Link to="/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary">
@@ -130,12 +130,32 @@ export default function ProjectDetail() {
             </CaseStudyHeroText>
           </div>
         </div>
-        <div className="mx-auto max-w-[1000px] px-6 pr-16 md:pr-36 xl:px-8">
+        <div className="mx-auto max-w-[1000px] px-5 sm:px-6 md:pr-36 xl:px-8">
+          {sections.length > 0 && (
+            <div className="pt-6 md:hidden">
+              <label htmlFor="case-study-sections" className="mb-2 block text-sm font-medium">Jump to a section</label>
+              <select
+                id="case-study-sections"
+                defaultValue=""
+                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground"
+                onChange={(event) => {
+                  const id = event.currentTarget.value;
+                  if (!id) return;
+                  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+                  window.history.replaceState(null, '', `#${id}`);
+                  event.currentTarget.value = '';
+                }}
+              >
+                <option value="" disabled>Choose a section</option>
+                {sections.map(section => <option key={section.id} value={section.id}>{section.label}</option>)}
+              </select>
+            </div>
+          )}
           <div ref={contentRef} className="min-w-0">
             <Content />
           </div>
           {sections.length > 0 && showNavigation && (
-            <div className="pointer-events-none fixed right-0 top-1/2 z-40 -translate-y-1/2">
+            <div className="pointer-events-none fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 md:block">
               <ProximitySidebar
                 sections={sections}
                 side="right"
