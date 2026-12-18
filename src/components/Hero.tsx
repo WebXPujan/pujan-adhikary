@@ -9,14 +9,15 @@ import { ArcGallery, type ArcItem } from './ui/arc-gallery';
 const email = 'pujan.adhikary55@gmail.com';
 
 const galleryItems: ArcItem[] = [
-  { image: '/mind/car.gif', title: 'Travel', href: '/experiments' },
-  { image: '/mind/food.gif', title: 'Food', href: '/experiments' },
-  { image: '/mind/logo-sketch.mp4', title: 'Sketch', href: '/experiments' },
-  { image: '/mind/travel.gif', title: 'Explore', href: '/experiments' },
-  { image: '/mind/peace.mp4', title: 'Peace', href: '/experiments' },
-  { image: '/mind/gym.mp4', title: 'Gym', href: '/experiments' },
-  { image: '/mind/futsal.mp4', title: 'Futsal', href: '/experiments' },
-  { image: '/mind/0.0-44.0.mp4', title: 'Work', href: '/experiments' }
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/travel.mp4', title: 'Travel', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/food.mp4', title: 'Food', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/sketch.mp4', title: 'Sketch', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/bike.mp4', title: 'Explore', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/peace.mp4', title: 'Peace', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/gym.mp4', title: 'Gym', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/futsal.mp4', title: 'Futsal', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/work.mp4', title: 'Work', href: '/experiments' },
+  { image: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/mind/make-over.mp4', title: 'Makeover', href: '/experiments' }
 ];
 
 const Hero = () => {

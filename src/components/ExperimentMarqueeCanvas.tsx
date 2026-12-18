@@ -30,6 +30,8 @@ uniform vec2 resolution;
 uniform float pixelRatio;
 uniform vec3 offsets;
 uniform float clock;
+uniform float itemCount;
+uniform float atlasRows;
 uniform sampler2D atlas;
 
 float offsetFor(float row) {
@@ -49,10 +51,10 @@ vec4 sampleCard(vec2 point) {
   float distance = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - 22.0;
   float alpha = 1.0 - smoothstep(-1.0, 1.0, distance);
   if (alpha <= 0.0) return vec4(0.0);
-  float index = mod(slot + row * 4.0, 12.0);
+  float index = mod(slot + row * 4.0, itemCount);
   vec2 cell = vec2(mod(index, 4.0), floor(index / 4.0));
   vec2 uv = clamp(local / vec2(${CARD_WIDTH}.0, ${CARD_HEIGHT}.0) + 0.5, 0.002, 0.998);
-  return vec4(texture2D(atlas, (cell + uv) / vec2(4.0, 3.0)).rgb * alpha, alpha);
+  return vec4(texture2D(atlas, (cell + uv) / vec2(4.0, atlasRows)).rgb * alpha, alpha);
 }
 
 vec2 distort(vec2 p, float edge, float strength) {
@@ -225,7 +227,11 @@ export default function ExperimentMarqueeCanvas<T extends MarqueeMedia>({ items,
       const pixelRatio = gl.getUniformLocation(program, 'pixelRatio');
       const offsets = gl.getUniformLocation(program, 'offsets');
       const clock = gl.getUniformLocation(program, 'clock');
+      const itemCount = gl.getUniformLocation(program, 'itemCount');
+      const atlasRows = gl.getUniformLocation(program, 'atlasRows');
       gl.uniform1i(gl.getUniformLocation(program, 'atlas'), 0);
+      gl.uniform1f(itemCount, items.length);
+      gl.uniform1f(atlasRows, Math.ceil(items.length / ATLAS_COLUMNS));
 
       const draw = (time: number) => {
         if (!canvas.isConnected || gl.isContextLost()) return;
@@ -391,9 +397,9 @@ export default function ExperimentMarqueeCanvas<T extends MarqueeMedia>({ items,
       />
       <div className="experiment-marquee__media" aria-hidden="true">
         {items.map((item, index) => item.video ? (
-          <video key={item.id} ref={node => { mediaRef.current[index] = node; }} src={item.video} muted loop playsInline preload="auto" onError={() => setFailedMedia(previous => [...previous, item.title])} />
+          <video key={item.id} ref={node => { mediaRef.current[index] = node; }} crossOrigin="anonymous" src={item.video} muted loop playsInline preload="auto" onError={() => setFailedMedia(previous => [...previous, item.title])} />
         ) : (
-          <img key={item.id} ref={node => { mediaRef.current[index] = node; }} src={item.image} alt="" onError={() => setFailedMedia(previous => [...previous, item.title])} />
+          <img key={item.id} ref={node => { mediaRef.current[index] = node; }} crossOrigin="anonymous" src={item.image} alt="" onError={() => setFailedMedia(previous => [...previous, item.title])} />
         ))}
       </div>
       {failedMedia.length > 0 && <p className="sr-only" role="status">Unable to load media for {failedMedia.join(', ')}.</p>}
