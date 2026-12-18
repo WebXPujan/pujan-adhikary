@@ -8,6 +8,7 @@ export interface BlogPost {
   readingTime: string;
   date?: string;
   draft?: boolean;
+  cover?: string;
 }
 
 interface PostModule {

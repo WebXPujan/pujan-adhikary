@@ -30,18 +30,15 @@ export default function BlogPost() {
             </div>
             <h1 className="mt-6 break-words font-playfair text-4xl leading-[1.1] md:text-6xl lg:text-7xl">{post.title}</h1>
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">{post.description}</p>
-            <div className="mt-10 border-t border-border pt-6 text-sm">
+            <div className="mt-10 border-t border-border py-6 text-sm">
               <span className="font-medium">Pujan Adhikary</span>
               <span className="ml-3 text-muted-foreground">Product designer</span>
             </div>
           </header>
-          <div className="blog-cover relative mt-12 min-h-[260px] md:mt-16 md:min-h-[420px]" aria-hidden="true">
-            <span className="blog-cover-label">{post.category}</span>
-            <div className="blog-cover-orbit blog-cover-orbit-one" />
-            <div className="blog-cover-orbit blog-cover-orbit-two" />
-            <span className="blog-cover-center">N<span>º</span></span>
-            <span className="blog-cover-number">THE JOURNAL / PUJAN ADHIKARY</span>
-          </div>
+          <figure>
+            <img src={post.cover} alt="Cover Image" />
+            <figcaption className="text-center">Current logo and redesigned crest side by side</figcaption>
+          </figure>
           {post.draft && (
             <div className="mx-auto mt-12 max-w-2xl border-l-2 border-primary bg-muted/50 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
               <strong className="text-foreground">Editorial draft.</strong> First-person design decisions and project outcomes need verification; product screenshots are still to be added.

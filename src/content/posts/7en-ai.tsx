@@ -7,6 +7,7 @@ export const metadata: BlogPost = {
   category: "AI & Product Design",
   readingTime: "12 min read",
   draft: true,
+  cover: "/7en-case-study/banner.png"
 };
 
 export default function SevenAiArticle() {

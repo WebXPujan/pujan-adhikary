@@ -31,13 +31,9 @@ export default function Blog() {
           {posts.map((post, index) => (
             <article key={post.slug} className="border-t border-border py-8 md:py-12">
               <Link to={`/blog/${post.slug}`} className="group grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-16">
-                <div className="blog-cover min-h-[250px] md:min-h-[320px]" aria-hidden="true">
-                  <span className="blog-cover-label">{post.category}</span>
-                  <div className="blog-cover-orbit blog-cover-orbit-one" />
-                  <div className="blog-cover-orbit blog-cover-orbit-two" />
-                  <span className="blog-cover-center">N<span>º</span></span>
-                  <span className="blog-cover-number">{String(index + 1).padStart(2, "0")} / JOURNAL</span>
-                </div>
+                <figure>
+                  <img src={post.cover} alt="Cover Image" />
+                </figure>
                 <div className="flex flex-col items-start justify-center">
                   <div className="flex flex-wrap gap-3 text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">
                     <span>{post.category}</span><span aria-hidden="true">/</span><span>{post.readingTime}</span>
