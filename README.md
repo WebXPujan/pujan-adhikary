@@ -119,6 +119,11 @@ automatically at `/blog/<slug>` and on `/blog` after the site is rebuilt and dep
 Optionally add `date: "YYYY-MM-DD"` to `metadata` to order posts newest first;
 undated posts appear after dated posts. Set `draft: true` to label an unfinished
 post. Drafts are still publicly visible, so do not put private material in them.
+Add `cover: "/path/to/image.jpg"` to use an image from `public/` for the post
+and its social sharing preview. Builds generate separate HTML metadata for every
+post using `https://pujanadhikary.com.np` as the site origin. Set the `SITE_URL`
+environment variable at build time to use another origin. After deployment,
+use the Facebook Sharing Debugger to refresh a previously cached preview.
 Add approved images to `public/` and reference them from the article with
 descriptive alt text. The 7en.ai article needs its design decisions and outcomes
 verified and its anonymized screenshots added before removing the draft label.

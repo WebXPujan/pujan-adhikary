@@ -12,6 +12,14 @@ export default function BlogPost() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [slug]);
 
+  useEffect(() => {
+    if (!post) return;
+    document.title = post.title;
+    return () => {
+      document.title = "Pujan Adhikary | Senior UX Designer | AI Product Design Expert";
+    };
+  }, [post]);
+
   if (!post) return <NotFound />;
   const { Content } = post;
 
