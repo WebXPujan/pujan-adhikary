@@ -2,9 +2,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownIcon, ArrowUpRight, Copy, Linkedin, Mail } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Logo from './Logo';
+import ProjectLinkPreview from './ProjectLinkPreview';
 import { ArcGallery, type ArcItem } from './ui/arc-gallery';
+import { projectMedia } from '@/lib/project-media';
 
 const email = 'pujan.adhikary55@gmail.com';
 
@@ -164,7 +166,7 @@ const Hero = () => {
           
           <div className="flex flex-wrap items-center gap-3 opacity-0 animate-slide-up delay-300">
             <p>Designing AI products for everyday life, with <br /> 
-            <Link to="/project/qeleo" className='inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary'>Qeleo</Link> and <Link to="/project/7en" className='inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary'>7en</Link> shaping my journey.
+            <ProjectLinkPreview to="/project/qeleo" {...projectMedia.qeleo}>Qeleo</ProjectLinkPreview> and <ProjectLinkPreview to="/project/7en" {...projectMedia.seven}>7en</ProjectLinkPreview> shaping my journey.
             </p>
           </div>
           

@@ -8,6 +8,10 @@ directions and have separate pause controls; reduced motion stops autoplay.
 
 ## Hero gallery media
 
+The Qeleo and 7en links in the hero show project video previews on hover or
+keyboard focus. Their media is shared with the Projects page through
+`src/lib/project-media.ts`. Reduced motion and video errors show the poster.
+
 The `galleryItems` array in `src/components/Hero.tsx` accepts image URLs and
 `.mp4` URLs in the `image` field. MP4s play muted and loop while the gallery is
 visible; the video button pauses or resumes them. Reduced motion keeps videos
@@ -128,6 +132,13 @@ Add approved images to `public/` and reference them from the article with
 descriptive alt text. The 7en.ai article needs its design decisions and outcomes
 verified and its anonymized screenshots added before removing the draft label.
 
+## Project sharing previews
+
+Edit `src/content/projects.ts` to update each project URL's title, description,
+and sharing image. Builds generate HTML with Open Graph and Twitter metadata for
+each project, using the same `SITE_URL` setting as blog posts. Redeploy after
+changes and refresh cached previews using the sharing platform's debugger.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/8d2cc223-4cff-414c-9f98-e827e7ffcf8a
@@ -192,7 +203,7 @@ This project is built with .
 
 For Vercel, deploy the project root with `vercel.json`. Its SPA rewrite sends
 direct route requests to `/`; with `cleanUrls` enabled, the destination must
-not include `index.html`. Generated blog HTML keeps its post-specific metadata.
+not include `index.html`. Generated blog and project HTML retain their own metadata.
 
 Alternatively, open [Lovable](https://lovable.dev/projects/8d2cc223-4cff-414c-9f98-e827e7ffcf8a) and click on Share -> Publish.
 

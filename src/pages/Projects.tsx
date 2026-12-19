@@ -9,6 +9,7 @@ import ProjectPaper, { type PaperProject } from '@/components/ProjectPaper';
 import SectionHeading from '@/components/SectionHeading';
 import './Projects.css';
 import PanoramicGallery from '@/components/PanoramicGallery';
+import { projectMedia } from '@/lib/project-media';
 
 const projects: PaperProject[] = [
   {
@@ -29,8 +30,7 @@ const projects: PaperProject[] = [
     category: 'AI Product Design',
     summary: 'Designed and launched a new AI platforms called Qeleo Prompt IDE, Developer Hub and Qeleo Chat under the QELEO umbrella to elevate the experience of LLM User Experience',
     link: '/project/qeleo',
-    image: '/qeleo-case-study/image8.png',
-    video: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/qeleo.mp4',
+    ...projectMedia.qeleo,
     color: '#dce3f3',
   },
   {
@@ -40,8 +40,7 @@ const projects: PaperProject[] = [
     category: 'AI UX · Agentic AI',
     summary: 'How I made complex AI configuration, multi-agent orchestration and behavioural control approachable for businesses.',
     link: '/project/7en',
-    image: '/7en-case-study/banner.png',
-    video: 'https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/7en.mp4',
+    ...projectMedia.seven,
     color: '#e8dcd4',
   },
 ];

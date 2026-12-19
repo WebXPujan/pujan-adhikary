@@ -8,13 +8,14 @@ import QeleoCaseStudy from '@/components/case-studies/QeleoCaseStudy';
 import SevenCaseStudy from '@/components/case-studies/SevenCaseStudy';
 import DgLearningCaseStudy from '@/components/case-studies/DgLearningCaseStudy';
 import { CaseStudyHeroText } from '@/components/case-studies/CaseStudyHeroText';
+import { projectMetadata } from '@/content/projects';
 import NotFound from '@/pages/NotFound';
 
 const caseStudies = {
   qeleo: { label: 'Qeleo Inc. / Product design portfolio', Content: QeleoCaseStudy, image: '/qeleo-case-study/image8.png' },
   '7en': { label: '7en.ai / Product design portfolio', Content: SevenCaseStudy, image: '/7en-case-study/banner.png' },
   'dg-learning': { label: 'Digital Gurkha Academy / UX case study', Content: DgLearningCaseStudy, image: undefined },
-};
+} satisfies Record<keyof typeof projectMetadata, { label: string; Content: typeof QeleoCaseStudy; image: string | undefined }>;
 
 function useImageAccent(src: string | undefined) {
   const [color, setColor] = useState<string>();
@@ -71,12 +72,23 @@ export default function ProjectDetail() {
   const study = id && Object.prototype.hasOwnProperty.call(caseStudies, id)
     ? caseStudies[id as keyof typeof caseStudies]
     : undefined;
+  const metadata = id && Object.prototype.hasOwnProperty.call(projectMetadata, id)
+    ? projectMetadata[id as keyof typeof projectMetadata]
+    : undefined;
   const accent = useImageAccent(study?.image);
   const contentRef = useRef<HTMLDivElement>(null);
   const [sections, setSections] = useState<ProximitySection[]>([]);
   const [showNavigation, setShowNavigation] = useState(false);
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
+
+  useEffect(() => {
+    if (!metadata) return;
+    document.title = metadata.title;
+    return () => {
+      document.title = 'Pujan Adhikary | Senior UX Designer | AI Product Design Expert';
+    };
+  }, [metadata]);
 
   useEffect(() => {
     const content = contentRef.current;
