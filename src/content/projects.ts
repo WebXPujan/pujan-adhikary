@@ -14,6 +14,6 @@ export const projectMetadata = {
   'dg-learning': {
     title: 'DG Learning: Designing a Learning Platform | Pujan Adhikary',
     description: "How I redesigned Digital Gurkha Academy's learning experience to help students find the right course, stay on track, and show what they have achieved.",
-    image: '/dg-case-study/banner.png',
+    image: projectMedia.dg.image,
   },
 };
