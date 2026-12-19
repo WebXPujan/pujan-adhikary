@@ -190,7 +190,11 @@ This project is built with .
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/8d2cc223-4cff-414c-9f98-e827e7ffcf8a) and click on Share -> Publish.
+For Vercel, deploy the project root with `vercel.json`. Its SPA rewrite sends
+direct route requests to `/`; with `cleanUrls` enabled, the destination must
+not include `index.html`. Generated blog HTML keeps its post-specific metadata.
+
+Alternatively, open [Lovable](https://lovable.dev/projects/8d2cc223-4cff-414c-9f98-e827e7ffcf8a) and click on Share -> Publish.
 
 ## I want to use a custom domain - is that possible?
 
