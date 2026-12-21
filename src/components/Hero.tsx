@@ -183,13 +183,13 @@ const Hero = () => {
         >
           <div className="relative w-full h-96 flex items-center justify-center">
             {/* Hero image - positioned on top */}
-            <div className="relative z-10 w-full h-full max-w-sm flex items-center justify-center">
+            <div className="relative z-10 w-full h-full flex items-center justify-center scale-125 translate-y-32 -rotate-6">
               <div className="relative w-full aspect-[3/4] overflow-hidden rounded-2xl">
                 <div className="absolute -inset-0.5 rounded-2xl blur z-0"></div>
                 
                 <div className="relative z-10 w-full h-full overflow-hidden rounded-2xl">
                   <img 
-                    src="/lovable-uploads/pujan.png" 
+                    src="/hero.png" 
                     alt="Pujan Adhikary" 
                     className="w-full h-full object-cover"
                   />
