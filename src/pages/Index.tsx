@@ -34,7 +34,7 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-stone-200 dark:bg-black">
       {/* NavBarDemo component at the top for navigation */}
       <NavBarDemo />
       

@@ -9,7 +9,7 @@ export default function Blog() {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-stone-200 dark:bg-black text-foreground">
       <NavBarDemo />
       <main className="mx-auto max-w-6xl px-6 pb-28 pt-36 md:pt-48">
         <div className="grid gap-8 border-b border-border pb-12 md:grid-cols-[1fr_auto] md:items-end md:pb-16">

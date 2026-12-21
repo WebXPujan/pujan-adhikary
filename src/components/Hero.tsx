@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import ProjectLinkPreview from './ProjectLinkPreview';
 import { ArcGallery, type ArcItem } from './ui/arc-gallery';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { projectMedia } from '@/lib/project-media';
 
 const email = 'pujan.adhikary55@gmail.com';
@@ -28,6 +29,7 @@ const Hero = () => {
   const imageRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(true);
@@ -203,7 +205,9 @@ const Hero = () => {
 
       <ArcGallery
         items={galleryItems}
-        className="relative w-full h-80 mt-8 md:absolute md:inset-y-0 md:right-0 md:w-[70%] md:h-full md:mt-0"
+        curve={isMobile ? 1 : 2}
+        split={isMobile ? 2 : 4}
+        className="relative w-full h-80 mt-8 md:absolute md:inset-y-0 md:right-0 md:w-[70%] md:h-full md:mt-0 md:[clip-path:inset(0_0_25%_55%)] md:[mask-image:linear-gradient(to_bottom,black_60%,transparent_75%)]"
       />
       
       {/* Scroll indicator */}

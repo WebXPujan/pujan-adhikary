@@ -21,7 +21,7 @@ const linkStyle = 'inline-flex min-h-11 items-center gap-1 text-sm text-muted-fo
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-background px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-10 md:py-12">
+    <footer className="bg-stone-200 dark:bg-black px-6 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-10 md:py-12">
       <div className="mx-auto grid max-w-[1100px] gap-8 md:grid-cols-[auto_1fr_1fr] md:gap-12">
         <Link to="/" aria-label="Pujan Adhikary — Home" className="w-fit focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
           <Logo size="md" />
