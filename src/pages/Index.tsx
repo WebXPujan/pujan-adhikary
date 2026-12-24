@@ -1,11 +1,9 @@
 import React, { useEffect } from 'react';
 import Hero from '@/components/Hero';
-import Portfolio from '@/components/Portfolio';
-import Skills from '@/components/Skills';
-import ValuePropositions from '@/components/ValuePropositions';
 import Footer from '@/components/Footer';
 import { NavBarDemo } from '@/components/NavBarDemo';
 import SelectedWork from '@/components/SelectedWork';
+import ProfessionalJourney from '@/components/ProfessionalJourney';
 
 const Index = () => {
   // Lazy loading images effect
@@ -40,7 +38,7 @@ const Index = () => {
       
       {/* Hero Section */}
       <Hero />
-      
+      <ProfessionalJourney />
       <SelectedWork />
       
       

@@ -1,184 +1,149 @@
-import { useEffect, useRef, useState } from 'react';
+import { createRef, useEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Figma } from 'lucide-react';
+import { ArrowUpRight, Figma } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PanoramicGallery from '@/components/PanoramicGallery';
+import { projectMedia } from '@/lib/project-media';
 
 type CaseStudy = {
   title: string;
   category: string;
+  year: string;
   period: string;
   description: string;
-  image?: string;
-  imageAlt?: string;
+  image: string;
+  video: string;
   link?: string;
   tool?: string;
   stickyClass: string;
   stickyOffset: number;
   stackWidth: string;
-  imageFolder?: string;
-  imageCount?: number;
 };
 
 const caseStudies: CaseStudy[] = [
   {
-    title: 'Qeleo AI ecosystem',
-    category: 'AI product design',
-    period: '2022 – 2024',
-    description: 'Four connected AI products designed to make experimentation, conversation, and model discovery feel more intuitive.',
-    link: '/project/qeleo',
-    stickyClass: 'md:top-28',
-    stickyOffset: 112,
-    stackWidth: 'md:w-[calc(100%-40px)]',
-    imageFolder: '/qeleo-case-study',
-    imageCount: 3,
-  },
-  {
     title: '7en',
     category: 'Multi-agent AI',
-    period: '2024-2026',
-    description: 'Making multi-agent orchestration, AI behaviour, and visual automation easier to understand and control.',
+    year: '2024',
+    period: '2024 – 2026',
+    description: 'Making AI agents easier to build, orchestrate, and trust.',
     link: '/project/7en',
+    stickyClass: 'md:top-28',
+    stickyOffset: 112,
+    stackWidth: 'md:max-w-[calc(47.5rem-40px)]',
+    ...projectMedia.seven,
+  },
+  {
+    title: 'Qeleo AI ecosystem',
+    category: 'AI product design',
+    year: '2022',
+    period: '2022 – 2024',
+    description: 'Four connected products. One intuitive way to explore and work with AI.',
+    link: '/project/qeleo',
     stickyClass: 'md:top-32',
     stickyOffset: 128,
-    stackWidth: 'md:w-[calc(100%-20px)]',    
-    imageFolder: '/7en-case-study',
-    imageCount: 3,
+    stackWidth: 'md:max-w-[calc(47.5rem-20px)]',
+    ...projectMedia.qeleo,
   },
   {
     title: 'DG Learning',
     category: 'Learning platform',
+    year: '2021',
     period: '2021',
-    description: 'Redesigning the learning journey—from course discovery and mobile checkout to learner progress and verifiable certificates.',
+    description: 'A clearer path from finding a course to earning a certificate.',
     link: '/project/dg-learning',
     stickyClass: 'md:top-36',
     stickyOffset: 144,
-    stackWidth: 'md:w-full',
-    imageFolder: '/dg-case-study',
-    imageCount: 3,
+    stackWidth: 'md:max-w-[47.5rem]',
+    ...projectMedia.dg,
+    image: '/dg-case-study/wireframe.png',
   },
 ];
 
-function PlaceholderArtwork({ title }: { title: string }) {
+function ProjectVideoPreview({ study }: { study: CaseStudy }) {
+  const reducedMotion = useReducedMotion();
+  const [failed, setFailed] = useState(false);
+
   return (
-    <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-[#f1f1f1] p-6 text-sm text-[#737373] sm:aspect-video">
-      {title} · Image placeholder
+    <div className="mt-6 overflow-hidden rounded-xl border border-border bg-black">
+      <video
+        src={study.video}
+        poster={study.image}
+        aria-label={`${study.title} product preview`}
+        className="aspect-[4/3] w-full object-contain"
+        autoPlay={!reducedMotion}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onError={() => {
+          console.error(`Could not load ${study.title} project video: ${study.video}`);
+          setFailed(true);
+        }}
+      />
+      {failed && <p role="status" className="bg-background px-4 py-3 text-sm text-muted-foreground">Video unavailable. You can still explore the case study above.</p>}
     </div>
   );
 }
 
-function ImageDeckStack({ imageFolder, imageCount, cardHovered }: { imageFolder?: string; imageCount?: number; cardHovered?: boolean }) {
-  const [shouldPulse, setShouldPulse] = useState(false);
+function StackedCaseStudy({ study, index, animate, markerRef, nextMarkerRef }: {
+  study: CaseStudy;
+  index: number;
+  animate: boolean;
+  markerRef: RefObject<HTMLDivElement>;
+  nextMarkerRef?: RefObject<HTMLDivElement>;
+}) {
+  const stackRef = useRef<HTMLDivElement>(null);
+  const [fitsViewport, setFitsViewport] = useState(false);
 
   useEffect(() => {
-    if (cardHovered) {
-      setShouldPulse(true);
-      const timer = setTimeout(() => setShouldPulse(false), 600);
-      return () => clearTimeout(timer);
-    }
-  }, [cardHovered]);
-  
-  if (!imageFolder || !imageCount) {
-    return <PlaceholderArtwork title="Project" />;
-  }
-
-  // Map specific images for each project
-  const getImagePaths = () => {
-    if (imageFolder === '/qeleo-case-study') {
-      return [
-        `${imageFolder}/image3.png`,
-        `${imageFolder}/image4.png`,
-        `${imageFolder}/image5.png`,
-      ];
-    }
-    if (imageFolder === '/dg-case-study') {
-      return [
-        `${imageFolder}/wireframe.png`,
-        `${imageFolder}/persona.png`,
-        `${imageFolder}/information-architecture.png`,
-      ];
-    }
-    if (imageFolder === '/7en-case-study') {
-      return [
-        `${imageFolder}/escalation.png`,
-        `${imageFolder}/sb-3.jpg`,
-        `${imageFolder}/playground.png`,
-      ];
-    }
-    return [];
-  };
-
-  const imagePaths = getImagePaths();
-
-  return (
-    <motion.div 
-      className="relative h-96 w-full overflow-hidden"
-      animate={shouldPulse ? { scale: 1.03 } : { scale: 1 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
-    >
-      <div
-        className="relative h-full w-full"
-        style={{ perspective: '1200px', position:'absolute', bottom: '-92px', right: '-85px' }}
-      >
-        {imagePaths.map((src, index) => (
-          <motion.div
-            key={src}
-            className="absolute rounded-xl overflow-hidden shadow-2xl"
-            style={{
-              width: '90%',
-              height: '85%',
-              bottom: index * 20,
-              right: index * 24,
-            }}
-            animate={{
-              y: index * 100,
-              x: index * -10,
-              zIndex: imagePaths.length - index,
-            }}
-            transition={{
-              duration: 0.4,
-              ease: 'easeOut',
-            }}
-          >
-            <img
-              src={src}
-              alt={`Project image ${index + 1}`}
-              className="h-full w-full object-coverrounded-xl"
-              loading="lazy"
-            />
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: number; animate: boolean }) {
-  const ref = useRef<HTMLLIElement>(null);
-  const [isCardHovered, setIsCardHovered] = useState(false);
+    const stack = stackRef.current;
+    if (!stack) return;
+    const update = () => setFitsViewport(stack.offsetHeight + study.stickyOffset + 24 <= window.innerHeight);
+    const observer = new ResizeObserver(update);
+    observer.observe(stack);
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [study.stickyOffset]);
   const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: [`start ${study.stickyOffset}px`, `start ${study.stickyOffset - 250}px`],
+    target: nextMarkerRef ?? markerRef,
+    offset: [
+      `start ${(caseStudies[index + 1]?.stickyOffset ?? study.stickyOffset) + 180}px`,
+      `start ${caseStudies[index + 1]?.stickyOffset ?? study.stickyOffset}px`,
+    ],
   });
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
+  const pointerEvents = useTransform(scrollYProgress, value => value >= 1 ? 'none' : 'auto');
+  const transitioning = animate && fitsViewport && Boolean(nextMarkerRef);
 
   return (
-    <>
+    <li className="contents">
     {/* A stationary marker keeps scroll progress stable while the card is sticky. */}
-    <li ref={ref} aria-hidden="true" className="h-0" />
-    <li className={`relative mx-auto mb-6 last:mb-0 md:sticky ${study.stickyClass} ${study.stackWidth} [@media(max-height:700px)]:static [@media(max-height:700px)]:w-full focus-within:z-40`}>
+    <div ref={markerRef} aria-hidden="true" className="h-0" />
+    <motion.div ref={stackRef} style={{
+      position: fitsViewport ? undefined : 'relative',
+      opacity: transitioning ? opacity : 1,
+      pointerEvents: transitioning ? pointerEvents : 'auto',
+    }} className={`relative mx-auto mb-10 grid w-full grid-cols-1 items-start gap-4 md:sticky md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 ${study.stickyClass} ${study.stackWidth} [@media(max-height:700px)]:static focus-within:z-40 focus-within:!opacity-100 focus-within:!pointer-events-auto`}>
+      <div className="hidden rounded-xl bg-stone-200 py-4 text-right dark:bg-black md:block">
+        <span className="block font-playfair text-5xl leading-none tracking-tight">{study.year}</span>
+      </div>
       <motion.article
-        onMouseEnter={() => setIsCardHovered(true)}
-        onMouseLeave={() => setIsCardHovered(false)}
-        style={animate && index < caseStudies.length - 1 ? { scale, transformOrigin: 'center top' } : undefined}
-        className="overflow-hidden rounded-2xl border-2 border-foreground/60 bg-background shadow-[0_12px_36px_rgba(0,0,0,0.08)]"
+        style={{ scale: transitioning ? scale : 1, transformOrigin: 'center top' }}
+        className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-foreground/60 bg-background text-left shadow-[0_12px_36px_rgba(0,0,0,0.08)]"
       >
-        <div className="flex items-center justify-between gap-4 border-b-2 border-foreground/60 px-6 py-4 text-sm md:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-foreground/60 px-6 py-4 text-sm md:px-8">
           <span className="font-medium">{study.category}</span>
-          <span className="text-muted-foreground">{study.period}</span>
+          <span className="font-playfair text-2xl md:hidden">{study.year}</span>
+          <span className="hidden text-xs text-muted-foreground md:inline">0{index + 1} / Selected work</span>
         </div>
-        <div className="grid md:grid-cols-2 md:overflow-hidden">
-          <div className="items-start p-6 md:p-8 flex flex-col">
+        <p className="px-6 pt-4 text-xs text-muted-foreground md:hidden">{study.period}</p>
+        <div className="p-6 md:px-8">
             <h3 className="text-3xl font-light tracking-tight md:text-4xl lg:text-5xl">{study.title}</h3>
             <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{study.description}</p>
             {study.tool && (
@@ -188,25 +153,25 @@ function StackedCaseStudy({ study, index, animate }: { study: CaseStudy; index: 
             )}
             <div className="mt-6">
               {study.link ? (
-                <Link to={study.link} className="inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary">
+                <Link to={study.link} aria-label={`Read ${study.title} case study`} className="inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
                   Read case study <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                 </Link>
               ) : (
                 <span className="text-sm text-muted-foreground">Project preview</span>
               )}
             </div>
-          </div>
-          <ImageDeckStack imageFolder={study.imageFolder} imageCount={study.imageCount} cardHovered={isCardHovered} />
+          <ProjectVideoPreview study={study} />
         </div>
       </motion.article>
+    </motion.div>
     </li>
-    </>
   );
 }
 
 const SelectedWork = () => {
   const reducedMotion = useReducedMotion();
   const [canStack, setCanStack] = useState(false);
+  const [markers] = useState(() => caseStudies.map(() => createRef<HTMLDivElement>()));
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 768px) and (min-height: 701px)');
@@ -219,22 +184,25 @@ const SelectedWork = () => {
   return (
     <section id="selected-work" aria-labelledby="selected-work-heading" className="scroll-mt-24 px-6 py-20 md:py-24">
       <div className="mx-auto max-w-screen-xl">
-        <div className="mb-12 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
+        <div className="mb-12 flex flex-col items-center gap-5 text-center md:mb-14">
           <div>
             <h2 id="selected-work-heading" className="text-3xl font-light tracking-tight md:text-5xl">
               Case studies, <span className="font-playfair italic">up close.</span>
             </h2>
+            <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-muted-foreground">A few defining chapters, from learning platforms to agentic AI.</p>
           </div>
         </div>
 
-        <ol>
-          {caseStudies.map((study, index) => (
-            <StackedCaseStudy key={study.title} study={study} index={index} animate={canStack && !reducedMotion} />
-          ))}
-        </ol>
+        <div className="relative">
+          <ol className="relative">
+            {caseStudies.map((study, index) => (
+              <StackedCaseStudy key={study.title} study={study} index={index} animate={canStack && !reducedMotion} markerRef={markers[index]} nextMarkerRef={markers[index + 1]} />
+            ))}
+          </ol>
+        </div>
 
         <div className="mt-20 pt-10 md:mt-28">
-          <div className="mb-8 flex flex-wrap items-end justify-center gap-4">
+          <div className="mb-8 flex flex-wrap items-end justify-center gap-4 text-center">
             <div>
               <h2 className="text-3xl font-light tracking-tight md:text-5xl">Beyond the <span className="font-playfair italic">case study.</span></h2>
             </div>

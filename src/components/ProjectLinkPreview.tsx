@@ -2,15 +2,17 @@ import { useState, type MouseEvent, type ReactNode } from 'react';
 import * as HoverCard from '@radix-ui/react-hover-card';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 
 type ProjectLinkPreviewProps = {
   to: string;
   children: ReactNode;
   image: string;
   video?: string;
+  className?: string;
 };
 
-export default function ProjectLinkPreview({ to, children, image, video }: ProjectLinkPreviewProps) {
+export default function ProjectLinkPreview({ to, children, image, video, className }: ProjectLinkPreviewProps) {
   const [videoFailed, setVideoFailed] = useState(false);
   const reducedMotion = useReducedMotion();
   const x = useMotionValue(0);
@@ -31,7 +33,7 @@ export default function ProjectLinkPreview({ to, children, image, video }: Proje
         <Link
           to={to}
           onMouseMove={handleMouseMove}
-          className="inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className={cn("inline-flex items-center gap-2 text-sm font-medium underline decoration-primary decoration-2 underline-offset-8 transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary", className)}
         >
           {children}
         </Link>
