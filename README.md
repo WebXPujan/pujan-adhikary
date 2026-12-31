@@ -1,5 +1,22 @@
 # Welcome to your Lovable project
 
+## Private MWML page
+
+Only `/mwml` is password-protected; other routes remain public. In the Vercel
+project settings, set `MWML_PASSWORD` to a strong, unique password of at least
+16 characters (and no more than 1024) for each deployment environment, then
+redeploy. Without it, the
+page fails closed. Use HTTPS; sessions expire after eight hours, and changing the
+password invalidates existing sessions. Configure Vercel rate limiting for
+`/mwml` and `/api/mwml` to limit password guessing.
+
+The private page is served by `api/mwml.js`, not the React bundle. Replace its
+placeholder content there; never put private content or assets in `public/`,
+the frontend bundle, generated static pages, or a public repository. Private
+media needs its own authenticated server-side delivery. The function also
+handles direct requests to `/api/mwml` with the same protection. This route
+requires the Vercel runtime; `npm run dev` and `npm run preview` do not serve it.
+
 ## 404 page
 
 Unknown routes show two draggable, autoplaying ArcGallery strips with artwork

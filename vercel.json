@@ -2,6 +2,8 @@
 {
   "cleanUrls": true,
   "rewrites": [
+    { "source": "/mwml", "destination": "/api/mwml" },
+    { "source": "/mwml/", "destination": "/api/mwml" },
     { "source": "/(.*)", "destination": "/" }
   ],
   "buildCommand": "npm run build",
