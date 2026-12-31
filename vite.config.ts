@@ -22,9 +22,14 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     outDir: "dist",
+    manifest: true,
     sourcemap: true,
     minify: 'terser',
     rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        mwml: path.resolve(__dirname, "src/mwml-entry.tsx"),
+      },
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],

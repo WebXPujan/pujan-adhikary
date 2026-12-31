@@ -1,0 +1,517 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
+import { Volume2, VolumeX } from "lucide-react";
+import cameraArtwork from "@/assets/mwml-camera.png";
+import aakulFont from "@/assets/mwml-aakul-4.ttf";
+import mkaliFont from "@/assets/mwml-mkali.ttf";
+import { MemoryClothesline } from "./memory-clothesline";
+
+type Lettering = { date: string; dateLabel: string; title: string; message: string; footer: string };
+export type Memory = { year: number; month: string; title: string; message: string; photo: string; photoAlt: string; lettering?: Lettering };
+
+type Receipt = { id: number; memory: Memory };
+const handwriting = '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive';
+const nepaliFooter = "सधैँ, तिमी र म।";
+
+// Legacy glyph strings are separate from Unicode text used by assistive technology.
+function letteringFor(memory: Memory): Lettering {
+  return memory.lettering ?? { date: `${memory.month} ${memory.year}`, dateLabel: `${memory.month} ${memory.year}`,
+    title: memory.title, message: memory.message, footer: "Always, you & me. ♡" };
+}
+
+export function ReceiptPrinter({ memories, welcomePhoto }: {
+  memories: Memory[]; welcomePhoto?: string;
+}) {
+  const reducedMotion = useReducedMotion();
+  const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [printing, setPrinting] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [audioError, setAudioError] = useState("");
+  const [torn, setTorn] = useState<Receipt[] | null>(null);
+  const [hungPhotos, setHungPhotos] = useState<Receipt[]>([]);
+  const [tutorial, setTutorial] = useState(true);
+  const [notice, setNotice] = useState("");
+  const [downloadError, setDownloadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [developed, setDeveloped] = useState(false);
+  const [written, setWritten] = useState(0);
+  const savingRef = useRef(false);
+  const order = useRef(0);
+  const feed = useMotionValue(0);
+  const animation = useRef<ReturnType<typeof animate> | null>(null);
+  const audio = useRef<AudioContext | null>(null);
+  const master = useRef<GainNode | null>(null);
+  const motor = useRef<(() => void) | null>(null);
+  const soundEnabled = useRef(false);
+  const currentMemory = receipts[0]?.memory;
+  const currentLettering = currentMemory ? letteringFor(currentMemory) : null;
+  const writingLength = currentLettering ? currentLettering.date.length + currentLettering.title.length + currentLettering.message.length + currentLettering.footer.length : 0;
+  const ready = !printing && developed && written >= writingLength;
+
+  useEffect(() => {
+    if (!currentMemory || printing) return;
+    if (reducedMotion) {
+      setDeveloped(true);
+      setWritten(writingLength);
+      return;
+    }
+    let pen: ReturnType<typeof setInterval> | undefined;
+    const develop = setTimeout(() => setDeveloped(true), 1000);
+    const write = setTimeout(() => {
+      let progress = 0;
+      pen = setInterval(() => {
+        setWritten(++progress);
+        if (progress >= writingLength) clearInterval(pen);
+      }, 30);
+    }, 2000);
+    return () => { clearTimeout(develop); clearTimeout(write); clearInterval(pen); };
+  }, [currentMemory, printing, reducedMotion, writingLength]);
+
+  const stopMotor = () => {
+    motor.current?.();
+    motor.current = null;
+  };
+
+  useEffect(() => () => {
+    animation.current?.stop();
+    motor.current?.();
+    if (audio.current) void audio.current.close();
+  }, []);
+
+  const playSound = async (effect: "button" | "feed" | "done" | "rip") => {
+    if (!soundEnabled.current) return;
+    const currentAnimation = animation.current;
+    try {
+      const context = audio.current?.state !== "closed" && audio.current ? audio.current : new AudioContext();
+      if (context !== audio.current) master.current = null;
+      audio.current = context;
+      if (!master.current) {
+        master.current = context.createGain();
+        master.current.connect(context.destination);
+      }
+      await context.resume();
+      if (!soundEnabled.current || context.state === "closed") return;
+      const output = master.current;
+      if (effect === "feed") {
+        if (!currentAnimation || animation.current !== currentAnimation) return;
+        stopMotor();
+        motor.current = feedSound(context, output, Math.max(0.1, currentAnimation.duration - currentAnimation.time));
+      } else if (effect === "button") {
+        noise(context, output, 0.02, { freq: 1300, type: "bandpass", gain: 0.6 });
+        tone(context, output, 230, 0.05, { gain: 0.08, to: 160 });
+      } else if (effect === "done") {
+        tone(context, output, 1568, 0.09, { gain: 0.03 });
+        tone(context, output, 2093, 0.14, { at: 0.08, gain: 0.025 });
+      } else {
+        for (let i = 0; i < 12; i++) {
+          noise(context, output, 0.018 + Math.random() * 0.02, {
+            at: i * 0.02 + Math.random() * 0.01,
+            freq: 2200 + Math.random() * 3000, type: "highpass", gain: 0.25 + Math.random() * 0.3,
+          });
+        }
+      }
+      setAudioError("");
+    } catch (error) {
+      console.error("Receipt printer audio could not start:", error);
+      setAudioError("Sound unavailable in this browser.");
+    }
+  };
+
+  const print = () => {
+    if (receipts.length || printing || torn || savingRef.current) return;
+    void playSound("button");
+    const memory = memories[order.current % memories.length];
+    if (!memory) {
+      setDownloadError("No memories have been added yet.");
+      return;
+    }
+    setNotice("");
+    setDeveloped(false);
+    setWritten(0);
+    const receipt = { id: ++order.current, memory };
+    setReceipts([receipt]);
+    setPrinting(true);
+    const controls = animate(feed, 1, { duration: reducedMotion ? 0 : 3, ease: "linear" });
+    animation.current = controls;
+    if (!reducedMotion) void playSound("feed");
+    void controls.then(() => {
+      if (animation.current !== controls) return;
+      animation.current = null;
+      stopMotor();
+      setPrinting(false);
+      void playSound("done");
+    });
+  };
+
+  const tear = () => {
+    if (!receipts.length || !ready || savingRef.current) return;
+    animation.current?.stop();
+    animation.current = null;
+    stopMotor();
+    void playSound("rip");
+    setPrinting(false);
+    setTorn(receipts);
+    setReceipts([]);
+    feed.set(0);
+    setNotice("Hanging your memory among the lights…");
+  };
+
+  const save = async (receipt: Receipt) => {
+    if (!ready || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    setDownloadError("");
+    try {
+      await downloadMemoryPng(receipt.memory);
+      setReceipts([]);
+      feed.set(0);
+      setNotice(`${receipt.memory.month} ${receipt.memory.year} saved. Ready for another memory.`);
+    } catch (error) {
+      console.error("Memory chit could not be downloaded:", error);
+      setDownloadError("Could not save this memory. Please try again.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
+
+  const saveSelected = () => {
+    const receipt = receipts[0];
+    if (receipt) void save(receipt);
+  };
+
+  const paper = (strip: Receipt[], complete = false) => (
+    <div className="receipt-paper">
+      {strip.map(receipt => {
+        const letters = letteringFor(receipt.memory);
+        const nepali = Boolean(receipt.memory.lettering);
+        return (
+        <div key={receipt.id} className="receipt-sheet" data-receipt-id={receipt.id} data-nepali={nepali}>
+          <figure className="memory-polaroid">
+            <div className="memory-image">
+            <img className="memory-photo" style={{ opacity: developed || complete ? 1 : 0 }} src={receipt.memory.photo} alt={receipt.memory.photoAlt} draggable={false}
+              onError={() => { console.error("Memory photo could not load:", receipt.memory.photo); setDownloadError("A memory photo could not load."); }} />
+            </div>
+            <figcaption>
+              {nepali && <span className="sr-only" lang="ne">{letters.dateLabel}. {receipt.memory.title}. {receipt.memory.message} {nepaliFooter}</span>}
+              <h2 aria-hidden={nepali}>{letters.date.slice(0, complete ? undefined : written)}</h2>
+              <h3 aria-hidden={nepali}>{letters.title.slice(0, complete ? undefined : Math.max(0, written - letters.date.length))}</h3>
+              <p aria-hidden={nepali} className="memory-message">{letters.message.slice(0, complete ? undefined : Math.max(0, written - letters.date.length - letters.title.length))}</p>
+              <p aria-hidden={nepali} className="memory-footer">{letters.footer.slice(0, complete ? undefined : Math.max(0, written - letters.date.length - letters.title.length - letters.message.length))}</p>
+            </figcaption>
+          </figure>
+        </div>
+      ); })}
+    </div>
+  );
+
+  return (
+    <main className="receipt-preview">
+      <style>{`
+        @font-face { font-family:MWMLAakul; src:url("${aakulFont}") format("truetype"); font-weight:400; font-style:normal; font-display:block; }
+        @font-face { font-family:MWMLKali; src:url("${mkaliFont}") format("truetype"); font-weight:400; font-style:normal; font-display:block; }
+        .receipt-preview { min-height:100dvh; position:relative; display:grid; place-items:end center; overflow:hidden; color:#2b2a27; background:radial-gradient(ellipse at 50% 12%,#49392755,transparent 60%),radial-gradient(ellipse at 50% 95%,#29404b44,transparent 45%),#090d14; font-family:system-ui,sans-serif; }
+        .receipt-stage { --unit:min(calc((100vw - 32px)/440),calc((100dvh - 64px)/1200)); width:calc(var(--unit)*440); height:calc(var(--unit)*1200); position:relative; }
+        .receipt-slot-window { position:absolute; left:calc(var(--unit)*70); bottom:calc(var(--unit)*366); width:calc(var(--unit)*300); height:calc(var(--unit)*3000); clip-path:inset(-10000px -10000px 0); z-index:10; pointer-events:none; }
+        .receipt-strip { position:absolute; top:100%; width:100%; pointer-events:auto; cursor:grab; touch-action:none; }
+        .receipt-paper { background:white; box-shadow:0 10px 24px #28231940; }
+        .receipt-sheet { aspect-ratio:2/3; padding:calc(var(--unit)*12); text-align:center; }
+        .receipt-sheet h2 { font-family:${handwriting}; font-size:calc(var(--unit)*18); min-height:calc(var(--unit)*25); font-weight:700; margin:calc(var(--unit)*8) 0 calc(var(--unit)*3); transform:rotate(-2deg); }
+        .memory-polaroid { margin:0; background:white; }
+        .memory-image { aspect-ratio:1; background:#111; overflow:hidden; }
+        .memory-photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; transition:opacity 1s ease-in; }
+        @media(prefers-reduced-motion:reduce) { .memory-photo { transition:none; } }
+        .receipt-sheet h3 { font-family:${handwriting}; font-size:calc(var(--unit)*18); min-height:calc(var(--unit)*27); font-weight:700; margin:0 0 calc(var(--unit)*5); }
+        .memory-message { font-family:${handwriting}; font-size:calc(var(--unit)*18); font-weight:400; line-height:1.4; margin:0; color:#453831; }
+        .memory-footer { font-family:${handwriting}; color:#79594e; font-size:calc(var(--unit)*10); margin:calc(var(--unit)*6) 0 0; }
+        .receipt-sheet[data-nepali=true] h2 { font-family:MWMLAakul; font-weight:400; font-synthesis:none; }
+        .receipt-sheet[data-nepali=true] h3,.receipt-sheet[data-nepali=true] .memory-message,.receipt-sheet[data-nepali=true] .memory-footer { font-family:MWMLKali; font-weight:400; font-synthesis:none; }
+        .memory-tutorial { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:24px; background:#352a2440; backdrop-filter:blur(8px); }
+        .memory-tutorial article { width:min(100%,420px); max-height:calc(100dvh - 48px); overflow-y:auto; padding:32px; border-radius:24px; background:#fbfaf6; text-align:center; box-shadow:0 20px 80px #352a2433; }
+        .memory-welcome-photo { width:160px; height:120px; object-fit:cover; margin:0 auto 20px; border:8px solid white; box-shadow:0 4px 18px #352a2422; transform:rotate(-3deg); }
+        .memory-tutorial h1 { font:32px Georgia,serif; margin-bottom:16px; }
+        .memory-tutorial p { line-height:1.6; margin:12px 0; }
+        .memory-demo { display:flex; justify-content:space-around; gap:16px; margin:24px 0; font-size:14px; }
+        .memory-demo span { display:block; font-size:30px; color:#94746b; }
+        .memory-controls { position:fixed; bottom:16px; left:16px; display:flex; gap:8px; flex-wrap:wrap; max-width:calc(100% - 90px); z-index:40; font-size:12px; }
+        .memory-controls button,.memory-tutorial button { padding:10px 14px; border-radius:12px; background:#fff9; }
+        .memory-tutorial button { background:#79594e; color:white; }
+        .memory-controls button { background:#242936; color:#f0e8d5; border:1px solid #dac79722; }
+        .memory-controls button:disabled { opacity:0.45; }
+        .receipt-body { position:absolute; left:calc(var(--unit)*20); bottom:calc(var(--unit)*-40); width:calc(var(--unit)*400); aspect-ratio:660/750; transform:rotate(180deg); filter:drop-shadow(0 0 30px #6b92941f); }
+        .camera-artwork { display:block; width:100%; height:100%; pointer-events:none; }
+        .receipt-print { position:absolute; left:11.5%; top:52.5%; width:13%; aspect-ratio:1; border-radius:50%; background:transparent; cursor:pointer; }
+        .receipt-print:active { background:#0002; }
+        .receipt-print:disabled { cursor:not-allowed; background:#0003; }
+        .receipt-light { position:absolute; left:77%; top:47%; width:calc(var(--unit)*6); height:calc(var(--unit)*6); border-radius:50%; background:#4fd27a; box-shadow:0 0 7px #4fd27a; }
+        .receipt-light[data-printing=true] { background:#ffb340; box-shadow:0 0 8px #ffb340; }
+        .receipt-hint { position:absolute; bottom:calc(var(--unit)*20); width:100%; text-align:center; font-size:calc(var(--unit)*16); color:#d8cba6; pointer-events:none; }
+        .receipt-sound { position:fixed; right:20px; bottom:20px; border-radius:50%; padding:12px; background:#242936; color:#ffdf86; box-shadow:0 0 20px #ffd67415; z-index:40; }
+        .receipt-preview button:focus-visible,.receipt-strip:focus-visible { outline:2px solid #d4231a; outline-offset:4px; }
+        .receipt-preview-label { position:fixed; left:20px; top:16px; font-size:12px; color:#d8cba6; z-index:40; }
+        .memory-wall { position:absolute; top:48px; left:0; width:100%; height:330px; overflow-x:auto; overflow-y:hidden; z-index:20; scrollbar-width:none; touch-action:pan-y; cursor:grab; }
+        .memory-wall::-webkit-scrollbar { display:none; }
+        .memory-wall:active { cursor:grabbing; }
+        .memory-cord-scene { position:relative; height:320px; }
+        .memory-cord-svg { position:absolute; inset:0; pointer-events:none; overflow:visible; }
+        .memory-bulb { filter:drop-shadow(0 0 4px #ffdc73) drop-shadow(0 0 12px #ffc541) drop-shadow(0 0 26px #ffb52b); }
+        .memory-cord-handle { position:absolute; top:28px; left:20px; right:20px; height:66px; cursor:grab; touch-action:none; }
+        .memory-hung-anchor { position:absolute; top:0; left:0; z-index:2; }
+        .memory-hung-photo { --unit:0.4px; width:120px; margin-left:-60px; padding-top:14px; transform-origin:50% 0; cursor:grab; touch-action:none; filter:drop-shadow(0 4px 14px #0008); }
+        .memory-hung-photo .receipt-paper { box-shadow:0 0 16px #ffda781a; }
+        .memory-peg { position:absolute; top:-5px; left:calc(50% - 5px); width:10px; height:26px; border-radius:2px; background:linear-gradient(90deg,#9b7348,#e6c590 40%,#aa8050 75%); box-shadow:1px 2px 3px #0008; z-index:3; }
+        .memory-peg::after { content:""; position:absolute; top:13px; left:0; width:10px; height:2px; background:#6c5b4b; }
+        .memory-wall-hint { position:absolute; top:125px; left:0; width:100%; text-align:center; color:#c3a96e; font:italic 15px Georgia,serif; pointer-events:none; }
+        .memory-wall [role=button]:focus-visible { outline:2px solid #ffe08e; outline-offset:5px; }
+        .memory-enlarged > button { top:-32px; right:0; color:#fff1af; opacity:1; }
+      `}</style>
+      {tutorial && <div className="memory-tutorial" role="dialog" aria-modal="true" aria-labelledby="memory-welcome"
+        onKeyDown={event => {
+          if (event.key === "Tab") event.preventDefault();
+          if (event.key === "Escape") setTutorial(false);
+        }}>
+        <article>
+          {welcomePhoto && <img className="memory-welcome-photo" src={welcomePhoto} alt="Welcome to our little story"
+            onError={() => { console.error("MWML welcome photo could not load."); setDownloadError("The welcome photo could not load."); }} />}
+          <h1 id="memory-welcome">Our little story</h1>
+          <p>One click, one little piece of us.<br />Your instant camera holds our story.</p>
+          <div className="memory-demo">
+            <div><motion.span animate={{ x: reducedMotion ? 0 : [0, -12, 0] }} transition={{ duration: 1.8, repeat: reducedMotion ? 0 : Infinity }}>←</motion.span>Swipe left<br /><strong>Tear off photo</strong></div>
+            <div><motion.span animate={{ x: reducedMotion ? 0 : [0, 12, 0] }} transition={{ duration: 1.8, repeat: reducedMotion ? 0 : Infinity }}>→</motion.span>Swipe right<br /><strong>Save photo</strong></div>
+          </div>
+          <p>Save or tear off your photo before taking the next one. Each memory deserves its own moment.</p>
+          <p>Let the dark photo develop, then watch its little note appear. Tear it off to clip it onto the glowing string. Tap a hung photo to see it bigger. Pull down to sway; drag sideways to browse when the string fills up.</p>
+          {welcomePhoto && downloadError && <p role="alert">{downloadError}</p>}
+          <button type="button" autoFocus onClick={() => setTutorial(false)}>Let's make memories</button>
+        </article>
+      </div>}
+      <div className="memory-controls">
+        <button type="button" onClick={() => setTutorial(true)}>How to swipe</button>
+        {receipts.length > 0 && <><button type="button" disabled={!ready || saving} onClick={() => void save(receipts[0])}>{saving ? "Saving…" : "Save photo"}</button><button type="button" disabled={!ready || saving} onClick={tear}>Tear off photo</button></>}
+      </div>
+      <button className="receipt-sound" type="button" aria-label={sound ? "Turn sound off" : "Turn sound on"} aria-pressed={sound}
+        onClick={() => {
+          const enabled = !soundEnabled.current;
+          soundEnabled.current = enabled;
+          setSound(enabled);
+          if (master.current) master.current.gain.value = enabled ? 1 : 0;
+          stopMotor();
+          if (enabled) {
+            void playSound("button");
+            if (printing && !reducedMotion) void playSound("feed");
+          }
+        }}>
+        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+      {audioError && <p role="alert" className="receipt-preview-label" style={{ top: 40 }}>{audioError}</p>}
+      {downloadError && <p role="alert" className="receipt-preview-label" style={{ top: 64 }}>{downloadError}</p>}
+      <MemoryClothesline photos={hungPhotos} renderPhoto={memory => paper([{ id: -1, memory }], true)}
+        onDownload={downloadMemoryPng} inactive={tutorial} />
+      <div className="receipt-stage" ref={element => {
+        if (tutorial) element?.setAttribute("inert", "");
+        else element?.removeAttribute("inert");
+      }}>
+        <div className="receipt-slot-window">
+          {receipts.length > 0 && <motion.div className="receipt-strip" role="button" tabIndex={0}
+            aria-label="Polaroid photo. Swipe right to save, left to tear. Arrow right saves; Enter tears."
+            drag={ready && !saving} dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }} dragElastic={0.3}
+            onDragEnd={(_, info) => {
+              if (info.offset.x > 80 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) saveSelected();
+              else if (info.offset.x < -80 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) tear();
+            }}
+            onKeyDown={event => {
+              if (event.key === "ArrowRight") { event.preventDefault(); saveSelected(); }
+              else if (event.key === "Enter" || event.key === " " || event.key === "ArrowLeft") { event.preventDefault(); tear(); }
+            }}>
+            <FeedStrip feed={feed}>{paper(receipts)}</FeedStrip>
+          </motion.div>}
+        </div>
+        <AnimatePresence>
+          {torn && <motion.div key={torn[0]?.id} style={{ position: "absolute", left: "calc(var(--unit)*70)", bottom: "calc(var(--unit)*366)", width: "calc(var(--unit)*300)", zIndex: 30 }}
+            initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: reducedMotion ? 0 : -250, scale: 0.5, rotate: reducedMotion ? 0 : -8 }}
+            transition={{ duration: reducedMotion ? 0 : 0.8 }} onAnimationComplete={() => {
+              setHungPhotos(current => [...torn.filter(photo => !current.some(item => item.id === photo.id)), ...current]);
+              setTorn(null);
+              setNotice("A memory clipped to our string. Ready for another.");
+            }}>
+            {paper(torn, true)}
+          </motion.div>}
+        </AnimatePresence>
+        <div className="receipt-body">
+          <img className="camera-artwork" src={cameraArtwork} alt="Mint instant camera with a black lens and red shutter button"
+            onError={() => { console.error("Camera artwork could not load."); setDownloadError("The camera artwork could not load."); }} />
+          <span className="receipt-light" data-printing={printing} />
+          <button className="receipt-print" type="button" aria-label="Take a photo" title="Take a photo" disabled={printing || receipts.length > 0 || Boolean(torn) || saving} onClick={print} />
+        </div>
+        <p className="receipt-hint" role="status">{printing ? "Your photo is coming out…" : receipts.length && !ready ? developed ? "Writing you a little note…" : "Give this little memory a moment…" : notice || (receipts.length ? "← Tear off · Save photo →" : "Click the shutter. Our story starts here.")}</p>
+      </div>
+    </main>
+  );
+}
+
+async function downloadMemoryPng(memory: Memory): Promise<void> {
+  const blob = await memoryPng(memory);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  try {
+    link.href = url;
+    link.download = `our-journey-${memory.year}-${memory.month.toLowerCase()}.png`;
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+async function memoryPng(memory: Memory): Promise<Blob> {
+  const letters = letteringFor(memory);
+  const nepali = Boolean(memory.lettering);
+  const dateFont = nepali ? "MWMLAakul" : handwriting;
+  const noteFont = nepali ? "MWMLKali" : handwriting;
+  const weight = nepali ? "" : "bold ";
+  const image = new Image();
+  image.crossOrigin = "anonymous";
+  image.src = memory.photo;
+  await image.decode();
+  if (nepali) {
+    const faces = await Promise.all([document.fonts.load(`54px ${dateFont}`, letters.date),
+      document.fonts.load(`54px ${noteFont}`, letters.title + letters.message + letters.footer)]);
+    if (faces.some(loaded => loaded.length === 0)) throw new Error("MWML fonts could not load");
+  }
+  await document.fonts.ready;
+  const canvas = document.createElement("canvas");
+  canvas.width = 900;
+  canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is unavailable");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, 900, 1350);
+  ctx.textAlign = "center";
+  const side = Math.min(image.naturalWidth, image.naturalHeight);
+  ctx.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 36, 36, 828, 828);
+  ctx.fillStyle = "#2b2a27";
+  ctx.font = `${weight}54px ${dateFont}`;
+  const wrap = (text: string, y: number, lineHeight: number) => {
+    let line = "";
+    for (const word of text.split(/\s+/)) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (ctx.measureText(candidate).width > 828 && line) { ctx.fillText(line, 450, y); y += lineHeight; line = word; }
+      else line = candidate;
+    }
+    ctx.fillText(line, 450, y);
+    return y + lineHeight;
+  };
+  const titleY = wrap(letters.date, 935, 60) + 9;
+  ctx.fillStyle = "#2b2a27";
+  ctx.font = `${weight}54px ${noteFont}`;
+  const messageY = wrap(letters.title, titleY, 66) + 15;
+  ctx.fillStyle = "#453831";
+  ctx.font = `45px ${noteFont}`;
+  const footerY = wrap(letters.message, messageY, 63) + 18;
+  ctx.fillStyle = "#79594e";
+  ctx.font = `30px ${noteFont}`;
+  ctx.fillText(letters.footer, 450, footerY);
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed")), "image/png"));
+}
+
+// Adapted from the WebAudio effects in Aakash Mehra's supplied Receipt Printer.
+function tone(context: AudioContext, output: AudioNode, frequency: number, duration: number,
+  options: { gain?: number; at?: number; to?: number } = {}) {
+  const start = context.currentTime + (options.at ?? 0);
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.frequency.setValueAtTime(frequency, start);
+  if (options.to) oscillator.frequency.exponentialRampToValueAtTime(options.to, start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(options.gain ?? 0.15, start + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain).connect(output);
+  oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function noiseBuffer(context: AudioContext, duration: number) {
+  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+function noise(context: AudioContext, output: AudioNode, duration: number,
+  options: { at?: number; gain?: number; freq?: number; type?: BiquadFilterType } = {}) {
+  const start = context.currentTime + (options.at ?? 0);
+  const source = context.createBufferSource();
+  source.buffer = noiseBuffer(context, duration);
+  const filter = context.createBiquadFilter();
+  filter.type = options.type ?? "lowpass";
+  filter.frequency.value = options.freq ?? 800;
+  const gain = context.createGain();
+  gain.gain.setValueAtTime(options.gain ?? 0.3, start);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(filter).connect(gain).connect(output);
+  source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+  source.start(start);
+}
+
+function feedSound(context: AudioContext, output: AudioNode, duration: number) {
+  const start = context.currentTime;
+  const out = context.createGain();
+  out.gain.setValueAtTime(0.0001, start);
+  out.gain.exponentialRampToValueAtTime(0.06, start + 0.06);
+  out.gain.setValueAtTime(0.06, start + Math.max(0.07, duration - 0.1));
+  out.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  out.connect(output);
+  const chop = context.createGain();
+  chop.gain.value = 0.58;
+  chop.connect(out);
+  const lfo = context.createOscillator();
+  lfo.type = "square";
+  lfo.frequency.value = 34;
+  const depth = context.createGain();
+  depth.gain.value = 0.42;
+  lfo.connect(depth).connect(chop.gain);
+  const motor = context.createOscillator();
+  motor.type = "sawtooth";
+  motor.frequency.setValueAtTime(290, start);
+  motor.frequency.linearRampToValueAtTime(320, start + duration);
+  const body = context.createBiquadFilter();
+  body.type = "bandpass";
+  body.frequency.value = 1300;
+  body.Q.value = 1.4;
+  motor.connect(body).connect(chop);
+  const hiss = context.createBufferSource();
+  hiss.buffer = noiseBuffer(context, duration);
+  const air = context.createBiquadFilter();
+  air.type = "bandpass";
+  air.frequency.value = 5200;
+  air.Q.value = 0.8;
+  const hissGain = context.createGain();
+  hissGain.gain.value = 0.35;
+  hiss.connect(air).connect(hissGain).connect(chop);
+  const sources = [lfo, motor, hiss];
+  hiss.onended = () => {
+    for (const node of [...sources, depth, body, air, hissGain, chop, out]) node.disconnect();
+  };
+  for (const source of sources) { source.start(start); source.stop(start + duration + 0.05); }
+  return () => {
+    const now = context.currentTime;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), now);
+    out.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    for (const source of sources) source.stop(now + 0.06);
+  };
+}
+
+function FeedStrip({ feed, children }: { feed: ReturnType<typeof useMotionValue<number>>; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const update = (value: number) => {
+      if (ref.current) ref.current.style.transform = `translateY(calc(var(--unit) * ${-450 * value}))`;
+    };
+    update(feed.get());
+    return feed.on("change", update);
+  }, [feed]);
+  return <div ref={ref}>{children}</div>;
+}

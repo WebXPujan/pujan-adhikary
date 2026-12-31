@@ -1,8 +1,29 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
 const SESSION_SECONDS = 8 * 60 * 60;
 const COOKIE_NAME = 'mwml_session';
+const IMAGE_FILES = Object.freeze({ cover: 'cover.jpg', donut: 'donut.jpg', photoshoot: 'photoshoot.jpg' });
+const MONTHS = new Set(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+
+function configuredMemories() {
+  const records = JSON.parse(process.env.MWML_MEMORIES_JSON || 'null');
+  if (!Array.isArray(records) || records.length === 0 || !records.every(record =>
+    record && Number.isInteger(record.year) && record.year > 0 && record.year <= 9999 &&
+    MONTHS.has(record.month) && ['title', 'message', 'photoAlt'].every(key => typeof record[key] === 'string' && record[key].trim()) &&
+    record.image !== 'cover' && Object.hasOwn(IMAGE_FILES, record.image) &&
+    (record.lettering === undefined || (record.lettering &&
+      ['date', 'dateLabel', 'title', 'message', 'footer'].every(key => typeof record.lettering[key] === 'string' && record.lettering[key].trim()))))) {
+    throw new Error('MWML_MEMORIES_JSON must contain valid memory records.');
+  }
+  return records.map(({ year, month, title, message, photoAlt, image, lettering }) => ({
+    year, month, title, message, photoAlt, photo: `/mwml?image=${image}`,
+    ...(lettering ? { lettering: { date: lettering.date, dateLabel: lettering.dateLabel,
+      title: lettering.title, message: lettering.message, footer: lettering.footer } } : {}),
+  }));
+}
 
 function digest(value) {
   return createHash('sha256').update(value).digest();
@@ -65,16 +86,31 @@ function loginPage(error = false) {
     </form>`);
 }
 
-function protectedPage() {
-  return page(`<span class="eyebrow">Private page</span>
-    <h1>MWML</h1>
-    <p>This private page is ready for your content.</p>
-    <img class="cover" src="/mwml?image=cover" alt="MWML cover image">
-    <form method="post" action="/mwml">
-      <input type="hidden" name="action" value="logout">
-      <button type="submit">Lock page</button>
-    </form>
-    <p><a href="/">Back to home</a></p>`);
+async function protectedPage() {
+  const manifest = JSON.parse(await readFile(resolve(process.cwd(), 'dist', '.vite', 'manifest.json'), 'utf8'));
+  const entry = manifest['src/mwml-entry.tsx'];
+  if (!entry || typeof entry.file !== 'string') throw new Error('MWML build entry is missing.');
+  const styles = new Set();
+  const visited = new Set();
+  const collectStyles = item => {
+    if (!item || visited.has(item)) return;
+    visited.add(item);
+    for (const css of item.css || []) styles.add(css);
+    for (const key of item.imports || []) collectStyles(manifest[key]);
+  };
+  collectStyles(entry);
+  const assetUrl = file => {
+    if (typeof file !== 'string' || !/^assets\/[\w.-]+$/.test(file)) throw new Error('Invalid MWML build asset.');
+    return `/${file}`;
+  };
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Our little story | MWML</title>
+${[...styles].map(file => `<link rel="stylesheet" href="${assetUrl(file)}">`).join('\n')}
+<style>body{margin:0;background:#090d14;color:#f0e8d5}</style>
+<script type="module" src="${assetUrl(entry.file)}"></script>
+</head><body><div id="root"></div><noscript>Enable JavaScript to open our little story.</noscript></body></html>`;
 }
 
 export default async function handler(req, res) {
@@ -117,13 +153,26 @@ export default async function handler(req, res) {
 
   const authenticated = isAuthenticated(req.headers.cookie, password);
 
+  if (req.query?.memories !== undefined) {
+    if (!authenticated) return res.status(401).send('Unauthorized');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    if (req.query.memories !== '1' || req.query.image !== undefined) {
+      return res.status(400).send(JSON.stringify({ error: 'Invalid memory request' }));
+    }
+    try {
+      return res.status(200).send(JSON.stringify({ memories: configuredMemories() }));
+    } catch (error) {
+      console.error('MWML memory configuration could not load:', error.message);
+      return res.status(503).send(JSON.stringify({ error: 'Memories unavailable' }));
+    }
+  }
+
   if (req.query?.image !== undefined) {
     if (!authenticated) {
       return res.status(401).send('Unauthorized');
     }
 
-    // Only this explicitly allowed image can be requested.
-    if (req.query.image !== 'cover') {
+    if (typeof req.query.image !== 'string' || !Object.hasOwn(IMAGE_FILES, req.query.image)) {
       return res.status(404).send('Image not found');
     }
 
@@ -140,7 +189,7 @@ export default async function handler(req, res) {
 
       const { data, error } = await supabase.storage
         .from('mwml')
-        .download('cover.jpg');
+        .download(IMAGE_FILES[req.query.image]);
 
       if (error || !data || data.type !== 'image/jpeg') {
         console.error('Could not download the MWML image:', error?.message);
@@ -155,5 +204,13 @@ export default async function handler(req, res) {
     }
   }
 
-  return res.status(200).send(authenticated ? protectedPage() : loginPage());
+  if (!authenticated) return res.status(200).send(loginPage());
+  try {
+    const html = await protectedPage();
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    return res.status(200).send(html);
+  } catch (error) {
+    console.error('MWML application build could not load:', error.message);
+    return res.status(503).send(page('<h1>MWML unavailable</h1><p>The application build is not available yet.</p>'));
+  }
 }

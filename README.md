@@ -2,6 +2,53 @@
 
 ## Private MWML page
 
+The interactive instant camera is mounted in the password-protected `/mwml`.
+For styling with sample memories, run `npm run dev` and open `/mwml-preview`.
+This development-only preview and its sample data are not included in production.
+It develops one portrait 1:1.5 polaroid at a time (including its white border),
+with a matching 900 × 1350 PNG export. A full-width square (1:1) photograph
+sits above the month, year, title, and loving message in handwriting-style text.
+Sample captions are in Nepali, with AD dates written in Devanagari numerals.
+The supplied Aakul-4 font renders dates, and MKali renders titles, messages, and
+the closing note, including in enlarged views and PNGs. Titles and descriptions
+use larger lettering for readability without enlarging the month/year heading.
+Their legacy-encoded `lettering` strings are kept separate from readable Unicode
+text for accessibility.
+Aakul-4 needs explicit `a` vertical-stroke glyphs to complete some consonants
+(for example, `janavarI` renders January); its mapping differs from MKali.
+Fonts are scoped to MWML polaroids; public pages are unchanged. The camera
+artwork and font assets are public, but memory photos and captions are not.
+Memories without legacy lettering retain the existing handwriting fonts.
+After ejection the photograph stays black for one second, fades in over one
+second, and then the handwriting appears letter by letter. Reduced motion shows
+the finished photo and note immediately. Save or tear off
+the current photo before taking another; the shutter also stays locked during
+development, downloading, and the tear animation. Failed downloads leave the
+photo available to retry. The welcome tutorial explains swiping right to save
+a PNG and left to tear off the photo. Arrow Right saves; Enter or Arrow Left
+tears. Buttons provide alternatives, and the tutorial can be reopened.
+The preview uses the generated mint camera artwork in `src/assets/mwml-camera.png`
+with its backdrop removed. The camera faces upward, slightly below the bottom edge of a dark
+scene, with its interactive red shutter on the right. Photos eject upward,
+with clipping below the slot and free sideways movement above it.
+Torn photos are clipped onto an elastic string with small glowing yellow bulbs.
+Newly hung photos appear first, and the gallery returns to the beginning.
+Tap a clipped photo (or press Enter/Space when focused) to view its complete
+polaroid larger. Download its 900 × 1350 PNG from this view without removing
+it from the string; failed downloads show an error and can be retried.
+Close with the close button, Escape, or by tapping outside.
+Drag the string or a clipped photo to tug and sway the line; Enter/Space on
+the string provides a keyboard alternative. Reduced motion disables swaying. When the string fills
+up, drag sideways on the background, string, or a photo to browse without a
+visible scrollbar; vertical drags still tug the string. Left/Right arrow keys
+also browse the focused gallery. Hung photos remain until page reload.
+Optional synthesized sound is adapted
+from the supplied Aakash Mehra component: button clicks, motor chatter and
+paper hiss, completion tones, and tearing crackles. Sound starts muted and
+can be toggled during printing.
+Private memories are fetched from `/mwml?memories=1` after authentication.
+The welcome image uses `/mwml?image=cover`; it is not a dated printed memory.
+
 Only `/mwml` is password-protected; other routes remain public. In the Vercel
 project settings, set `MWML_PASSWORD` to a strong, unique password of at least
 16 characters (and no more than 1024) for each deployment environment, then
@@ -10,12 +57,29 @@ page fails closed. Use HTTPS; sessions expire after eight hours, and changing th
 password invalidates existing sessions. Configure Vercel rate limiting for
 `/mwml` and `/api/mwml` to limit password guessing.
 
-The private page is served by `api/mwml.js`, not the React bundle. Replace its
-placeholder content there; never put private content or assets in `public/`,
-the frontend bundle, generated static pages, or a public repository. Private
-media needs its own authenticated server-side delivery. The function also
+Set these additional server-only Vercel variables:
+
+- `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for private Storage access.
+- `MWML_MEMORIES_JSON`: a JSON array of memory records, in printing order.
+  Each record has `year` (AD), `month` (English month name), `image` (allowed
+  Storage key), `title`, `message`, and `photoAlt`. Optional `lettering` contains
+  font-encoded `date`, `title`, `message`, `footer`, and Unicode `dateLabel`.
+  Keep real captions here, never in frontend source or a public repository.
+
+Use the private `mwml` Storage bucket with `cover.jpg`, `donut.jpg`, and
+`photoshoot.jpg`. Only these three image keys are accepted by the authenticated
+image proxy. Missing/invalid memory configuration fails explicitly rather
+than showing sample data. After setting variables, redeploy.
+
+`api/mwml.js` serves the authenticated HTML shell, which loads the dedicated
+`src/mwml-entry.tsx` build entry. The build manifest is included in the server
+function so hashed script and stylesheet URLs stay current. No public
+`mwml.html` is generated. Never put private content or assets in `public/`,
+the frontend bundle, generated static pages, or a public repository. The function also
 handles direct requests to `/api/mwml` with the same protection. This route
 requires the Vercel runtime; `npm run dev` and `npm run preview` do not serve it.
+Use a Vercel preview deployment to test the full protected page. Validate with
+`npm run build` followed by `node --test scripts/mwml.test.mjs`.
 
 ## 404 page
 

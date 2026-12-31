@@ -15,6 +15,10 @@ import NotFound from "./pages/NotFound";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 
+const ReceiptPrinterPreview = import.meta.env.DEV
+  ? React.lazy(() => import("./components/ui/mwml-preview").then(module => ({ default: module.MwmlPreview })))
+  : null;
+
 // Create the query client
 const queryClient = new QueryClient();
 
@@ -67,6 +71,7 @@ function App() {
         <Sonner />
         <AnimatePresence mode="wait">
           <Routes>
+            {ReceiptPrinterPreview && <Route path="/mwml-preview" element={<React.Suspense fallback={<p>Loading preview…</p>}><ReceiptPrinterPreview /></React.Suspense>} />}
             <Route path="/" element={<PageTransition><Index /></PageTransition>} />
             <Route path="/projects" element={<PageTransition><Projects /></PageTransition>} />
             <Route path="/experiments" element={<PageTransition><Experiments /></PageTransition>} />
