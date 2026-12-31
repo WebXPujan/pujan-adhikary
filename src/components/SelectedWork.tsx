@@ -111,14 +111,14 @@ function StackedCaseStudy({ study, index, animate, markerRef, nextMarkerRef }: {
   }, [study.stickyOffset]);
   const { scrollYProgress } = useScroll({
     target: nextMarkerRef ?? markerRef,
+    layoutEffect: false,
     offset: [
       `start ${(caseStudies[index + 1]?.stickyOffset ?? study.stickyOffset) + 180}px`,
       `start ${caseStudies[index + 1]?.stickyOffset ?? study.stickyOffset}px`,
     ],
   });
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
-  const pointerEvents = useTransform(scrollYProgress, value => value >= 1 ? 'none' : 'auto');
+  const yearOpacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const transitioning = animate && fitsViewport && Boolean(nextMarkerRef);
 
   return (
@@ -126,13 +126,11 @@ function StackedCaseStudy({ study, index, animate, markerRef, nextMarkerRef }: {
     {/* A stationary marker keeps scroll progress stable while the card is sticky. */}
     <div ref={markerRef} aria-hidden="true" className="h-0" />
     <motion.div ref={stackRef} style={{
-      position: fitsViewport ? undefined : 'relative',
-      opacity: transitioning ? opacity : 1,
-      pointerEvents: transitioning ? pointerEvents : 'auto',
-    }} className={`relative mx-auto mb-10 grid w-full grid-cols-1 items-start gap-4 md:sticky md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 ${study.stickyClass} ${study.stackWidth} [@media(max-height:700px)]:static focus-within:z-40 focus-within:!opacity-100 focus-within:!pointer-events-auto`}>
-      <div className="hidden rounded-xl bg-stone-200 py-4 text-right dark:bg-black md:block">
+      position: animate && fitsViewport ? undefined : 'relative',
+    }} className={`relative mx-auto mb-10 grid w-full grid-cols-1 items-start gap-4 md:sticky md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 ${study.stickyClass} ${study.stackWidth} [@media(max-height:700px)]:static focus-within:z-40`}>
+      <motion.div style={{ opacity: transitioning ? yearOpacity : 1 }} className="hidden rounded-xl bg-stone-200 py-4 text-right dark:bg-black md:block">
         <span className="block font-playfair text-5xl leading-none tracking-tight">{study.year}</span>
-      </div>
+      </motion.div>
       <motion.article
         style={{ scale: transitioning ? scale : 1, transformOrigin: 'center top' }}
         className="w-full min-w-0 overflow-hidden rounded-2xl border-2 border-foreground/60 bg-background text-left shadow-[0_12px_36px_rgba(0,0,0,0.08)]"
@@ -194,7 +192,7 @@ const SelectedWork = () => {
         </div>
 
         <div className="relative">
-          <ol className="relative">
+          <ol className={`relative ${canStack && !reducedMotion ? 'pb-32' : ''}`}>
             {caseStudies.map((study, index) => (
               <StackedCaseStudy key={study.title} study={study} index={index} animate={canStack && !reducedMotion} markerRef={markers[index]} nextMarkerRef={markers[index + 1]} />
             ))}
