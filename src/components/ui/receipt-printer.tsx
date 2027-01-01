@@ -883,9 +883,9 @@ function Marquee({
 
 // Place licensed MP3 files in public/music. Edit these titles and paths.
 const MUSIC_TRACKS: (Track & { src: string })[] = [
-  { title: "All of me", artist: "John Legend", art: ["#e6b980", "#79594e"], src: `https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/all-of-me.mp3` },
-  { title: "Thousand years", artist: "Christina Perri", art: ["#e9b4a7", "#3a2e4f"], src: `https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/thousand-years.mp3` },
-  { title: "Love Story", artist: "Indilia", art: ["#e6b980", "#79594e"], src: `https://kdrhxcjcktwmqlebdgyc.supabase.co/storage/v1/object/public/pa-web/love-story.mp3` },
+  { title: "All of me", artist: "John Legend", art: ["#e6b980", "#79594e"], src: `/music/all-of-me.mp3` },
+  { title: "Thousand years", artist: "Christina Perri", art: ["#e9b4a7", "#3a2e4f"], src: `/music/thousand-years.mp3` },
+  { title: "Love Story", artist: "Indilia", art: ["#e6b980", "#79594e"], src: `/music/love-story.mp3` },
 ];
 
 function MemoryMusicPlayer() {
