@@ -5,7 +5,21 @@ import { createClient } from '@supabase/supabase-js';
 
 const SESSION_SECONDS = 8 * 60 * 60;
 const COOKIE_NAME = 'mwml_session';
-const IMAGE_FILES = Object.freeze({ cover: 'cover.jpg', donut: 'donut.jpg', photoshoot: 'photoshoot.jpg' });
+const IMAGE_FILES = Object.freeze({
+  cover: 'cover.jpg',
+  donut: 'donut.jpg',
+  photoshoot: 'photoshoot.jpg',
+  'first-meet': 'first-meet.jpg',
+  'first-proposal': 'first-proposal.jpg',
+  'heart-break': 'heart-break.jpg',
+  'checking-if-still-im-interested': 'checking-if-still-im-interested.jpg',
+  'planning-for-second-proposal': 'planning-for-second-proposal.jpg',
+  'again-rejected': 'again-rejected.jpg',
+  'she-started-feel': 'she-started-feel.jpg',
+  'just-2days-before-final-call': 'just-2days-before-final-call.jpg',
+  'she-said-yes': 'she-said-yes.jpg',
+  butterflies: 'butterflies.jpg'
+});
 const MONTHS = new Set(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
 
 function configuredMemories() {
