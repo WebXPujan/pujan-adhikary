@@ -18,7 +18,16 @@ const IMAGE_FILES = Object.freeze({
   'she-started-feel': 'she-started-feel.jpg',
   'just-2days-before-final-call': 'just-2days-before-final-call.jpg',
   'she-said-yes': 'she-said-yes.jpg',
-  butterflies: 'butterflies.jpg'
+  butterflies: 'butterflies.jpg',
+  'official-date': 'official-date.jpg',
+  taudaha: 'taudaha.jpg',
+  'sketch-gift': 'sketch-gift.jpg',
+  weightloss: 'weightloss.jpg',
+  sp: 'sp.jpg',
+  mamaghar: 'mamaghar.jpg',
+  basantapur: 'basantapur.jpg',
+  'coffee-date': 'coffee-date.jpg',
+  froyo: 'froyo.jpg'
 });
 const MONTHS = new Set(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, Images } from "lucide-react";
 import { cn } from "@/lib/utils";
 import cameraArtwork from "@/assets/mwml-camera.png";
 import aakulFont from "@/assets/mwml-aakul-4.ttf";
@@ -41,6 +41,7 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
   const savingRef = useRef(false);
   const order = useRef(0);
   const feed = useMotionValue(0);
+  const bulkPhotoId = useRef(-1);
   const animation = useRef<ReturnType<typeof animate> | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const master = useRef<GainNode | null>(null);
@@ -174,6 +175,18 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
     setNotice("Hanging your memory among the lights…");
   };
 
+  const hangAllMemories = () => {
+    if (!memories.length || torn) return;
+
+    const freshPhotos: Receipt[] = memories.map(memory => ({
+      id: bulkPhotoId.current--,
+      memory,
+    }));
+
+    setHungPhotos(freshPhotos);
+    setNotice("All our memories, together again. ♡");
+  };
+
   const save = async (receipt: Receipt) => {
     if (!ready || savingRef.current) return;
     savingRef.current = true;
@@ -265,6 +278,37 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
         .receipt-light[data-printing=true] { background:#ffb340; box-shadow:0 0 8px #ffb340; }
         .receipt-hint { position:absolute; bottom:calc(var(--unit)*20); width:100%; text-align:center; font-size:calc(var(--unit)*16); color:#d8cba6; pointer-events:none; }
         .receipt-sound { position:fixed; right:20px; bottom:20px; border-radius:50%; padding:12px; background:#242936; color:#ffdf86; box-shadow:0 0 20px #ffd67415; z-index:40; }
+        .receipt-hang-all {
+            position: fixed;
+            right: 20px;
+            bottom: 72px;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid #dac79722;
+            background: #242936;
+            color: #ffdf86;
+            box-shadow: 0 0 20px #ffd67415;
+            cursor: pointer;
+            z-index: 40;
+            transition: transform 0.2s, background 0.2s;
+          }
+
+          .receipt-hang-all:hover {
+            background: #353b49;
+            transform: scale(1.08);
+          }
+
+          .receipt-hang-all:active {
+            transform: scale(0.92);
+          }
+
+          .receipt-hang-all:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+          }
         .memory-music-player { position:fixed; left:50%; bottom:calc(80px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%) scale(0.75); width:min(320px,calc(100vw - 32px)); z-index:45; }
         .memory-music-error { color:#fff1af; font-size:11px; text-align:center; margin:4px 0 0; }
         @media(max-width:600px) { .memory-music-player { bottom:calc(108px + env(safe-area-inset-bottom, 0px)); } }
@@ -307,7 +351,7 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
       </div>}
       <div className="memory-controls">
         <button type="button" onClick={() => setTutorial(true)}>How to swipe</button>
-        {receipts.length > 0 && <><button type="button" disabled={!ready || saving} onClick={() => void save(receipts[0])}>{saving ? "Saving…" : "Save photo"}</button><button type="button" disabled={!ready || saving} onClick={tear}>Tear off photo</button></>}
+        
       </div>
       <button className="receipt-sound" type="button" aria-label={sound ? "Turn sound off" : "Turn sound on"} aria-pressed={sound}
         onClick={() => {
@@ -322,6 +366,16 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
           }
         }}>
         {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+      <button
+        className="receipt-hang-all"
+        type="button"
+        aria-label="Hang all memories"
+        title="Hang all memories"
+        disabled={!memories.length || Boolean(torn) || printing}
+        onClick={hangAllMemories}
+      >
+        <Images size={18} />
       </button>
       {audioError && <p role="alert" className="receipt-preview-label" style={{ top: 40 }}>{audioError}</p>}
       {downloadError && <p role="alert" className="receipt-preview-label" style={{ top: 64 }}>{downloadError}</p>}

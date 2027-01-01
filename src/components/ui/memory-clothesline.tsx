@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Memory } from "./receipt-printer";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 
 type HungPhoto = { id: number; memory: Memory };
+const slideVariants = {
+  enter: (direction: number) => ({ x: direction * 120, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (direction: number) => ({ x: -direction * 120, opacity: 0 }),
+};
 
 export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }: {
   photos: HungPhoto[];
@@ -16,6 +22,8 @@ export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }:
   const pan = useRef<{ pointer: number; x: number; scroll: number } | null>(null);
   const [viewportWidth, setViewportWidth] = useState(800);
   const [selected, setSelected] = useState<HungPhoto | null>(null);
+  const [direction, setDirection] = useState(0);
+  const selectedIndex = photos.findIndex(photo => photo.id === selected?.id);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
   const downloadingRef = useRef(false);
@@ -35,7 +43,9 @@ export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }:
   useEffect(() => {
     if (container.current) container.current.scrollLeft = 0;
   }, [newestId]);
-
+  useEffect(() => {
+    if (selected && selectedIndex < 0) setSelected(null);
+  }, [selected, selectedIndex]);
   useEffect(() => {
     const element = container.current;
     if (!element) return;
@@ -57,6 +67,15 @@ export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }:
     tugY.set(Math.max(-100, Math.min(160, dy)));
   };
   const release = () => { lastDragX.current = 0; tugX.set(0); tugY.set(0); };
+  const navigatePhoto = (step: number) => {
+    if (!selected || photos.length <= 1 || downloadingRef.current) return;
+    setDirection(step);
+    setDownloadError("");
+    setSelected(current => {
+      const index = photos.findIndex(photo => photo.id === current?.id);
+      return index < 0 ? current : photos[(index + step + photos.length) % photos.length];
+    });
+  };
   const download = async () => {
     if (!selected || downloadingRef.current) return;
     downloadingRef.current = true;
@@ -103,16 +122,13 @@ export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }:
           drag={!inactive && (!reducedMotion || canPan)} dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }} dragElastic={0.3}
           onDrag={(_, info) => tug(info.offset.x, info.offset.y)} onDragEnd={release}
           onKeyDown={event => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              tug(0, 80);
-            }
+            if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tug(0, 80); }
           }} onKeyUp={release} />
         {photos.map((photo, index) => (
           <ClippedPhoto key={photo.id} photo={photo} t={(index + 1) / (photos.length + 1)} width={width}
             x={x} y={y} reducedMotion={Boolean(reducedMotion)} inactive={inactive} canPan={canPan}
             tug={tug} release={release} renderPhoto={renderPhoto}
-            onView={element => { opener.current = element; setDownloadError(""); setSelected(photo); }} />
+            onView={element => { opener.current = element; setDownloadError(""); setDirection(0); setSelected(photo); }} />
         ))}
       </div>
       {photos.length === 0 && <p className="memory-wall-hint">Tear off a photo to hang it among the lights.</p>}
@@ -120,11 +136,44 @@ export function MemoryClothesline({ photos, renderPhoto, onDownload, inactive }:
     <Dialog open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }}>
       <DialogContent className="memory-enlarged border-0 bg-transparent p-0 text-[#2b2a27] shadow-none"
         aria-describedby={undefined}
-        style={{ width: "min(480px, calc(100vw - 48px), calc((100dvh - 192px)*2/3))", maxWidth: "none",
-          "--unit": "min(1.6px, calc((100vw - 48px)/300), calc((100dvh - 192px)/450))" } as CSSProperties}
-        onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
+        style={{ width: "min(480px, calc(100vw - 48px), calc((100dvh - 240px)*2/3))", maxWidth: "none",
+          "--unit": "min(1.6px, calc((100vw - 48px)/300), calc((100dvh - 240px)/450))" } as CSSProperties}
+        onCloseAutoFocus={event => { event.preventDefault(); if (opener.current?.isConnected) opener.current.focus({ preventScroll: true }); else container.current?.focus({ preventScroll: true }); }}
+        onKeyDown={event => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault(); event.stopPropagation(); navigatePhoto(event.key === "ArrowRight" ? 1 : -1);
+          }
+        }}>
         <DialogTitle className="sr-only">{selected ? `${selected.memory.month} ${selected.memory.year}: ${selected.memory.title}` : "Memory"}</DialogTitle>
-        {selected && renderPhoto(selected.memory)}
+        <div className="text-center text-xs tracking-widest text-[#fff1af]/70" aria-live="polite">
+          {selectedIndex >= 0 ? `${selectedIndex + 1} / ${photos.length}` : ""}
+        </div>
+        <div className="relative w-full">
+          <div className="relative overflow-hidden">
+            <AnimatePresence initial={false} custom={direction} mode="popLayout">
+              {selected && <motion.div key={selected.id} custom={direction}
+                variants={reducedMotion ? undefined : slideVariants}
+                initial={reducedMotion ? false : "enter"} animate="center" exit="exit"
+                transition={{ duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+                drag={photos.length > 1 && !downloading ? "x" : false}
+                dragConstraints={{ left: 0, right: 0 }} dragElastic={0.2} dragMomentum={false}
+                style={{ touchAction: "pan-y", cursor: photos.length > 1 ? "grab" : "default", userSelect: "none" }}
+                onDragEnd={(_, info) => {
+                  const swipe = Math.abs(info.offset.x) >= 60 ? info.offset.x : Math.abs(info.velocity.x) >= 500 ? info.velocity.x : 0;
+                  if (swipe) navigatePhoto(swipe < 0 ? 1 : -1);
+                }}>
+                <div onDragStart={event => event.preventDefault()}>{renderPhoto(selected.memory)}</div>
+              </motion.div>}
+            </AnimatePresence>
+          </div>
+          {photos.length > 1 && <>
+            <button type="button" aria-label="Previous memory" title="Previous memory" disabled={downloading}
+              onClick={() => navigatePhoto(-1)} className="absolute -left-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-[#242936]/90 text-[#fff1af] shadow-lg backdrop-blur-md transition hover:bg-[#353b49] disabled:opacity-40 sm:-left-14"><ChevronLeft size={22} /></button>
+            <button type="button" aria-label="Next memory" title="Next memory" disabled={downloading}
+              onClick={() => navigatePhoto(1)} className="absolute -right-4 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-[#242936]/90 text-[#fff1af] shadow-lg backdrop-blur-md transition hover:bg-[#353b49] disabled:opacity-40 sm:-right-14"><ChevronRight size={22} /></button>
+          </>}
+        </div>
+        {photos.length > 1 && <p className="text-center text-xs text-[#fff1af]/60">← Swipe to explore our memories →</p>}
         <div className="text-center">
           <button type="button" className="min-h-11 rounded-xl bg-[#fff1af] px-5 py-2 text-sm font-medium text-[#2b2a27] disabled:opacity-50"
             disabled={downloading} onClick={() => void download()}>{downloading ? "Downloading…" : "Download PNG"}</button>
