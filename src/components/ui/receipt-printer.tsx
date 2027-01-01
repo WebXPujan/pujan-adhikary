@@ -11,7 +11,7 @@ export type Memory = { year: number; month: string; title: string; message: stri
 
 type Receipt = { id: number; memory: Memory };
 const handwriting = '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive';
-const nepaliFooter = "सधैँ, तिमी र म।";
+const nepaliFooter = "सधैँ, तिमी र म ।";
 
 // Legacy glyph strings are separate from Unicode text used by assistive technology.
 function letteringFor(memory: Memory): Lettering {
@@ -48,23 +48,38 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
   const writingLength = currentLettering ? currentLettering.date.length + currentLettering.title.length + currentLettering.message.length + currentLettering.footer.length : 0;
   const ready = !printing && developed && written >= writingLength;
 
+  // Photo development — starts while printing
   useEffect(() => {
-    if (!currentMemory || printing) return;
+    if (!currentMemory) return;
+
     if (reducedMotion) {
       setDeveloped(true);
+      return;
+    }
+
+    const develop = setTimeout(() => {
+      setDeveloped(true);
+    }, 200);
+
+    return () => clearTimeout(develop);
+  }, [currentMemory, reducedMotion]);
+
+  // Handwriting — starts after printing
+  useEffect(() => {
+    if (!currentMemory || printing) return;
+
+    if (reducedMotion) {
       setWritten(writingLength);
       return;
     }
-    let pen: ReturnType<typeof setInterval> | undefined;
-    const develop = setTimeout(() => setDeveloped(true), 1000);
-    const write = setTimeout(() => {
-      let progress = 0;
-      pen = setInterval(() => {
-        setWritten(++progress);
-        if (progress >= writingLength) clearInterval(pen);
-      }, 30);
-    }, 2000);
-    return () => { clearTimeout(develop); clearTimeout(write); clearInterval(pen); };
+
+    let progress = 0;
+    const pen = setInterval(() => {
+      setWritten(++progress);
+      if (progress >= writingLength) clearInterval(pen);
+    }, 15);
+
+    return () => clearInterval(pen);
   }, [currentMemory, printing, reducedMotion, writingLength]);
 
   const stopMotor = () => {
@@ -131,7 +146,7 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
     const receipt = { id: ++order.current, memory };
     setReceipts([receipt]);
     setPrinting(true);
-    const controls = animate(feed, 1, { duration: reducedMotion ? 0 : 3, ease: "linear" });
+    const controls = animate(feed, 1, { duration: reducedMotion ? 0 : 1.25, ease: "linear" });
     animation.current = controls;
     if (!reducedMotion) void playSound("feed");
     void controls.then(() => {
@@ -211,7 +226,7 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
         @font-face { font-family:MWMLAakul; src:url("${aakulFont}") format("truetype"); font-weight:400; font-style:normal; font-display:block; }
         @font-face { font-family:MWMLKali; src:url("${mkaliFont}") format("truetype"); font-weight:400; font-style:normal; font-display:block; }
         .receipt-preview { min-height:100dvh; position:relative; display:grid; place-items:end center; overflow:hidden; color:#2b2a27; background:radial-gradient(ellipse at 50% 12%,#49392755,transparent 60%),radial-gradient(ellipse at 50% 95%,#29404b44,transparent 45%),#090d14; font-family:system-ui,sans-serif; }
-        .receipt-stage { --unit:min(calc((100vw - 32px)/440),calc((100dvh - 64px)/1200)); width:calc(var(--unit)*440); height:calc(var(--unit)*1200); position:relative; }
+        .receipt-stage { --unit:min(calc((100vw - 32px)/440),calc((100dvh - 64px)/1200)); width:calc(var(--unit)*440); height:calc(var(--unit)*1200); position:relative; transform: scale(1.4) }
         .receipt-slot-window { position:absolute; left:calc(var(--unit)*70); bottom:calc(var(--unit)*366); width:calc(var(--unit)*300); height:calc(var(--unit)*3000); clip-path:inset(-10000px -10000px 0); z-index:10; pointer-events:none; }
         .receipt-strip { position:absolute; top:100%; width:100%; pointer-events:auto; cursor:grab; touch-action:none; }
         .receipt-paper { background:white; box-shadow:0 10px 24px #28231940; }
@@ -219,11 +234,11 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
         .receipt-sheet h2 { font-family:${handwriting}; font-size:calc(var(--unit)*18); min-height:calc(var(--unit)*25); font-weight:700; margin:calc(var(--unit)*8) 0 calc(var(--unit)*3); transform:rotate(-2deg); }
         .memory-polaroid { margin:0; background:white; }
         .memory-image { aspect-ratio:1; background:#111; overflow:hidden; }
-        .memory-photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; transition:opacity 1s ease-in; }
+        .memory-photo { display:block; width:100%; aspect-ratio:1; object-fit:cover; transition:opacity 1.2s ease-in; }
         @media(prefers-reduced-motion:reduce) { .memory-photo { transition:none; } }
         .receipt-sheet h3 { font-family:${handwriting}; font-size:calc(var(--unit)*18); min-height:calc(var(--unit)*27); font-weight:700; margin:0 0 calc(var(--unit)*5); }
         .memory-message { font-family:${handwriting}; font-size:calc(var(--unit)*18); font-weight:400; line-height:1.4; margin:0; color:#453831; }
-        .memory-footer { font-family:${handwriting}; color:#79594e; font-size:calc(var(--unit)*10); margin:calc(var(--unit)*6) 0 0; }
+        .memory-footer { font-family:${handwriting}; color:#79594e; font-size:calc(var(--unit)*13); margin:calc(var(--unit)*6) 0 0; }
         .receipt-sheet[data-nepali=true] h2 { font-family:MWMLAakul; font-weight:400; font-synthesis:none; }
         .receipt-sheet[data-nepali=true] h3,.receipt-sheet[data-nepali=true] .memory-message,.receipt-sheet[data-nepali=true] .memory-footer { font-family:MWMLKali; font-weight:400; font-synthesis:none; }
         .memory-tutorial { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:24px; background:#352a2440; backdrop-filter:blur(8px); }
@@ -249,7 +264,7 @@ export function ReceiptPrinter({ memories, welcomePhoto }: {
         .receipt-sound { position:fixed; right:20px; bottom:20px; border-radius:50%; padding:12px; background:#242936; color:#ffdf86; box-shadow:0 0 20px #ffd67415; z-index:40; }
         .receipt-preview button:focus-visible,.receipt-strip:focus-visible { outline:2px solid #d4231a; outline-offset:4px; }
         .receipt-preview-label { position:fixed; left:20px; top:16px; font-size:12px; color:#d8cba6; z-index:40; }
-        .memory-wall { position:absolute; top:48px; left:0; width:100%; height:330px; overflow-x:auto; overflow-y:hidden; z-index:20; scrollbar-width:none; touch-action:pan-y; cursor:grab; }
+        .memory-wall { position:absolute; top:48px; left:0; width:100%; height:430px; overflow-x:auto; overflow-y:hidden; z-index:20; scrollbar-width:none; touch-action:pan-y; cursor:grab; }
         .memory-wall::-webkit-scrollbar { display:none; }
         .memory-wall:active { cursor:grabbing; }
         .memory-cord-scene { position:relative; height:320px; }
