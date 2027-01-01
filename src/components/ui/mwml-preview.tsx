@@ -14,6 +14,5 @@ const sampleMemories: Memory[] = [
 ];
 
 export function MwmlPreview() {
-  return <><ReceiptPrinter memories={sampleMemories} />
-    <p className="receipt-preview-label">MWML · local styling preview · sample data</p></>;
+  return <><ReceiptPrinter memories={sampleMemories} /></>;
 }

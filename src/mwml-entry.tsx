@@ -56,10 +56,6 @@ export function PrivateMwml() {
         {state.status === "loading" ? <p role="status">Opening our little story…</p> :
           <><p role="alert">{state.message}</p><button type="button" className="rounded-xl bg-[#242936] p-3" onClick={() => setAttempt(value => value + 1)}>Try again</button></>}
       </main>}
-    <form method="post" action="/mwml" className="fixed left-5 top-4 z-40">
-      <input type="hidden" name="action" value="logout" />
-      <button type="submit" className="rounded-lg bg-[#242936] px-3 py-2 text-xs text-[#f0e8d5]">Lock page</button>
-    </form>
   </>;
 }
 
