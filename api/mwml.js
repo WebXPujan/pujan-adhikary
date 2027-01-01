@@ -221,8 +221,7 @@ export default async function handler(req, res) {
   if (!authenticated) return res.status(200).send(loginPage());
   try {
     const html = await protectedPage();
-    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-    return res.status(200).send(html);
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");    return res.status(200).send(html);
   } catch (error) {
     console.error('MWML application build could not load:', error.message);
     return res.status(503).send(page('<h1>MWML unavailable</h1><p>The application build is not available yet.</p>'));
