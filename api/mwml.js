@@ -1,7 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
 
 const SESSION_SECONDS = 8 * 60 * 60;
 const COOKIE_NAME = 'mwml_session';
@@ -30,6 +29,44 @@ const IMAGE_FILES = Object.freeze({
   froyo: 'froyo.jpg'
 });
 const MONTHS = new Set(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+
+// Cloudinary authenticated delivery; fixed transformation and explicit JPEG output.
+// This follows the documented manual delivery signing format. No SDK is required.
+// Flat public IDs avoid folder/version ambiguity. Do not expose the signed URL.
+const IMAGE_TRANSFORMATION = 'c_limit,q_85,w_1200';
+const MAX_IMAGE_BYTES = 4_000_000;
+
+function signedImageUrl(cloudName, apiSecret, publicId) {
+  const path = IMAGE_TRANSFORMATION + '/' + publicId + '.jpg';
+  const signature = createHash('sha256').update(path + apiSecret).digest('base64url').slice(0, 8);
+  return `https://res.cloudinary.com/${cloudName}/image/authenticated/s--${signature}--/${path}`;
+}
+
+async function readLimitedImage(response) {
+  if (Number(response.headers.get('content-length')) > MAX_IMAGE_BYTES) {
+    await response.body?.cancel();
+    throw new Error('Image exceeds limit');
+  }
+  if (!response.body) throw new Error('Missing image body');
+  const reader = response.body.getReader();
+  const chunks = [];
+  let length = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > MAX_IMAGE_BYTES) {
+        await reader.cancel();
+        throw new Error('Image exceeds limit');
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks, length);
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 function configuredMemories() {
   const records = JSON.parse(process.env.MWML_MEMORIES_JSON || 'null');
@@ -199,30 +236,36 @@ export default async function handler(req, res) {
       return res.status(404).send('Image not found');
     }
 
-    const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-    if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-      console.error('Supabase credentials are not configured.');
+    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_SECRET } = process.env;
+    if (!CLOUDINARY_CLOUD_NAME || !/^[a-zA-Z0-9_-]+$/.test(CLOUDINARY_CLOUD_NAME) || !CLOUDINARY_API_SECRET) {
+      console.error('Cloudinary delivery credentials are not configured.');
       return res.status(503).send('Image unavailable');
     }
 
     try {
-      const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
+      // The request key has already passed the original server-side allowlist.
+      const publicId = 'mwml-' + IMAGE_FILES[req.query.image].replace(/\.jpg$/, '');
+      const signedUrl = signedImageUrl(CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_SECRET, publicId);
+      const response = await fetch(signedUrl, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(20000),
       });
 
-      const { data, error } = await supabase.storage
-        .from('mwml')
-        .download(IMAGE_FILES[req.query.image]);
-
-      if (error || !data || data.type !== 'image/jpeg') {
-        console.error('Could not download the MWML image:', error?.message);
+      if (!response.ok || response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'image/jpeg') {
+        await response.body?.cancel();
+        console.error('Cloudinary image delivery failed:', response.status);
         return res.status(502).send('Image unavailable');
       }
-
+      const image = await readLimitedImage(response);
+      if (image.length < 3 || image[0] !== 0xff || image[1] !== 0xd8 || image[2] !== 0xff) {
+        return res.status(502).send('Image unavailable');
+      }
       res.setHeader('Content-Type', 'image/jpeg');
-      return res.status(200).send(Buffer.from(await data.arrayBuffer()));
-    } catch (error) {
-      console.error('Could not download the MWML image:', error);
+      res.setHeader('Content-Length', image.length);
+      return req.method === 'HEAD' ? res.status(200).end() : res.status(200).send(image);
+    } catch {
+      // Do not log the signed URL, API secret, or upstream response body.
+      console.error('Cloudinary image download failed or exceeded the response limit.');
       return res.status(502).send('Image unavailable');
     }
   }
@@ -230,19 +273,7 @@ export default async function handler(req, res) {
   if (!authenticated) return res.status(200).send(loginPage());
   try {
     const html = await protectedPage();
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'none'; " +
-      "script-src 'self'; " +
-      "img-src 'self' data:; " +
-      "font-src 'self' data:; " +
-      "style-src 'self' 'unsafe-inline'; " +
-      "connect-src 'self'; " +
-      "media-src 'self' https://*.supabase.co; " +
-      "form-action 'self'; " +
-      "base-uri 'none'; " +
-      "frame-ancestors 'none'"
-    );  
+    res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
     return res.status(200).send(html);
   } catch (error) {
     console.error('MWML application build could not load:', error.message);
